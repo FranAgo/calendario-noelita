@@ -1,0 +1,39 @@
+# Cómo cargar el contenido de un día
+
+1. Crear la carpeta `contenido/dia-NN/` (por ejemplo `contenido/dia-07/`). Esa
+   carpeta **no se sube nunca** al repo (está en `.gitignore`).
+2. Adentro, un `dia.json` y los archivos que use (fotos, audio, video). Nombres
+   sin espacios ni tildes: `foto1.jpg`, `nota-de-voz.m4a`.
+3. Ver cómo queda: `npm run vista` y abrir http://localhost:8190.
+4. Cifrar: `npm run cifrar`. Valida todo y deja `cifrado/dia-NN.bin`.
+5. Commit y push de `cifrado/`. La medianoche de ese día (hora de Argentina),
+   la Action publica la puerta sola.
+
+## Formato de `dia.json`
+
+```json
+{
+  "titulo": "Título de la puerta",
+  "bloques": [
+    { "tipo": "texto",  "texto": "Una nota. Los saltos de línea\nse respetan." },
+    { "tipo": "foto",   "archivo": "foto1.jpg", "pie": "Opcional" },
+    { "tipo": "cupon",  "texto": "Un desayuno en la cama" },
+    { "tipo": "enlace", "texto": "Escuchala", "url": "https://open.spotify.com/..." },
+    { "tipo": "audio",  "archivo": "nota.m4a", "pie": "Opcional" },
+    { "tipo": "video",  "archivo": "video.mp4", "pie": "Opcional" }
+  ]
+}
+```
+
+Los bloques se muestran en el orden en que están. Hay ejemplos en `ejemplo/`.
+
+## Cuidados
+
+- **Fotos livianas:** las del celular pesan 3 a 5 MB. Achicarlas a ~1600 px de
+  lado (300 a 500 KB) antes de cargarlas, o la puerta tarda en abrir con datos
+  móviles.
+- **La clave** (`.clave`) es la única forma de abrir lo cifrado. Guardala
+  también en tu gestor de contraseñas. Si se pierde, hay que volver a cifrar todo
+  desde `contenido/` con una clave nueva y actualizar el secreto en GitHub.
+- **Cambiar un día ya publicado:** se edita, se cifra y se hace push. La Action
+  vuelve a publicar en un par de minutos.

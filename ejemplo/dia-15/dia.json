@@ -1,0 +1,14 @@
+{
+  "titulo": "Nuestra canción",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] La que sonaba aquella noche."
+    },
+    {
+      "tipo": "enlace",
+      "texto": "Escucharla",
+      "url": "https://open.spotify.com/"
+    }
+  ]
+}

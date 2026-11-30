@@ -1,0 +1,755 @@
+:root {
+  color-scheme: dark;
+  --noche: #070920;
+  --noche-media: #14123a;
+  --ciruela: #2b1540;
+  --oro: #ffd77a;
+  --oro-hondo: #c9a227;
+  --crema: #fff1d6;
+  --lavanda: #cfc8f0;
+  --papel: #fbf4e6;
+  --tinta: #2c1a1c;
+  --vino: #8e1b2c;
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --script: "Parisienne", "Segoe Script", cursive;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(120% 60% at 50% 115%, #4a1f4f 0%, rgba(74, 31, 79, 0) 60%),
+    radial-gradient(90% 50% at 15% 0%, #1d1b52 0%, rgba(29, 27, 82, 0) 70%),
+    linear-gradient(180deg, var(--noche) 0%, var(--noche-media) 55%, var(--ciruela) 100%);
+  background-attachment: fixed;
+  color: var(--crema);
+  font-family: var(--sans);
+  line-height: 1.5;
+}
+
+/* ---------- Cielo ---------- */
+.cielo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.bruma {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 22% at 30% 35%, rgba(130, 110, 230, 0.13), transparent 70%),
+    radial-gradient(26% 20% at 72% 60%, rgba(240, 138, 160, 0.10), transparent 70%),
+    radial-gradient(22% 18% at 55% 20%, rgba(255, 215, 122, 0.06), transparent 70%);
+  animation: deriva 60s ease-in-out infinite alternate;
+}
+@keyframes deriva {
+  from { transform: translate3d(-3%, -2%, 0) rotate(0deg); }
+  to { transform: translate3d(3%, 2%, 0) rotate(6deg); }
+}
+
+.pagina {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 auto;
+  padding: max(26px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado { margin-bottom: 6px; animation: aparecer 1.2s ease both; }
+.para {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--lavanda);
+  line-height: 1.1;
+}
+.nombre {
+  display: block;
+  font-family: var(--script);
+  font-style: normal;
+  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  line-height: 1.15;
+  padding: 0 0.2em;
+  background: linear-gradient(100deg, #f7d27a 10%, #fff3cf 45%, #e9b85a 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255, 215, 122, 0.35));
+  animation: escribir 1.8s 0.4s cubic-bezier(0.5, 0, 0.3, 1) both, brillo-nombre 7s 2.2s ease-in-out infinite;
+}
+/* "Noelita" se escribe de izquierda a derecha al entrar */
+@keyframes escribir {
+  from { clip-path: inset(-30% 100% -30% -10%); }
+  to { clip-path: inset(-30% -10% -30% -10%); }
+}
+@keyframes brillo-nombre {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+.titulo {
+  margin: 2px auto 0;
+  max-width: 22ch;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 5.4vw, 1.75rem);
+  line-height: 1.2;
+  color: #f3ecff;
+  text-wrap: balance;
+  text-shadow: 0 0 18px rgba(180, 160, 255, 0.35);
+}
+
+.estado { color: var(--lavanda); font-family: var(--serif); font-style: italic; }
+.reintentar {
+  font: inherit;
+  font-style: normal;
+  color: var(--oro);
+  background: none;
+  border: 1px solid rgba(255, 215, 122, 0.6);
+  border-radius: 999px;
+  padding: 3px 14px;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.reintentar:hover { background: rgba(255, 215, 122, 0.12); }
+
+/* ---------- Constelación ---------- */
+.constelacion {
+  position: relative;
+  width: min(100%, 560px, calc((100dvh - 290px) * 40 / 36));
+  min-width: min(100%, 300px);
+  aspect-ratio: 40 / 36;
+  margin: 4px auto 0;
+  animation: aparecer 1.4s 0.2s ease both;
+}
+.trazos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Grosores en unidades del dibujo (1 unidad ≈ 8,6px en un celu de 375px). Sin
+   vector-effect: non-scaling-stroke, porque con él los trazos que se "dibujan"
+   (stroke-dasharray con pathLength=1) quedan punteados. */
+.trazo-halo, .trazo, .trazo-chispa { stroke-linecap: round; fill: none; }
+.trazo-halo {
+  stroke: rgba(255, 205, 110, 0.32);
+  stroke-width: 1.05;
+  filter: blur(2.5px);
+}
+.trazo {
+  stroke: #fff2cf;
+  stroke-width: 0.26;
+  filter: drop-shadow(0 0 2px #ffd77a) drop-shadow(0 0 5px rgba(255, 215, 122, 0.8));
+  animation: vibrar 3.2s var(--desfase) ease-in-out infinite;
+}
+@keyframes vibrar {
+  0%, 100% { stroke-opacity: 0.8; }
+  50% { stroke-opacity: 1; }
+}
+/* Un brillo blanco que se enciende y apaga sobre cada unión, sin moverse */
+.trazo-chispa {
+  stroke: #ffffff;
+  stroke-width: 0.36;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px var(--oro));
+  animation: destellar 4s var(--desfase) ease-in-out infinite;
+}
+@keyframes destellar {
+  0%, 70%, 100% { opacity: 0; }
+  82% { opacity: 0.85; }
+}
+
+/* Uniones que se dibujan: al entrar a la página y al abrir una estrella */
+.union--entra .trazo-halo, .union--entra .trazo,
+.union--nueva .trazo-halo, .union--nueva .trazo {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.union--entra .trazo-halo, .union--entra .trazo { animation: trazar 500ms calc(var(--orden) * 90ms + 700ms) ease forwards; }
+.union--nueva .trazo-halo, .union--nueva .trazo { animation: trazar 1.3s 0.15s ease forwards; }
+.union--entra .trazo-chispa { animation-delay: calc(var(--orden) * 90ms + 3.6s); }
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+
+/* Guías tenues entre estrellas: marcan el corazón antes de que se abran */
+.guia {
+  stroke: rgba(205, 200, 255, 0.3);
+  stroke-width: 0.13;
+  stroke-linecap: round;
+}
+.guia--entra {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trazar 500ms calc(var(--orden) * 90ms + 650ms) ease forwards;
+}
+
+.corazon-relleno { opacity: 0.45; transition: opacity 2s ease; }
+/* Al entrar, el resplandor del corazón aparece recién cuando ya se encendieron todas */
+.corazon-relleno--entra { animation: aparecer-relleno 1.8s 3.2s ease both; }
+@keyframes aparecer-relleno { from { opacity: 0; } }
+.corazon-relleno.encendido { opacity: 1; animation: latir 4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes latir {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+.estrellas { position: absolute; inset: 0; }
+
+/* Cada estrella: botón de 32px (área táctil) centrado en su punto; en el
+   celu las vecinas quedan a ~30px, así casi no se pisan. */
+.estrella {
+  --t: 13px;
+  --halo: 0px;
+  --sep: 20px;
+  --color: #aeb4e6;
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+}
+.estrella:focus-visible { outline: 2px solid var(--oro); outline-offset: 0; }
+
+.estrella-forma {
+  position: relative;
+  width: var(--t);
+  height: var(--t);
+  transition: transform 220ms ease, width 300ms ease, height 300ms ease;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.estrella-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--halo);
+  height: var(--halo);
+  margin: calc(var(--halo) / -2) 0 0 calc(var(--halo) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 160, 0.55) 0%, rgba(255, 215, 122, 0.18) 40%, rgba(255, 215, 122, 0) 70%);
+  pointer-events: none;
+}
+.estrella-num {
+  position: absolute;
+  left: calc(50% + var(--nx) * var(--sep));
+  top: calc(50% + var(--ny) * var(--sep));
+  transform: translate(-50%, -50%);
+  font-family: var(--serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color);
+  opacity: 0.85;
+  font-variant-numeric: lining-nums;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+/* Todavía no toca: punto tenue que titila */
+.estrella--bloqueada, .estrella--en-camino { cursor: default; }
+.estrella--bloqueada .estrella-forma,
+.estrella--en-camino .estrella-forma { animation: titilar 3.4s var(--desfase) ease-in-out infinite; }
+.estrella--bloqueada .estrella-num { opacity: 0.42; }
+.estrella--en-camino { --color: #e8cf8f; --t: 15px; }
+.estrella--en-camino .estrella-forma { animation-duration: 1.4s; }
+@keyframes titilar {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 0.95; transform: scale(1.1); }
+}
+
+/* Lista para abrir: dorada, con halo que respira y gira despacio */
+.estrella--disponible { --t: 34px; --halo: 88px; --sep: 25px; --color: var(--oro); }
+.estrella--disponible .estrella-halo { animation: respirar 2.6s ease-in-out infinite; }
+.estrella--disponible .estrella-forma { animation: girar 14s linear infinite; filter: drop-shadow(0 0 6px var(--oro)) drop-shadow(0 0 14px rgba(255, 215, 122, 0.6)); }
+.estrella--disponible .estrella-num { opacity: 1; font-size: 0.95rem; }
+.estrella--hoy { --t: 40px; --halo: 116px; --sep: 28px; }
+/* Ondas que salen de la estrella del día */
+.estrella--hoy::before, .estrella--hoy::after,
+.estrella--final.estrella--disponible::before, .estrella--final.estrella--disponible::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 215, 122, 0.7);
+  pointer-events: none;
+  animation: onda 3s ease-out infinite;
+}
+.estrella--hoy::after, .estrella--final.estrella--disponible::after { animation-delay: 1.5s; }
+@keyframes onda {
+  from { transform: scale(0.5); opacity: 0.9; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+@keyframes respirar {
+  0%, 100% { transform: scale(0.8); opacity: 0.7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+.estrella--disponible:hover .estrella-forma { animation-duration: 3s; }
+
+/* Ya abierta: crema, brillo quieto */
+.estrella--abierta { --t: 22px; --halo: 50px; --sep: 22px; --color: var(--crema); }
+.estrella--abierta .estrella-forma { animation: centellear 4s var(--desfase) ease-in-out infinite; }
+@keyframes centellear {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+  45% { transform: scale(1.14) rotate(8deg); opacity: 1; }
+  55% { transform: scale(0.96) rotate(4deg); }
+}
+.estrella--abierta .estrella-halo { opacity: 0.55; }
+.estrella--abierta .estrella-num { opacity: 0.7; }
+.estrella--abierta:hover .estrella-forma { transform: scale(1.25) rotate(45deg); }
+
+/* Destello decorativo en la punta del corazón (no es un día) */
+.punta {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  display: grid;
+  place-items: center;
+  color: #aeb4e6;
+  pointer-events: none;
+}
+.punta svg { width: 10px; height: 10px; opacity: 0.7; filter: drop-shadow(0 0 3px currentColor); animation: titilar 3s ease-in-out infinite; }
+.punta--encendida { color: var(--crema); }
+.punta--encendida svg { width: 14px; height: 14px; opacity: 1; filter: drop-shadow(0 0 4px var(--oro)) drop-shadow(0 0 9px rgba(255, 215, 122, 0.7)); }
+
+/* La 30, en el centro del corazón */
+.estrella--final { --t: 24px; --color: #f2d58c; }
+.estrella--final .estrella-num { left: 50%; top: calc(50% + 40px); font-size: 1.1rem; opacity: 0.8; }
+.estrella--final.estrella--bloqueada .estrella-forma { animation-duration: 4.5s; }
+.estrella--final.estrella--bloqueada::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 213, 140, 0.35);
+  animation: anillo 4.5s ease-in-out infinite;
+}
+@keyframes anillo {
+  0%, 100% { transform: scale(0.75); opacity: 0.2; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+}
+.estrella--final.estrella--disponible { --t: 62px; --halo: 180px; }
+.estrella--final.estrella--abierta { --t: 48px; --halo: 150px; --color: var(--oro); }
+.estrella--final.estrella--abierta .estrella-halo { opacity: 0.9; animation: respirar 4s ease-in-out infinite; }
+/* La 30 siempre derecha: late, pero no gira */
+.estrella--final.estrella--disponible .estrella-forma,
+.estrella--final.estrella--abierta .estrella-forma { animation: latir-estrella 3s ease-in-out infinite; }
+.estrella--final.estrella--abierta:hover .estrella-forma { transform: scale(1.12); }
+@keyframes latir-estrella {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* Constelación completa: todas doradas */
+.constelacion--completa .estrella--abierta { --color: #ffe6a6; }
+
+/* Entrada: se encienden una por una al cargar */
+/* Entrada: al abrir la página se encienden en orden, de la 1 a la 30, con un destello cada una */
+.estrella--entra { animation: encender 800ms calc(var(--orden) * 90ms + 500ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes encender {
+  0% { transform: scale(0); opacity: 0; filter: brightness(3); }
+  45% { transform: scale(1.7); opacity: 1; filter: brightness(2.2) drop-shadow(0 0 10px #fff3cf); }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+
+/* Animaciones de interacción */
+.estrella--abriendo .estrella-forma { animation: destello 420ms ease-out forwards; }
+@keyframes destello {
+  0% { transform: scale(1) rotate(0deg); }
+  60% { transform: scale(2.4) rotate(90deg); opacity: 1; }
+  100% { transform: scale(3.2) rotate(135deg); opacity: 0; }
+}
+.estrella--recien .estrella-forma { animation: nace 900ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes nace {
+  from { transform: scale(2.2) rotate(-90deg); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+.estrella--titila .estrella-forma { animation: sacudida 360ms ease; }
+@keyframes sacudida {
+  0%, 100% { transform: translateX(0) scale(1); opacity: 0.6; }
+  30% { transform: translateX(-3px) scale(1.5); opacity: 1; }
+  60% { transform: translateX(3px) scale(1.3); }
+}
+
+/* ---------- Textos de abajo ---------- */
+.cuenta {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: #ece6ff;
+}
+.pista {
+  min-height: 1.4em;
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--oro);
+  animation: respirar-texto 3s ease-in-out infinite;
+}
+@keyframes respirar-texto {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* ---------- Chispas ---------- */
+.chispas { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.chispa {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff3cf;
+  box-shadow: 0 0 6px 2px rgba(255, 215, 122, 0.8);
+  animation: volar var(--dur) cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+.chispa--corazon { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: none; box-shadow: none; color: #f6a0b4; }
+.chispa--corazon svg { width: 100%; height: 100%; filter: drop-shadow(0 0 4px rgba(246, 160, 180, 0.8)); }
+@keyframes volar {
+  from { transform: translate(0, 0) scale(var(--tam)); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* ---------- Aviso ---------- */
+.aviso {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  max-width: calc(100% - 32px);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(22, 19, 52, 0.9);
+  border: 1px solid rgba(255, 215, 122, 0.35);
+  color: var(--crema);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 215, 122, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Carta del día ---------- */
+.dia {
+  width: min(520px, calc(100% - 28px));
+  max-width: none;
+  max-height: none;
+  padding: 26px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: visible;
+}
+.dia::backdrop {
+  background: radial-gradient(circle at 50% 45%, rgba(40, 24, 70, 0.55), rgba(4, 5, 18, 0.82));
+  backdrop-filter: blur(5px);
+  animation: oscurecer 400ms ease both;
+}
+.dia.cerrando::backdrop { animation: aclarar 220ms ease both; }
+@keyframes oscurecer { from { opacity: 0; } }
+@keyframes aclarar { to { opacity: 0; } }
+
+.carta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 70px);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #fffaf0 0%, rgba(255, 250, 240, 0) 70%),
+    linear-gradient(180deg, #fbf4e6, #f6ead4);
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  box-shadow:
+    0 0 0 5px rgba(255, 215, 122, 0.07),
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 70px rgba(255, 215, 122, 0.22);
+  animation: desde-estrella 560ms cubic-bezier(0.2, 0.9, 0.25, 1.04) both;
+}
+@keyframes desde-estrella {
+  from { transform: translate(var(--desde-x, 0), var(--desde-y, 0)) scale(0.1); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.dia.cerrando .carta { animation: guardar 220ms ease both; }
+@keyframes guardar { to { transform: scale(0.94) translateY(8px); opacity: 0; } }
+
+/* Un reflejo de luz que cruza la carta al abrirse */
+.carta-brillo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.carta-brillo::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 45%;
+  left: 0;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 244, 210, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-120%) skewX(-12deg);
+  animation: reflejo 1.4s 0.45s ease-in-out both;
+}
+@keyframes reflejo {
+  to { transform: translateX(320%) skewX(-12deg); }
+}
+.dia--final .carta-brillo::after { animation: reflejo 1.6s 0.45s ease-in-out 2 both; }
+
+.sello {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b3283d, #6d1020 75%);
+  box-shadow: 0 4px 12px rgba(80, 10, 20, 0.45), inset 0 0 0 3px rgba(255, 215, 122, 0.25);
+  color: var(--oro);
+}
+.sello svg { width: 22px; height: 22px; filter: drop-shadow(0 0 3px rgba(255, 215, 122, 0.6)); }
+.sello { animation: sellar 700ms 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes sellar {
+  from { transform: scale(0) rotate(-40deg); }
+  to { transform: none; }
+}
+.dia--final .sello { background: radial-gradient(circle at 35% 30%, #fff0b8, #c9a227 75%); color: var(--vino); }
+
+.cerrar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(160, 130, 80, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.9);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+.cerrar:hover { background: #f1e3c6; transform: rotate(90deg); }
+.cerrar:focus-visible { outline: 2px solid var(--oro-hondo); outline-offset: 2px; }
+.cerrar svg { width: 18px; height: 18px; }
+
+.carta-encabezado { padding: 36px 52px 6px; text-align: center; }
+.carta-fecha {
+  margin: 0;
+  color: #9a7416;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.carta-titulo {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.7rem, 7vw, 2.2rem);
+  line-height: 1.1;
+  color: var(--tinta);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.carta-encabezado::after {
+  content: "";
+  display: block;
+  width: 90px;
+  height: 1px;
+  margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, var(--oro-hondo), transparent);
+}
+.dia--final .carta { border-color: var(--oro-hondo); box-shadow: 0 0 0 5px rgba(255, 215, 122, 0.15), 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 110px rgba(255, 215, 122, 0.45); }
+.dia--final .carta-titulo {
+  background: linear-gradient(100deg, #8e1b2c, #c9a227 50%, #8e1b2c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.carta-cuerpo {
+  padding: 12px 24px 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.carta-cuerpo > * { animation: subir 600ms calc(var(--i, 0) * 110ms + 320ms) cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes subir {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.b-texto {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.28rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.b-foto, .b-audio, .b-video { margin: 0; }
+.b-foto {
+  align-self: center;
+  max-width: 100%;
+  padding: 10px 10px 12px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.22);
+  transform: rotate(-1.2deg);
+}
+.b-foto:nth-child(even) { transform: rotate(1deg); }
+.b-foto img, .b-video video {
+  display: block;
+  max-width: 100%;
+  max-height: 55dvh;
+  height: auto;
+  border-radius: 2px;
+}
+.b-video video { width: 100%; border-radius: 12px; }
+.b-audio audio { width: 100%; }
+.b-foto figcaption, .b-audio figcaption, .b-video figcaption {
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #6e5a52;
+  text-align: center;
+}
+
+.b-cupon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 26px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff6dc, #f7e2a8);
+  border: 1.5px dashed #b8901c;
+  box-shadow: 0 4px 14px rgba(185, 140, 30, 0.2);
+  text-align: center;
+}
+/* Muescas de ticket a los costados */
+.b-cupon::before, .b-cupon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #f8eedb;
+  border: 1.5px dashed #b8901c;
+}
+.b-cupon::before { left: -10px; clip-path: inset(0 0 0 50%); }
+.b-cupon::after { right: -10px; clip-path: inset(0 50% 0 0); }
+.b-cupon-titulo {
+  color: var(--vino);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.b-cupon-texto { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; line-height: 1.25; overflow-wrap: anywhere; }
+
+.b-enlace {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #a52537, #6d1020);
+  color: #fff3d6;
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(109, 16, 32, 0.35);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.b-enlace:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(109, 16, 32, 0.45); }
+.b-enlace:focus-visible { outline: 2px solid var(--oro-hondo); outline-offset: 3px; }
+.b-enlace svg { width: 16px; height: 16px; }
+
+/* ---------- Simulador (solo localhost) ---------- */
+.simulador {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(10, 8, 28, 0.92);
+  border-bottom: 1px solid rgba(255, 215, 122, 0.2);
+  color: var(--crema);
+  font-size: 0.82rem;
+}
+.simulador label { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.68rem; color: var(--oro); }
+.simulador input, .simulador button {
+  font: inherit;
+  color: var(--crema);
+  background: #1d1a40;
+  border: 1px solid #3c3770;
+  border-radius: 8px;
+  padding: 4px 9px;
+}
+.simulador button { cursor: pointer; transition: background-color 150ms ease; }
+.simulador button:hover { background: #2b2760; }
+.simulador input:focus-visible, .simulador button:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+
+@keyframes aparecer { from { opacity: 0; transform: translateY(10px); } }
+
+@media (min-width: 900px) {
+  .pagina { padding-top: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, .dia::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .corazon-relleno.encendido { opacity: 1; }
+}

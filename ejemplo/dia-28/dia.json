@@ -1,0 +1,9 @@
+{
+  "titulo": "Un vale para el año que viene",
+  "bloques": [
+    {
+      "tipo": "cupon",
+      "texto": "Una escapada de fin de semana"
+    }
+  ]
+}

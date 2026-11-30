@@ -1,0 +1,9 @@
+{
+  "titulo": "Lo que me gusta de vos",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Una lista corta:\n— cómo te reís\n— que me mandes audios largos\n— tu cara cuando algo te encanta"
+    }
+  ]
+}

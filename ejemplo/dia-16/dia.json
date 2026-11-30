@@ -1,0 +1,9 @@
+{
+  "titulo": "Una carta",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Una carta más larga, para ver cómo se lee un texto de varios párrafos en el celular.\n\nSegundo párrafo: acá va algo más personal, con tiempo para leerlo tranquila. La tarjeta hace scroll adentro sin mover el fondo.\n\nTercer párrafo, para el cierre de la carta."
+    }
+  ]
+}

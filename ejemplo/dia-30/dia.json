@@ -1,0 +1,18 @@
+{
+  "titulo": "Un año",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] La última puerta, la del aniversario. Un texto más largo, para ver cómo se comporta cuando hay varias líneas y el contenido no entra de una en la pantalla del celular."
+    },
+    {
+      "tipo": "foto",
+      "archivo": "foto.svg",
+      "pie": "Nosotros"
+    },
+    {
+      "tipo": "cupon",
+      "texto": "Una cena donde vos elijas"
+    }
+  ]
+}

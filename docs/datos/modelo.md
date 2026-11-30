@@ -1,0 +1,23 @@
+# Modelo de datos — Calendario de Adviento
+
+Diccionario chico: solo lo que no se deduce leyendo un dato guardado. Lo
+mantiene Gary y se contrasta contra el código en cada cambio de datos
+(`hgary-cambio-datos`).
+
+## Dónde vive cada cosa
+
+| Dato | Dónde | Quién lo escribe | Quién lo lee |
+|---|---|---|---|
+| Contenido en claro de cada día | `contenido/dia-NN/` (solo en la PC de Franco, fuera del repo) | Franco | `scripts/cifrar.js`, `npm run vista` |
+| Contenido cifrado | `cifrado/dia-NN.bin` (en el repo) | `scripts/cifrar.js` | `scripts/construir.js` en la Action |
+| Clave | `.clave` (PC de Franco) y secreto `CALENDARIO_CLAVE` en GitHub | `scripts/nueva-clave.js` | los dos scripts de arriba |
+| Puertas ya abiertas | `localStorage` del navegador de Noelia (`calendario-noelita-abiertas`) | `sitio/app.js` | `sitio/app.js` |
+
+## Recuperación
+
+- La única copia en claro es `contenido/` en la PC de Franco. Sin ella, se
+  recupera descifrando `cifrado/` con la clave.
+- Sin la clave, lo cifrado no se puede abrir. Guardarla también en el gestor de
+  contraseñas.
+- Si se borra el `localStorage` (otro celu, modo incógnito), las puertas vuelven a
+  verse cerradas pero se pueden abrir igual: no se pierde contenido.

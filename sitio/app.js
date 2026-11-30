@@ -1,0 +1,623 @@
+(function () {
+  'use strict';
+
+  var F = window.CalendarioFechas;
+  var CLAVE_ABIERTAS = 'calendario-noelita-abiertas';
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var constelacion = document.getElementById('constelacion');
+  var capaEstrellas = document.getElementById('estrellas');
+  var trazos = document.getElementById('trazos');
+  var estado = document.getElementById('estado');
+  var cuenta = document.getElementById('cuenta');
+  var pista = document.getElementById('pista');
+  var aviso = document.getElementById('aviso');
+  var chispas = document.getElementById('chispas');
+  var dialogo = document.getElementById('dia');
+  var carta = document.getElementById('carta');
+  var cuerpo = document.getElementById('dia-cuerpo');
+
+  var publicados = [];
+  // Simulador de fecha: solo en la PC (localhost), para revisar el diseño.
+  // En el sitio publicado no existe: la fecha es siempre la real.
+  // También desde el celu en la misma red de la PC (192.168.x.x / 10.x.x.x).
+  var EN_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
+  var simulada = EN_LOCAL ? new URLSearchParams(location.search).get('hoy') : null;
+  function fechaHoy() { return simulada || F.fechaEnArgentina(new Date()); }
+  var hoy = F.numeroDeDia(fechaHoy());
+  var recienAbierta = null;
+  // La primera vez que se dibuja con datos, las estrellas se encienden una por una.
+  var entrada = !reducirMovimiento;
+
+  // ---------- Geometría: 29 estrellas sobre un corazón y la 30 en el centro ----------
+
+  // Caja del dibujo en unidades del corazón (con margen para el brillo y los números).
+  var CAJA = { x: -20, y: -16, w: 40, h: 36 };
+
+  // Forma del corazón: mitad izquierda con tres curvas Bézier, de la punta
+  // de abajo al hueco de arriba; la derecha es su espejo. Lóbulos casi
+  // circulares (radio ~8,5), costados que se abren un poco antes de bajar a
+  // la punta y un hueco suave arriba, para que la 14, la 15 y la 16 no se
+  // amontonen.
+  var MITAD = [
+    [[0, 16], [-4, 13], [-17.6, 7.5], [-17, -4]],        // costado: de la punta al ancho máximo
+    [[-17, -4], [-17, -8.7], [-13.2, -12.5], [-8.5, -12.5]], // lóbulo: hasta arriba
+    [[-8.5, -12.5], [-3.8, -12.5], [-0.8, -9.2], [0, -6]]   // del lóbulo al hueco
+  ];
+  var CENTRO_Y = 1.5; // la 30
+
+  function bezier(s, t) {
+    var u = 1 - t;
+    return [
+      u * u * u * s[0][0] + 3 * u * u * t * s[1][0] + 3 * u * t * t * s[2][0] + t * t * t * s[3][0],
+      u * u * u * s[0][1] + 3 * u * u * t * s[1][1] + 3 * u * t * t * s[2][1] + t * t * t * s[3][1]
+    ];
+  }
+
+  // Contorno completo: punta → lado izquierdo → hueco → lado derecho → punta.
+  function muestrasDelCorazon() {
+    var izq = [], i, k, M = 600;
+    for (k = 0; k < MITAD.length; k++) {
+      for (i = (k ? 1 : 0); i <= M; i++) izq.push(bezier(MITAD[k], i / M));
+    }
+    var der = [];
+    for (i = izq.length - 2; i >= 0; i--) der.push([-izq[i][0], izq[i][1]]);
+    return izq.concat(der);
+  }
+  var MUESTRAS = muestrasDelCorazon();
+
+  // Reparte n puntos a igual distancia sobre el contorno, subiendo por la
+  // izquierda desde la punta de abajo, que queda libre (ahí va un destello
+  // decorativo). Así el dibujo es simétrico: la 15 cae justo en el hueco de
+  // arriba y la unión 29 → 1 baja hasta la punta y vuelve a subir.
+  function puntosDelCorazon(n) {
+    var muestras = MUESTRAS, M = muestras.length - 1, largos = [0], i;
+    for (i = 1; i <= M; i++) {
+      largos.push(largos[i - 1] + Math.hypot(muestras[i][0] - muestras[i - 1][0], muestras[i][1] - muestras[i - 1][1]));
+    }
+    var total = largos[M], puntos = [], j = 0;
+    for (var k = 0; k < n; k++) {
+      var meta = ((k + 1) / (n + 1)) * total;
+      while (largos[j] < meta) j++;
+      var p = muestras[j], a = muestras[Math.max(0, j - 10)], b = muestras[Math.min(M, j + 10)];
+      // Normal hacia afuera: perpendicular a la tangente, lejos del centro.
+      var tx = b[0] - a[0], ty = b[1] - a[1], largo = Math.hypot(tx, ty) || 1;
+      var nx = ty / largo, ny = -tx / largo;
+      if (nx * p[0] + ny * (p[1] - CENTRO_Y) < 0) { nx = -nx; ny = -ny; }
+      // En el hueco de arriba el número de la 15 va abajo, hacia adentro.
+      if (Math.abs(p[0]) < 0.5 && p[1] < 0) { nx = 0; ny = 1; }
+      // Las vecinas de la 15 (14 y 16) llevan el número para arriba, lejos de su halo.
+      else if (Math.abs(p[0]) < 4.5 && p[1] < -1) { nx = 0; ny = -1; }
+      puntos.push({ x: p[0], y: p[1], nx: nx, ny: ny });
+    }
+    puntos.push({ x: 0, y: CENTRO_Y, nx: 0, ny: 1 }); // la 30, en el centro
+    return puntos;
+  }
+
+  var PUNTOS = puntosDelCorazon(F.TOTAL - 1);
+  // La punta de abajo del corazón: no es un día, es un destello decorativo.
+  // La 29 baja hasta ella y de ahí sube la 1, así el corazón cierra en punta.
+  var PUNTA = { x: 0, y: MITAD[0][0][1] };
+
+  // Tramos de la unión que sale de la estrella n hacia la siguiente.
+  function tramos(n) {
+    var a = PUNTOS[n - 1];
+    if (n === F.TOTAL - 1) return [[a, PUNTA], [PUNTA, PUNTOS[0]]];
+    return [[a, PUNTOS[n]]];
+  }
+
+  function contornoDelCorazon() {
+    var d = '';
+    for (var i = 0; i < MUESTRAS.length; i += 6) {
+      d += (i ? 'L' : 'M') + MUESTRAS[i][0].toFixed(2) + ' ' + MUESTRAS[i][1].toFixed(2);
+    }
+    return d + 'Z';
+  }
+
+  // ---------- Estado ----------
+
+  function leerAbiertas() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_ABIERTAS)) || []; } catch (e) { return []; }
+  }
+  function marcarAbierta(n) {
+    var abiertas = leerAbiertas();
+    if (abiertas.indexOf(n) === -1) abiertas.push(n);
+    try { localStorage.setItem(CLAVE_ABIERTAS, JSON.stringify(abiertas)); } catch (e) { /* modo privado: no se recuerda */ }
+  }
+
+  function estadoDe(n) {
+    // Al simular, lo que está más allá de la fecha simulada cuenta como no publicado.
+    if (publicados.indexOf(n) !== -1 && (!simulada || n <= hoy)) return leerAbiertas().indexOf(n) !== -1 ? 'abierta' : 'disponible';
+    if (n <= hoy) return 'en-camino';
+    return 'bloqueada';
+  }
+
+  // ---------- Utilidades ----------
+
+  function el(tag, clase, texto) {
+    var e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  function icono(id, clase) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    if (clase) svg.setAttribute('class', clase);
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#' + id);
+    svg.appendChild(use);
+    return svg;
+  }
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  var temporizadorAviso = null;
+  function avisar(texto) {
+    aviso.textContent = texto;
+    aviso.classList.add('visible');
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(function () { aviso.classList.remove('visible'); }, 2800);
+  }
+
+  // ---------- Textos ----------
+
+  function textoCuenta() {
+    if (hoy < 1) return 1 - hoy === 1 ? 'La primera estrella se enciende esta medianoche.' : 'La primera estrella se enciende el 1 de diciembre.';
+    if (hoy < F.TOTAL) {
+      var resto = F.TOTAL - hoy;
+      return resto === 1 ? 'Falta 1 día para nuestro primer año' : 'Faltan ' + resto + ' días para nuestro primer año';
+    }
+    if (hoy === F.TOTAL) return 'Hoy cumplimos un año';
+    return 'Ya cumplimos un año';
+  }
+
+  function textoPista() {
+    if (hoy < 1) return '';
+    var abiertas = leerAbiertas();
+    var pendientes = publicados.filter(function (n) { return (!simulada || n <= hoy) && abiertas.indexOf(n) === -1; });
+    if (pendientes.length) return pendientes.length === 1 ? 'Tocá la estrella que brilla' : 'Hay ' + pendientes.length + ' estrellas esperándote';
+    if (abiertas.indexOf(F.TOTAL) !== -1) return 'Feliz primer año';
+    if (hoy < F.TOTAL) return 'Mañana se enciende otra';
+    return '';
+  }
+
+  // ---------- Dibujo de la constelación ----------
+
+  function posicion(p) {
+    return {
+      left: ((p.x - CAJA.x) / CAJA.w * 100) + '%',
+      top: ((p.y - CAJA.y) / CAJA.h * 100) + '%'
+    };
+  }
+
+  function etiqueta(n, est) {
+    var fecha = F.fechaLarga(F.fechaDePuerta(n));
+    if (est === 'abierta') return 'Estrella ' + n + ', ' + fecha + ', ya abierta';
+    if (est === 'disponible') return 'Estrella ' + n + ', ' + fecha + ', lista para abrir';
+    if (est === 'en-camino') return 'Estrella ' + n + ', ' + fecha + ', se está encendiendo';
+    return 'Estrella ' + n + ', se enciende el ' + fecha;
+  }
+
+  function dibujarTrazos(estados) {
+    trazos.textContent = '';
+    trazos.setAttribute('viewBox', CAJA.x + ' ' + CAJA.y + ' ' + CAJA.w + ' ' + CAJA.h);
+    trazos.setAttribute('preserveAspectRatio', 'none');
+
+    var finalAbierta = estados[F.TOTAL] === 'abierta';
+    var forma = contornoDelCorazon();
+    var relleno = svgEl('path', { d: forma, 'class': 'corazon-relleno' + (finalAbierta ? ' encendido' : '') + (entrada ? ' corazon-relleno--entra' : ''), fill: 'url(#g-corazon)' });
+    trazos.appendChild(relleno);
+    // Guías tenues de estrella a estrella (como en un mapa de constelaciones):
+    // marcan el corazón desde el primer día sin dibujar una curva aparte.
+    for (var g = 1; g < F.TOTAL; g++) {
+      tramos(g).forEach(function (t, k) {
+        var guia = svgEl('line', { x1: t[0].x, y1: t[0].y, x2: t[1].x, y2: t[1].y, pathLength: 1, 'class': 'guia' });
+        if (entrada) { guia.classList.add('guia--entra'); guia.style.setProperty('--orden', g + k * 0.5); }
+        trazos.appendChild(guia);
+      });
+    }
+
+    // Una línea entre dos estrellas seguidas que ya se abrieron; la 29 cierra con la 1.
+    for (var n = 1; n < F.TOTAL; n++) {
+      var m = n === F.TOTAL - 1 ? 1 : n + 1;
+      if (estados[n] !== 'abierta' || estados[m] !== 'abierta') continue;
+      // Cada unión: un halo ancho y difuso, un hilo brillante y un brillo que se enciende y apaga.
+      var grupo = svgEl('g', { 'class': 'union' });
+      if (entrada) { grupo.classList.add('union--entra'); grupo.style.setProperty('--orden', n); }
+      else if (!reducirMovimiento && (recienAbierta === n || recienAbierta === m)) grupo.classList.add('union--nueva');
+      grupo.style.setProperty('--desfase', ((n * 0.61) % 4).toFixed(2) + 's');
+      ['trazo-halo', 'trazo', 'trazo-chispa'].forEach(function (clase) {
+        tramos(n).forEach(function (t) {
+          grupo.appendChild(svgEl('line', { x1: t[0].x, y1: t[0].y, x2: t[1].x, y2: t[1].y, pathLength: 1, 'class': clase }));
+        });
+      });
+      trazos.appendChild(grupo);
+    }
+  }
+
+  function dibujarEstrella(n, est) {
+    var p = PUNTOS[n - 1];
+    var pos = posicion(p);
+    var btn = el('button', 'estrella estrella--' + est + (n === hoy && est === 'disponible' ? ' estrella--hoy' : '') + (n === F.TOTAL ? ' estrella--final' : ''));
+    btn.type = 'button';
+    btn.dataset.dia = n;
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('aria-label', etiqueta(n, est));
+    if (est === 'bloqueada' || est === 'en-camino') btn.setAttribute('aria-disabled', 'true');
+    btn.style.left = pos.left;
+    btn.style.top = pos.top;
+    btn.style.setProperty('--nx', p.nx.toFixed(3));
+    btn.style.setProperty('--ny', p.ny.toFixed(3));
+    // Desfase para que no titilen todas a la vez.
+    btn.style.setProperty('--desfase', ((n * 0.37) % 3).toFixed(2) + 's');
+
+    btn.appendChild(el('span', 'estrella-halo'));
+    btn.appendChild(icono('i-estrella', 'estrella-forma'));
+    btn.appendChild(el('span', 'estrella-num', String(n)));
+    if (recienAbierta === n && !reducirMovimiento) btn.classList.add('estrella--recien');
+    if (entrada) { btn.classList.add('estrella--entra'); btn.style.setProperty('--orden', n); }
+    return btn;
+  }
+
+  function dibujar() {
+    var foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.dia : null;
+    var estados = {};
+    for (var n = 1; n <= F.TOTAL; n++) estados[n] = estadoDe(n);
+    dibujarTrazos(estados);
+    capaEstrellas.textContent = '';
+    for (n = 1; n <= F.TOTAL; n++) capaEstrellas.appendChild(dibujarEstrella(n, estados[n]));
+    var punta = el('span', 'punta' + (estados[1] === 'abierta' && estados[F.TOTAL - 1] === 'abierta' ? ' punta--encendida' : ''));
+    punta.setAttribute('aria-hidden', 'true');
+    var posPunta = posicion(PUNTA);
+    punta.style.left = posPunta.left;
+    punta.style.top = posPunta.top;
+    punta.appendChild(icono('i-estrella'));
+    if (entrada) { punta.classList.add('estrella--entra'); punta.style.setProperty('--orden', F.TOTAL - 0.5); }
+    capaEstrellas.appendChild(punta);
+    constelacion.classList.toggle('constelacion--completa', estados[F.TOTAL] === 'abierta');
+    cuenta.textContent = textoCuenta();
+    pista.textContent = textoPista();
+    if (foco) {
+      var b = capaEstrellas.querySelector('[data-dia="' + foco + '"]');
+      if (b) b.focus({ preventScroll: true });
+    }
+    recienAbierta = null;
+  }
+
+  // ---------- Chispas ----------
+
+  function estallido(x, y, cantidad, conCorazones) {
+    if (reducirMovimiento) return;
+    for (var i = 0; i < cantidad; i++) {
+      var c = el('span', 'chispa' + (conCorazones && i % 3 === 0 ? ' chispa--corazon' : ''));
+      if (conCorazones && i % 3 === 0) c.appendChild(icono('i-corazon'));
+      var angulo = (i / cantidad) * Math.PI * 2 + Math.random() * 0.5;
+      var distancia = 40 + Math.random() * (conCorazones ? 140 : 70);
+      c.style.left = x + 'px';
+      c.style.top = y + 'px';
+      c.style.setProperty('--dx', (Math.cos(angulo) * distancia).toFixed(1) + 'px');
+      c.style.setProperty('--dy', (Math.sin(angulo) * distancia).toFixed(1) + 'px');
+      c.style.setProperty('--dur', (600 + Math.random() * 500).toFixed(0) + 'ms');
+      c.style.setProperty('--tam', (0.6 + Math.random() * 0.9).toFixed(2));
+      chispas.appendChild(c);
+      c.addEventListener('animationend', function (e) { e.target.closest('.chispa').remove(); });
+    }
+  }
+
+  // ---------- Contenido del día ----------
+
+  function bloque(b, base) {
+    if (b.tipo === 'texto') return el('p', 'b-texto', b.texto);
+    if (b.tipo === 'cupon') {
+      var c = el('div', 'b-cupon');
+      c.appendChild(el('span', 'b-cupon-titulo', 'Vale por'));
+      c.appendChild(el('span', 'b-cupon-texto', b.texto));
+      return c;
+    }
+    if (b.tipo === 'enlace') {
+      // La URL ya se validó al construir (solo http/https); se revisa igual acá.
+      if (!/^https?:\/\//i.test(b.url)) return el('p', 'b-texto', b.texto);
+      var a = el('a', 'b-enlace', b.texto);
+      a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.appendChild(icono('i-flecha'));
+      return a;
+    }
+    if (b.tipo === 'foto') {
+      var fig = el('figure', 'b-foto');
+      var img = el('img');
+      img.src = base + encodeURIComponent(b.archivo);
+      img.alt = b.pie || '';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      if (b.pie) fig.appendChild(el('figcaption', null, b.pie));
+      return fig;
+    }
+    if (b.tipo === 'audio' || b.tipo === 'video') {
+      var envoltura = el('figure', 'b-' + b.tipo);
+      var m = el(b.tipo);
+      m.src = base + encodeURIComponent(b.archivo);
+      m.controls = true;
+      m.preload = 'metadata';
+      if (b.tipo === 'video') m.setAttribute('playsinline', '');
+      envoltura.appendChild(m);
+      if (b.pie) envoltura.appendChild(el('figcaption', null, b.pie));
+      return envoltura;
+    }
+    return null;
+  }
+
+  function mostrarDia(n, dia, desde) {
+    var base = 'dias/' + String(n).padStart(2, '0') + '/';
+    document.getElementById('dia-fecha').textContent = F.fechaLarga(F.fechaDePuerta(n));
+    document.getElementById('dia-titulo').textContent = dia.titulo;
+    cuerpo.textContent = '';
+    (dia.bloques || []).forEach(function (b, i) {
+      var nodo = bloque(b, base);
+      if (!nodo) return;
+      nodo.style.setProperty('--i', i);
+      cuerpo.appendChild(nodo);
+    });
+    dialogo.classList.toggle('dia--final', n === F.TOTAL);
+    // La carta sale desde la estrella que se tocó.
+    carta.style.setProperty('--desde-x', (desde.x - innerWidth / 2).toFixed(0) + 'px');
+    carta.style.setProperty('--desde-y', (desde.y - innerHeight / 2).toFixed(0) + 'px');
+    dialogo.showModal();
+    cuerpo.scrollTop = 0;
+  }
+
+  function abrir(btn) {
+    var n = Number(btn.dataset.dia);
+    var est = estadoDe(n);
+    if (est === 'bloqueada' || est === 'en-camino') {
+      avisar(est === 'bloqueada'
+        ? 'Esta estrella se enciende el ' + F.fechaLarga(F.fechaDePuerta(n)) + '.'
+        : 'Esta estrella se está encendiendo. Probá en un ratito.');
+      if (!reducirMovimiento) {
+        btn.classList.remove('estrella--titila');
+        void btn.offsetWidth;
+        btn.classList.add('estrella--titila');
+      }
+      return;
+    }
+    var r = btn.getBoundingClientRect();
+    var centro = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    btn.classList.add('estrella--abriendo');
+    var primeraVez = est === 'disponible';
+    if (primeraVez) estallido(centro.x, centro.y, n === F.TOTAL ? 36 : 18, n === F.TOTAL);
+
+    var pedido = fetch('dias/' + String(n).padStart(2, '0') + '/dia.json', { cache: 'no-cache' })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); });
+    var espera = new Promise(function (ok) { setTimeout(ok, primeraVez && !reducirMovimiento ? 420 : 0); });
+    Promise.all([pedido, espera]).then(function (res) {
+      btn.classList.remove('estrella--abriendo');
+      if (primeraVez) recienAbierta = n;
+      marcarAbierta(n);
+      mostrarDia(n, res[0], centro);
+    }).catch(function () {
+      btn.classList.remove('estrella--abriendo');
+      avisar('No se pudo abrir. Revisá la conexión y probá de nuevo.');
+    });
+  }
+
+  capaEstrellas.addEventListener('click', function (e) {
+    var btn = e.target.closest('.estrella');
+    if (btn) abrir(btn);
+  });
+
+  function cerrarCarta() {
+    if (!dialogo.open || dialogo.classList.contains('cerrando')) return;
+    if (reducirMovimiento) { dialogo.close(); return; }
+    dialogo.classList.add('cerrando');
+    setTimeout(function () { dialogo.classList.remove('cerrando'); dialogo.close(); }, 220);
+  }
+  document.getElementById('dia-cerrar').addEventListener('click', cerrarCarta);
+  dialogo.addEventListener('click', function (e) { if (e.target === dialogo) cerrarCarta(); });
+  dialogo.addEventListener('cancel', function (e) { e.preventDefault(); cerrarCarta(); });
+  dialogo.addEventListener('close', function () {
+    cuerpo.querySelectorAll('audio, video').forEach(function (m) { m.pause(); });
+    var n = recienAbierta;
+    dibujar();
+    if (n === F.TOTAL && !reducirMovimiento) {
+      var r = constelacion.getBoundingClientRect();
+      estallido(r.left + r.width / 2, r.top + r.height / 2, 48, true);
+    }
+  });
+
+  // ---------- Cielo de fondo ----------
+
+  function cielo() {
+    var lienzo = document.getElementById('cielo');
+    var ctx = lienzo.getContext('2d');
+    var luciernagas = [];
+    var estrellasFondo = [], fugaz = null, proximaFugaz = 0, ancho = 0, alto = 0, dpr = 1;
+
+    function preparar() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ancho = innerWidth; alto = innerHeight;
+      lienzo.width = ancho * dpr; lienzo.height = alto * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var cantidad = Math.round(ancho * alto / 2600);
+      estrellasFondo = [];
+      for (var i = 0; i < cantidad; i++) {
+        estrellasFondo.push({
+          x: Math.random() * ancho, y: Math.random() * alto,
+          r: Math.random() < 0.08 ? 1.1 + Math.random() * 0.6 : 0.3 + Math.random() * 0.7,
+          fase: Math.random() * Math.PI * 2, vel: 0.4 + Math.random() * 1.4,
+          tono: Math.random() < 0.15 ? '255,221,170' : '220,228,255'
+        });
+      }
+      // Luciérnagas: noche de verano.
+      luciernagas = [];
+      var cuantas = Math.max(10, Math.round(ancho * alto / 40000));
+      for (i = 0; i < cuantas; i++) {
+        luciernagas.push({
+          x: Math.random() * ancho, y: alto * (0.3 + Math.random() * 0.7),
+          ang: Math.random() * Math.PI * 2, vel: 0.12 + Math.random() * 0.25,
+          fase: Math.random() * Math.PI * 2, ritmo: 0.6 + Math.random() * 0.9
+        });
+      }
+    }
+
+    function pintar(t) {
+      ctx.clearRect(0, 0, ancho, alto);
+      for (var i = 0; i < estrellasFondo.length; i++) {
+        var s = estrellasFondo[i];
+        var a = reducirMovimiento ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t / 1000 * s.vel + s.fase));
+        ctx.fillStyle = 'rgba(' + s.tono + ',' + (a * 0.9).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (reducirMovimiento) return;
+      for (i = 0; i < luciernagas.length; i++) {
+        var l = luciernagas[i];
+        l.ang += (Math.sin(t / 1700 + l.fase) * 0.03);
+        l.x += Math.cos(l.ang) * l.vel;
+        l.y += Math.sin(l.ang) * l.vel - 0.05;
+        if (l.x < -10) l.x = ancho + 10; if (l.x > ancho + 10) l.x = -10;
+        if (l.y < alto * 0.15) l.y = alto + 10; if (l.y > alto + 10) l.y = alto * 0.3;
+        var luz = Math.max(0, Math.sin(t / 1000 * l.ritmo + l.fase));
+        if (luz < 0.05) continue;
+        var g2 = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, 9);
+        g2.addColorStop(0, 'rgba(255,236,160,' + (0.9 * luz).toFixed(3) + ')');
+        g2.addColorStop(0.25, 'rgba(255,215,122,' + (0.35 * luz).toFixed(3) + ')');
+        g2.addColorStop(1, 'rgba(255,215,122,0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!fugaz && t > proximaFugaz) {
+        fugaz = { x: Math.random() * ancho * 0.8 + ancho * 0.1, y: Math.random() * alto * 0.35, inicio: t, dur: 900 + Math.random() * 500 };
+        proximaFugaz = t + 3500 + Math.random() * 6000;
+      }
+      if (fugaz) {
+        var p = (t - fugaz.inicio) / fugaz.dur;
+        if (p >= 1) { fugaz = null; return; }
+        var largo = 120, dx = 260 * p, dy = 120 * p;
+        var x = fugaz.x + dx, y = fugaz.y + dy;
+        var g = ctx.createLinearGradient(x, y, x - largo, y - largo * 0.46);
+        var alfa = Math.sin(p * Math.PI);
+        g.addColorStop(0, 'rgba(255,246,220,' + alfa + ')');
+        g.addColorStop(1, 'rgba(255,246,220,0)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - largo, y - largo * 0.46);
+        ctx.stroke();
+      }
+    }
+
+    var corriendo = false;
+    function ciclo(t) {
+      if (document.visibilityState !== 'visible') { corriendo = false; return; }
+      pintar(t);
+      requestAnimationFrame(ciclo);
+    }
+    function arrancar() {
+      if (reducirMovimiento) { pintar(0); return; }
+      if (!corriendo) { corriendo = true; requestAnimationFrame(ciclo); }
+    }
+    preparar();
+    arrancar();
+    var espera;
+    addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(function () { preparar(); if (reducirMovimiento) pintar(0); }, 150); });
+    document.addEventListener('visibilitychange', arrancar);
+  }
+
+  // ---------- Carga ----------
+
+  function cargar() {
+    estado.textContent = 'Buscando las estrellas…';
+    estado.hidden = false;
+    fetch('dias/indice.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (indice) {
+        publicados = (indice.dias || []).map(Number);
+        estado.hidden = true;
+        dibujar();
+        entrada = false;
+      })
+      .catch(function () {
+        estado.textContent = '';
+        estado.appendChild(document.createTextNode('No se pudo cargar el cielo. '));
+        var reintentar = el('button', 'reintentar', 'Probar de nuevo');
+        reintentar.type = 'button';
+        reintentar.addEventListener('click', cargar);
+        estado.appendChild(reintentar);
+        dibujar();
+      });
+  }
+
+  // Si la página queda abierta y pasa la medianoche, se actualiza sola al volver.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || dialogo.open) return;
+    var ahora = F.numeroDeDia(fechaHoy());
+    if (ahora !== hoy) { hoy = ahora; cargar(); }
+  });
+
+  // ---------- Simulador (solo localhost) ----------
+
+  function barraDeSimulacion() {
+    var barra = el('div', 'simulador');
+    barra.setAttribute('role', 'region');
+    barra.setAttribute('aria-label', 'Simulador de fecha (solo en esta PC)');
+    var etiquetaFecha = el('label', null, 'Simular');
+    etiquetaFecha.htmlFor = 'simulador-fecha';
+    var campo = el('input');
+    campo.type = 'date';
+    campo.id = 'simulador-fecha';
+    campo.min = '2026-11-30';
+    campo.max = '2026-12-31';
+    campo.value = fechaHoy();
+
+    function irA(fecha) {
+      simulada = fecha;
+      campo.value = fecha;
+      var u = new URL(location.href);
+      u.searchParams.set('hoy', fecha);
+      history.replaceState(null, '', u);
+      hoy = F.numeroDeDia(fecha);
+      dibujar();
+    }
+    function mover(delta) {
+      var p = fechaHoy().split('-').map(Number);
+      irA(new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta)).toISOString().slice(0, 10));
+    }
+    function boton(texto, titulo, accion) {
+      var b = el('button', null, texto);
+      b.type = 'button';
+      b.title = titulo;
+      b.setAttribute('aria-label', titulo);
+      b.addEventListener('click', accion);
+      return b;
+    }
+
+    campo.addEventListener('change', function () { if (campo.value) irA(campo.value); });
+    barra.appendChild(etiquetaFecha);
+    barra.appendChild(boton('‹', 'Día anterior', function () { mover(-1); }));
+    barra.appendChild(campo);
+    barra.appendChild(boton('›', 'Día siguiente', function () { mover(1); }));
+    barra.appendChild(boton('Abrir hasta hoy', 'Marcar como abiertas todas las estrellas hasta la fecha simulada', function () {
+      var lista = [];
+      for (var n = 1; n <= Math.min(hoy, F.TOTAL); n++) if (publicados.indexOf(n) !== -1) lista.push(n);
+      try { localStorage.setItem(CLAVE_ABIERTAS, JSON.stringify(lista)); } catch (e) { /* nada */ }
+      dibujar();
+    }));
+    barra.appendChild(boton('Cerrar todas', 'Volver a cerrar todas las estrellas', function () {
+      try { localStorage.removeItem(CLAVE_ABIERTAS); } catch (e) { /* nada */ }
+      dibujar();
+    }));
+    document.body.insertBefore(barra, document.body.firstChild);
+  }
+
+  if (EN_LOCAL) barraDeSimulacion();
+  cielo();
+  cargar();
+})();

@@ -1,0 +1,38 @@
+# Registro de decisiones
+
+Por qué se decidió lo que se decidió, una decisión por entrada (formato
+ADR). Datos del proyecto que mantiene la skill `hpaul-decision-log` (ahí
+están el formato y cuándo consultar o agregar).
+
+Una decisión aceptada no se edita: si cambia, se agrega una nueva que la
+reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
+
+---
+
+## DEC-001 — Contenido cifrado en el repo y publicación diaria por GitHub Actions
+- Fecha: 2026-11-30
+- Estado: Aceptada
+- Contexto: Franco eligió GitHub Pages para publicar. En la cuenta gratis Pages necesita un repo público, así que todo lo que se suba se puede leer, y una página estática que traiga el contenido de los 30 días deja ver los días futuros mirando el código.
+- Opciones consideradas: (1) contenido en claro y trabar las puertas solo en la página (se puede espiar); (2) subir cada día a mano a la medianoche (depende de que Franco esté despierto y con la PC); (3) contenido cifrado en el repo (`cifrado/`), con la clave como secreto de GitHub, y una Action que a la medianoche de Argentina descifra y publica solo los días que ya tocan.
+- Decisión: opción 3. Además, en el sitio publicado no existe ningún archivo de un día futuro (no solo está escondido).
+- Motivo: es la única que impide espiar sin depender de una tarea manual cada noche. El test `construir.test.js` comprueba que nada de un día futuro llega a `_site`.
+- Reabrir si: el repo pasa a privado con un plan que permita Pages privado, o la Action programada demora tanto que la puerta del día no aparece a tiempo.
+
+## DEC-002 — Puertas en orden mezclado, la 30 al final
+- Fecha: 2026-11-30
+- Estado: Reemplazada por DEC-003
+- Contexto: en los calendarios de adviento tradicionales las puertas están desordenadas, y encontrar la del día es parte del juego.
+- Opciones consideradas: (1) orden 1 a 30; (2) orden mezclado fijo.
+- Decisión: opción 2, con la puerta del día resaltada ("hoy", con un latido suave) y la 30 en la última posición, dorada.
+- Motivo: más parecido a un calendario de verdad, y resaltar la de hoy evita que buscarla sea molesto en el celu.
+- Reabrir si: a Noelia le cuesta encontrar la puerta del día. Se cambia con la constante `ORDEN` de `sitio/app.js`.
+
+## DEC-003 — Rediseño: constelación con forma de corazón en un cielo nocturno
+- Fecha: 2026-11-30
+- Estado: Aceptada
+- Contexto: Franco vio la primera versión (grilla de puertas color crema y bordó) y pidió un rediseño total "más mágico, más hermoso, con animaciones y efectos". Le parecían feas las puertas abiertas con un corazón y el número.
+- Opciones consideradas: (1) mantener la grilla y sumarle efectos; (2) sobres con sello de lacre; (3) una constelación: cada día es una estrella sobre el contorno de un corazón, con la 30 en el centro.
+- Decisión: opción 3. Las estrellas van en orden (la 1 sube por la izquierda, la 15 queda en el hueco de arriba y la 29 baja por la derecha). Las abiertas quedan color crema y se unen con líneas. Al abrir la 30, el corazón se enciende. Fondo: cielo con estrellas que titilan y alguna fugaz. Cada día se muestra en una carta de papel crema que sale de la estrella.
+- Motivo: la constelación cuenta el mes entero en un solo dibujo que se completa de a poco, y el corazón recién se ve terminado el día del aniversario. Reemplaza el orden mezclado de DEC-002: acá el orden es lo que dibuja la forma.
+- Detalle: las tipografías (Cormorant Garamond y Parisienne) se cargan desde Google Fonts, así que el navegador de quien abre la página le pide archivos a Google. Si no cargan, se usan Georgia y una cursiva del sistema.
+- Reabrir si: en un celular real cuesta tocar la estrella justa (las vecinas quedan a ~30px y el área táctil es de 32px).

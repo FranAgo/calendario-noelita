@@ -1,0 +1,59 @@
+# Sistema de diseño — Calendario de Adviento
+
+Lo mantiene Jay. Concepto en DEC-003: constelación con forma de corazón en un
+cielo nocturno. Lo que este archivo no cubre lo decide `hjay-identidad-visual`.
+
+## Colores (`sitio/estilos.css`, `:root`)
+
+| Nombre | Valor | Uso |
+|---|---|---|
+| noche / noche-media / ciruela | `#070920` / `#14123a` / `#2b1540` | degradé del cielo, de arriba hacia abajo |
+| oro | `#ffd77a` | estrella lista para abrir, "Noelita", pista, foco |
+| crema | `#fff1d6` | estrella ya abierta, texto sobre el cielo |
+| lavanda | `#cfc8f0` | textos secundarios sobre el cielo |
+| papel | `#fbf4e6` | carta del día |
+| tinta | `#2c1a1c` | texto en la carta |
+| vino | `#8e1b2c` | sello de la carta, botón de enlace, "Vale por" |
+
+## Tipografía
+
+- Títulos y textos de la carta: Cormorant Garamond (Google Fonts), con Georgia como respaldo.
+- "Noelita": Parisienne, con degradé dorado.
+- Etiquetas chicas (fecha de la carta, pista): sans del sistema, en mayúsculas y con espaciado.
+
+## Estados de una estrella
+
+| Estado | Cómo se ve |
+|---|---|
+| Bloqueada | estrella lavanda de 13px que titila; número tenue |
+| En camino (ya toca, todavía no se publicó) | estrella dorada tenue de 15px que titila rápido |
+| Lista para abrir | estrella dorada de 34px que gira despacio, con halo que respira; la de hoy mide 40px y suelta ondas |
+| Abierta | estrella crema de 22px que centellea suave; se une a sus vecinas abiertas |
+| La 30 | en el centro; bloqueada lleva un anillo que respira, lista mide 62px con ondas, y abierta enciende el relleno del corazón |
+
+## Uniones y corazón
+
+- Cada unión entre dos estrellas abiertas tiene tres capas: un halo dorado ancho y difuso, un hilo crema brillante y un brillo blanco que se enciende y apaga cada tanto, sin moverse. Franco descartó cualquier punto que recorra la línea ("la bolita girando").
+- El corazón se marca con guías tenues de estrella a estrella, que aparecen con cada estrella al entrar. No hay una curva dibujada aparte: a Franco le parecía "muy bruto". El resplandor interior aparece cuando ya se encendieron todas y se enciende entero al abrir la 30.
+- En la punta de abajo hay un destello decorativo (no es un día): la 29 baja hasta él y de ahí sube la 1, así el corazón cierra en punta. Se ilumina cuando la 1 y la 29 están abiertas.
+- La 30 late pero no gira, para que se vea siempre derecha.
+
+## Al abrir la página
+
+"Noelita" se escribe de izquierda a derecha. Después las estrellas se encienden en orden, de la 1 a la 30 (90ms entre una y otra, con un destello cada una). Cada unión se dibuja detrás de su estrella.
+
+## Fondo
+
+Estrellas que titilan, una fugaz cada 3,5 a 9,5 segundos y luciérnagas doradas que flotan y parpadean.
+
+## Movimiento
+
+- Todo lo decorativo se apaga con `prefers-reduced-motion`.
+- Las transiciones de interfaz duran entre 180 y 220ms. Las animaciones mágicas (la carta que sale de la estrella, las chispas, la línea que se traza) duran entre 400ms y 1,3s.
+- Solo se anima `transform` y `opacity`, salvo el tamaño de la estrella cuando cambia de estado.
+
+## Disposición
+
+- La forma del corazón está en `MITAD` (`sitio/app.js`): tres curvas Bézier para la mitad izquierda (costado, lóbulo y hueco) y la derecha como espejo. Lóbulos casi circulares, costados que se abren antes de bajar a la punta y un hueco suave arriba. Reemplazó a la fórmula paramétrica clásica, que dejaba los lóbulos achatados, el hueco muy hondo y los costados rectos.
+- Las 29 estrellas van sobre el contorno a igual distancia (30px entre vecinas en un celu de 375px). La punta de abajo queda libre, con su destello, y la 15 cae en el hueco de arriba. La 30 va en el centro.
+- La constelación ocupa hasta 560px de ancho y se achica según la altura de la pantalla, para que en escritorio entre todo sin scroll.

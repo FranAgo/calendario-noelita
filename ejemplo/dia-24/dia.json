@@ -1,0 +1,14 @@
+{
+  "titulo": "Nochebuena",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Nuestra primera Navidad juntos."
+    },
+    {
+      "tipo": "foto",
+      "archivo": "foto.svg",
+      "pie": "Navidad"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "titulo": "Lista de cosas por hacer",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo]\n1. Viajar a…\n2. Aprender…\n3. Cocinar…"
+    }
+  ]
+}

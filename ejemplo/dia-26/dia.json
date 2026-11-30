@@ -1,0 +1,14 @@
+{
+  "titulo": "Un lugar",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Un lugar al que quiero ir con vos."
+    },
+    {
+      "tipo": "foto",
+      "archivo": "foto.svg",
+      "pie": "El lugar"
+    }
+  ]
+}

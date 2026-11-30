@@ -1,0 +1,109 @@
+'use strict';
+// Lo más importante del proyecto: que lo publicado nunca contenga un día
+// que todavía no toca, ni en claro ni de ninguna forma.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { construir } = require('../scripts/construir');
+const { cifrar, descifrar, empaquetar, desempaquetar } = require('../scripts/lib/cifrado');
+const { validarDia } = require('../scripts/lib/contenido');
+
+const RAIZ = path.resolve(__dirname, '..');
+
+// Arma un proyecto temporal con la página real y un día por cada número dado.
+function proyectoDePrueba(dias, { cifrado = false, clave } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'calendario-'));
+  fs.cpSync(path.join(RAIZ, 'sitio'), path.join(dir, 'sitio'), { recursive: true });
+  for (const n of dias) {
+    const archivos = new Map([
+      ['dia.json', Buffer.from(JSON.stringify({ titulo: 'SECRETO-DIA-' + n, bloques: [{ tipo: 'texto', texto: 'texto ' + n }] }))]
+    ]);
+    const nombre = 'dia-' + String(n).padStart(2, '0');
+    if (cifrado) {
+      fs.mkdirSync(path.join(dir, 'cifrado'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'cifrado', nombre + '.bin'), cifrar(empaquetar(archivos), clave, n));
+    } else {
+      fs.mkdirSync(path.join(dir, 'contenido', nombre), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'contenido', nombre, 'dia.json'), archivos.get('dia.json'));
+    }
+  }
+  return dir;
+}
+
+function todoElTexto(dir) {
+  let texto = '';
+  for (const e of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (e.isFile()) texto += fs.readFileSync(path.join(e.parentPath || e.path, e.name), 'utf8');
+  }
+  return texto;
+}
+
+test('el 15 de diciembre se publican los días 1 a 15 y nada del 16 en adelante', () => {
+  const clave = crypto.randomBytes(32);
+  const todos = Array.from({ length: 30 }, (_, i) => i + 1);
+  const dir = proyectoDePrueba(todos, { cifrado: true, clave });
+  const salida = path.join(dir, '_site');
+  const r = construir({ raiz: dir, origen: 'cifrado', fecha: '2026-12-15', salida, clave });
+
+  assert.deepStrictEqual(r.publicados, Array.from({ length: 15 }, (_, i) => i + 1));
+  const texto = todoElTexto(salida);
+  assert.ok(texto.includes('SECRETO-DIA-15'));
+  for (let n = 16; n <= 30; n++) assert.ok(!texto.includes('SECRETO-DIA-' + n + '"'), 'se filtró el día ' + n);
+  assert.ok(!fs.existsSync(path.join(salida, 'dias', '16')));
+  const indice = JSON.parse(fs.readFileSync(path.join(salida, 'dias', 'indice.json'), 'utf8'));
+  assert.strictEqual(Math.max(...indice.dias), 15);
+});
+
+test('el 30 de noviembre no se publica ninguna puerta', () => {
+  const dir = proyectoDePrueba([1, 2]);
+  const salida = path.join(dir, '_site');
+  const r = construir({ raiz: dir, origen: 'contenido', fecha: '2026-11-30', salida });
+  assert.deepStrictEqual(r.publicados, []);
+  assert.ok(!todoElTexto(salida).includes('SECRETO-DIA'));
+});
+
+test('un día que toca pero no tiene contenido queda afuera sin frenar a los demás', () => {
+  const dir = proyectoDePrueba([1, 3]);
+  const r = construir({ raiz: dir, origen: 'contenido', fecha: '2026-12-03', salida: path.join(dir, '_site') });
+  assert.deepStrictEqual(r.publicados, [1, 3]);
+  assert.ok(r.avisos.some(a => a.includes('dia-02')));
+});
+
+test('--todos no se permite en CI', () => {
+  const dir = proyectoDePrueba([1]);
+  const antes = process.env.CI;
+  process.env.CI = 'true';
+  try {
+    assert.throws(() => construir({ raiz: dir, origen: 'contenido', todos: true, salida: path.join(dir, '_site') }), /CI/);
+  } finally {
+    if (antes === undefined) delete process.env.CI; else process.env.CI = antes;
+  }
+});
+
+test('el cifrado vuelve igual y no abre con otra clave ni como otro día', () => {
+  const clave = crypto.randomBytes(32);
+  const archivos = new Map([['dia.json', Buffer.from('{"a":1}')], ['foto.jpg', crypto.randomBytes(100)]]);
+  const c = cifrar(empaquetar(archivos), clave, 4);
+  const vuelta = desempaquetar(descifrar(c, clave, 4));
+  assert.ok(vuelta.get('foto.jpg').equals(archivos.get('foto.jpg')));
+  assert.throws(() => descifrar(c, crypto.randomBytes(32), 4));
+  assert.throws(() => descifrar(c, clave, 5));
+});
+
+test('la validación rechaza enlaces que no son http(s) y archivos que faltan', () => {
+  const dia = { titulo: 'x', bloques: [{ tipo: 'enlace', texto: 'a', url: 'javascript:alert(1)' }, { tipo: 'foto', archivo: 'no.jpg' }] };
+  const errores = validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))]]));
+  assert.ok(errores.some(e => e.includes('https://')));
+  assert.ok(errores.some(e => e.includes('no.jpg')));
+});
+
+test('el contenido de ejemplo del repo es válido', () => {
+  for (let n = 1; n <= 30; n++) {
+    const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));
+    const archivos = new Map(fs.readdirSync(dir).map(f => [f, fs.readFileSync(path.join(dir, f))]));
+    assert.deepStrictEqual(validarDia(n, archivos), []);
+  }
+});

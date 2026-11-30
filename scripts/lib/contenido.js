@@ -1,0 +1,75 @@
+// Lectura y validación del contenido de cada día.
+// Origen en claro: <carpeta>/dia-NN/dia.json + archivos (fotos, audio...).
+// Origen cifrado: cifrado/dia-NN.bin.
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { descifrar, desempaquetar } = require('./cifrado');
+
+const TIPOS = ['texto', 'foto', 'cupon', 'enlace', 'audio', 'video'];
+const EXTENSIONES = {
+  foto: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'],
+  audio: ['.mp3', '.m4a', '.ogg', '.wav'],
+  video: ['.mp4', '.webm', '.mov']
+};
+const NOMBRE_VALIDO = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
+
+function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }
+
+function leerDiaEnClaro(base, n) {
+  const dir = path.join(base, carpetaDeDia(n));
+  if (!fs.existsSync(dir)) return null;
+  const archivos = new Map();
+  for (const nombre of fs.readdirSync(dir)) {
+    const ruta = path.join(dir, nombre);
+    if (fs.statSync(ruta).isFile() && !nombre.startsWith('.')) archivos.set(nombre, fs.readFileSync(ruta));
+  }
+  return archivos;
+}
+
+function leerDiaCifrado(base, n, clave) {
+  const ruta = path.join(base, carpetaDeDia(n) + '.bin');
+  if (!fs.existsSync(ruta)) return null;
+  return desempaquetar(descifrar(fs.readFileSync(ruta), clave, n));
+}
+
+// Devuelve la lista de errores del día (vacía si está bien).
+function validarDia(n, archivos) {
+  const errores = [];
+  const donde = carpetaDeDia(n);
+  for (const nombre of archivos.keys()) {
+    if (!NOMBRE_VALIDO.test(nombre)) errores.push(`${donde}: nombre de archivo no permitido "${nombre}" (sin espacios ni tildes)`);
+  }
+  if (!archivos.has('dia.json')) return errores.concat(`${donde}: falta dia.json`);
+  let dia;
+  try { dia = JSON.parse(archivos.get('dia.json').toString('utf8')); } catch (e) {
+    return errores.concat(`${donde}/dia.json no es JSON válido: ${e.message}`);
+  }
+  if (typeof dia.titulo !== 'string' || !dia.titulo.trim()) errores.push(`${donde}: falta "titulo"`);
+  if (!Array.isArray(dia.bloques) || dia.bloques.length === 0) {
+    errores.push(`${donde}: "bloques" tiene que ser una lista con al menos un bloque`);
+    return errores;
+  }
+  dia.bloques.forEach((b, i) => {
+    const q = `${donde} bloque ${i + 1}`;
+    if (!b || !TIPOS.includes(b.tipo)) { errores.push(`${q}: tipo desconocido "${b && b.tipo}" (vale: ${TIPOS.join(', ')})`); return; }
+    if (b.tipo === 'texto' || b.tipo === 'cupon') {
+      if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);
+    }
+    if (b.tipo === 'enlace') {
+      if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);
+      // Solo http(s): un "javascript:" en un enlace correría código en la página.
+      if (typeof b.url !== 'string' || !/^https?:\/\//i.test(b.url)) errores.push(`${q}: "url" tiene que empezar con https://`);
+    }
+    if (EXTENSIONES[b.tipo]) {
+      if (typeof b.archivo !== 'string') { errores.push(`${q}: falta "archivo"`); return; }
+      if (!archivos.has(b.archivo)) errores.push(`${q}: no existe el archivo "${b.archivo}" en ${donde}`);
+      const ext = path.extname(b.archivo).toLowerCase();
+      if (!EXTENSIONES[b.tipo].includes(ext)) errores.push(`${q}: "${b.archivo}" no es un ${b.tipo} (vale: ${EXTENSIONES[b.tipo].join(' ')})`);
+    }
+  });
+  return errores;
+}
+
+module.exports = { carpetaDeDia, leerDiaEnClaro, leerDiaCifrado, validarDia, TIPOS };

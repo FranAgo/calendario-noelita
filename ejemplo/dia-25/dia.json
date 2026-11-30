@@ -1,0 +1,9 @@
+{
+  "titulo": "Lo que viene",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Desde acá miramos para adelante."
+    }
+  ]
+}

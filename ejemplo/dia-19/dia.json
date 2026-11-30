@@ -1,0 +1,14 @@
+{
+  "titulo": "Para escuchar juntos",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Armé una lista con canciones de este año."
+    },
+    {
+      "tipo": "enlace",
+      "texto": "Abrir la lista",
+      "url": "https://open.spotify.com/"
+    }
+  ]
+}

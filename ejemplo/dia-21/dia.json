@@ -1,0 +1,13 @@
+{
+  "titulo": "Un plan",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Este finde: picnic en el parque."
+    },
+    {
+      "tipo": "cupon",
+      "texto": "Picnic con todo lo que te gusta"
+    }
+  ]
+}

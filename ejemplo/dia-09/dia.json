@@ -1,0 +1,14 @@
+{
+  "titulo": "Septiembre",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Un recuerdo de septiembre: lo que hicimos, dónde estábamos, algo que dijiste y no me olvido."
+    },
+    {
+      "tipo": "foto",
+      "archivo": "foto.svg",
+      "pie": "Septiembre de 2026"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "titulo": "Febrero",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Un recuerdo de febrero: lo que hicimos, dónde estábamos, algo que dijiste y no me olvido."
+    },
+    {
+      "tipo": "foto",
+      "archivo": "foto.svg",
+      "pie": "Febrero de 2026"
+    }
+  ]
+}

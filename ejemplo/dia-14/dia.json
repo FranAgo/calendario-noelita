@@ -1,0 +1,13 @@
+{
+  "titulo": "Un vale",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Canjeable cuando quieras."
+    },
+    {
+      "tipo": "cupon",
+      "texto": "Un desayuno en la cama"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "calendario-noelita",
+  "private": true,
+  "description": "Calendario de 30 puertas hasta el aniversario",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "ejemplo": "node scripts/construir.js --origen ejemplo --todos && node scripts/servir.js",
+    "vista": "node scripts/construir.js --origen contenido --todos && node scripts/servir.js",
+    "cifrar": "node scripts/cifrar.js"
+  }
+}

@@ -1,0 +1,8 @@
+# Contenido real en claro y la clave: NUNCA al repo (el repo es público).
+contenido/
+.clave
+.env
+
+_site/
+node_modules/
+.claude/settings.local.json

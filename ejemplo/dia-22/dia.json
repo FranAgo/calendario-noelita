@@ -1,0 +1,9 @@
+{
+  "titulo": "Un mensaje",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Una nota corta."
+    }
+  ]
+}

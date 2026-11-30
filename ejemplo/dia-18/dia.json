@@ -1,0 +1,9 @@
+{
+  "titulo": "Una pregunta",
+  "bloques": [
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] ¿Te acordás qué fue lo primero que te dije?\nRespuesta mañana."
+    }
+  ]
+}

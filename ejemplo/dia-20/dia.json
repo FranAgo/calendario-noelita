@@ -1,0 +1,14 @@
+{
+  "titulo": "La foto favorita",
+  "bloques": [
+    {
+      "tipo": "foto",
+      "archivo": "foto.svg",
+      "pie": "[Ejemplo] La mejor foto del año"
+    },
+    {
+      "tipo": "texto",
+      "texto": "[Ejemplo] Por qué es mi favorita."
+    }
+  ]
+}
