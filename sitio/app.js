@@ -291,28 +291,150 @@
 
   // ---------- Chispas ----------
 
-  function estallido(x, y, cantidad, conCorazones) {
+  // opciones (opcional): capa donde van las chispas (dentro de un dialog
+  // abierto, porque los dialog tapan a #chispas), alcance en px y cosmico,
+  // que mezcla chispas lavanda y rosadas con las doradas.
+  var COLORES_COSMICOS = ['', '', ' chispa--lavanda', ' chispa--rosa', ' chispa--blanca'];
+  function estallido(x, y, cantidad, conCorazones, opciones) {
     if (reducirMovimiento) return;
+    opciones = opciones || {};
+    var capa = opciones.capa || chispas;
+    var alcance = opciones.alcance || (conCorazones ? 140 : 70);
     for (var i = 0; i < cantidad; i++) {
-      var c = el('span', 'chispa' + (conCorazones && i % 3 === 0 ? ' chispa--corazon' : ''));
+      var color = opciones.cosmico ? COLORES_COSMICOS[i % COLORES_COSMICOS.length] : '';
+      var c = el('span', 'chispa' + (conCorazones && i % 3 === 0 ? ' chispa--corazon' : color));
       if (conCorazones && i % 3 === 0) c.appendChild(icono('i-corazon'));
       var angulo = (i / cantidad) * Math.PI * 2 + Math.random() * 0.5;
-      var distancia = 40 + Math.random() * (conCorazones ? 140 : 70);
+      var distancia = 40 + Math.random() * alcance;
       c.style.left = x + 'px';
       c.style.top = y + 'px';
       c.style.setProperty('--dx', (Math.cos(angulo) * distancia).toFixed(1) + 'px');
       c.style.setProperty('--dy', (Math.sin(angulo) * distancia).toFixed(1) + 'px');
-      c.style.setProperty('--dur', (600 + Math.random() * 500).toFixed(0) + 'ms');
+      c.style.setProperty('--dur', (600 + Math.random() * (opciones.cosmico ? 900 : 500)).toFixed(0) + 'ms');
       c.style.setProperty('--tam', (0.6 + Math.random() * 0.9).toFixed(2));
-      chispas.appendChild(c);
+      capa.appendChild(c);
       c.addEventListener('animationend', function (e) { e.target.closest('.chispa').remove(); });
     }
   }
 
   // ---------- Contenido del día ----------
 
+  // Texto con palabras que brillan: lo que va entre asteriscos (*sí*) sale
+  // dorado y con destellos. Se arma con nodos de texto, nunca con innerHTML.
+  // Entre virgulillas (~hermoso corazón~) sale rosa, late y suelta corazoncitos.
+  function textoConBrillo(tag, clase, texto) {
+    var nodo = el(tag, clase);
+    String(texto).split(/(\*[^*\n]+\*|~[^~\n]+~)/).forEach(function (parte) {
+      if (!parte) return;
+      var marca = parte.length > 2 ? parte.charAt(0) : '';
+      if ((marca === '*' || marca === '~') && parte.charAt(parte.length - 1) === marca) {
+        var span = el('span', marca === '*' ? 'b-brillo' : 'b-corazon', parte.slice(1, -1));
+        if (marca === '~') {
+          for (var i = 0; i < 4; i++) {
+            var c = el('i', 'b-corazon-sube');
+            c.setAttribute('aria-hidden', 'true');
+            c.style.setProperty('--n', i);
+            span.appendChild(c);
+          }
+        }
+        nodo.appendChild(span);
+      } else {
+        nodo.appendChild(document.createTextNode(parte));
+      }
+    });
+    return nodo;
+  }
+
+  // Texto navideño: panel verde con guirnalda de luces que titilan, nieve que
+  // cae y letras en crema con brillo rojo y blanco de bastón de caramelo.
+  function textoNavideno(texto) {
+    var panel = el('div', 'b-navidad');
+    var guirnalda = el('div', 'nav-guirnalda');
+    guirnalda.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 9; i++) {
+      var luz = el('span', 'nav-luz nav-luz--' + (i % 3));
+      luz.style.setProperty('--i', i);
+      guirnalda.appendChild(luz);
+    }
+    panel.appendChild(guirnalda);
+    var nieve = el('div', 'nav-nieve');
+    nieve.setAttribute('aria-hidden', 'true');
+    for (i = 0; i < 16; i++) {
+      var copo = el('span', 'nav-copo');
+      copo.style.setProperty('--x', ((i * 37) % 100) + '%');
+      copo.style.setProperty('--dur', (4 + (i % 5) * 0.9).toFixed(1) + 's');
+      copo.style.setProperty('--demora', (-(i * 0.73) % 5).toFixed(2) + 's');
+      copo.style.setProperty('--tam', (3 + (i % 4) * 1.5) + 'px');
+      nieve.appendChild(copo);
+    }
+    panel.appendChild(nieve);
+    panel.appendChild(textoConBrillo('p', 'b-texto nav-texto', texto));
+    return panel;
+  }
+
+  // Texto misterioso: panel nocturno con bruma; cuando aparece en pantalla,
+  // las letras emergen de a una desde la niebla y los puntos suspensivos
+  // finales laten como si faltara algo por contar.
+  function textoMisterioso(texto) {
+    var panel = el('div', 'b-misterio');
+    panel.appendChild(el('span', 'mis-bruma'));
+    // Estrellitas que titilan alrededor y una fugaz que cruza cada tanto.
+    var cielo = el('span', 'mis-cielo');
+    cielo.setAttribute('aria-hidden', 'true');
+    for (var e = 0; e < 14; e++) {
+      var est = el('i', 'mis-estrellita');
+      est.style.setProperty('--x', ((e * 41 + 7) % 96) + '%');
+      est.style.setProperty('--y', ((e * 29 + 11) % 90) + '%');
+      est.style.setProperty('--d', ((e * 0.37) % 2.4).toFixed(2) + 's');
+      cielo.appendChild(est);
+    }
+    cielo.appendChild(el('i', 'mis-fugaz'));
+    panel.appendChild(cielo);
+    var p = el('p', 'b-texto mis-texto');
+    // Para lectores de pantalla, el texto entero; las letras sueltas van ocultas.
+    p.appendChild(el('span', 'solo-lector', texto));
+    var letras = el('span', 'mis-letras');
+    letras.setAttribute('aria-hidden', 'true');
+    var m = String(texto).match(/^([\s\S]*?)(\.{3}|…)?\s*$/);
+    var cuerpoTexto = m[1];
+    var k = 0;
+    cuerpoTexto.split(/(\s+)/).forEach(function (parte) {
+      if (!parte) return;
+      if (/^\s+$/.test(parte)) { letras.appendChild(document.createTextNode(' ')); return; }
+      var palabra = el('span', 'mis-palabra');
+      Array.from(parte).forEach(function (letra) {
+        var s = el('span', 'mis-letra', letra);
+        s.style.setProperty('--k', k++);
+        palabra.appendChild(s);
+      });
+      letras.appendChild(palabra);
+    });
+    if (m[2]) {
+      var puntos = el('span', 'mis-puntos');
+      puntos.style.setProperty('--k', k);
+      for (var i = 0; i < 3; i++) puntos.appendChild(el('span', 'mis-punto', '.'));
+      letras.appendChild(puntos);
+    }
+    p.appendChild(letras);
+    panel.appendChild(p);
+    // Arranca recién cuando se ve (la carta es larga y esto va al final).
+    if ('IntersectionObserver' in window && !reducirMovimiento) {
+      var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (e.isIntersecting) { panel.classList.add('b-misterio--visible'); obs.disconnect(); }
+        });
+      }, { threshold: 0.6 });
+      obs.observe(panel);
+    } else {
+      panel.classList.add('b-misterio--visible');
+    }
+    return panel;
+  }
+
   function bloque(b, base) {
-    if (b.tipo === 'texto') return el('p', 'b-texto', b.texto);
+    if (b.tipo === 'texto' && b.estilo === 'navidad') return textoNavideno(b.texto);
+    if (b.tipo === 'texto' && b.estilo === 'misterio') return textoMisterioso(b.texto);
+    if (b.tipo === 'texto') return textoConBrillo('p', 'b-texto', b.texto);
     if (b.tipo === 'cupon') {
       var c = el('div', 'b-cupon');
       c.appendChild(el('span', 'b-cupon-titulo', 'Vale por'));
@@ -327,8 +449,8 @@
       a.appendChild(icono('i-flecha'));
       return a;
     }
-    if (b.tipo === 'foto') {
-      var fig = el('figure', 'b-foto');
+    if (b.tipo === 'foto' || b.tipo === 'dibujo') {
+      var fig = el('figure', 'b-' + b.tipo);
       var img = el('img');
       img.src = base + encodeURIComponent(b.archivo);
       img.alt = b.pie || '';
@@ -355,6 +477,7 @@
     var base = 'dias/' + String(n).padStart(2, '0') + '/';
     document.getElementById('dia-fecha').textContent = F.fechaLarga(F.fechaDePuerta(n));
     document.getElementById('dia-titulo').textContent = dia.titulo;
+    document.getElementById('dia-etiqueta').textContent = typeof dia.etiqueta === 'string' ? dia.etiqueta : '';
     cuerpo.textContent = '';
     (dia.bloques || []).forEach(function (b, i) {
       var nodo = bloque(b, base);
@@ -369,6 +492,227 @@
     dialogo.showModal();
     cuerpo.scrollTop = 0;
   }
+
+  function pedirDia(n) {
+    return fetch('dias/' + String(n).padStart(2, '0') + '/dia.json', { cache: 'no-cache' })
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); });
+  }
+
+  // ---------- Sonido ----------
+  // Campanitas sintetizadas en el momento con Web Audio (sin archivos):
+  // cada nota suma parciales inarmónicos como una campana de cristal y pasa
+  // por una reverberación larga, para que suene a cajita de música en el cielo.
+  // El navegador solo deja sonar después de un toque, y todos los sonidos
+  // salen de toques de ella.
+  var audio = null;
+  var salida = null;
+  var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
+
+  function prepararAudio() {
+    if (!audio) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audio = new Ctx();
+      salida = audio.createGain();
+      salida.gain.value = 0.55;
+      // Reverberación: un eco de ruido que se apaga en ~2,8 s.
+      var largo = Math.floor(audio.sampleRate * 2.8);
+      var impulso = audio.createBuffer(2, largo, audio.sampleRate);
+      for (var c = 0; c < 2; c++) {
+        var datos = impulso.getChannelData(c);
+        for (var i = 0; i < largo; i++) datos[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / largo, 3);
+      }
+      var reverb = audio.createConvolver();
+      reverb.buffer = impulso;
+      var mojado = audio.createGain();
+      mojado.gain.value = 0.45;
+      salida.connect(audio.destination);
+      salida.connect(reverb);
+      reverb.connect(mojado);
+      mojado.connect(audio.destination);
+    }
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  }
+
+  function campana(t, frec, vol, dur) {
+    [[1, 1], [2.76, 0.35], [5.4, 0.15], [8.93, 0.06]].forEach(function (p) {
+      var o = audio.createOscillator();
+      var g = audio.createGain();
+      o.type = 'sine';
+      o.frequency.value = frec * p[0];
+      var fin = t + dur / (p[0] > 2 ? 2.5 : 1);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol * p[1], t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, fin);
+      o.connect(g);
+      g.connect(salida);
+      o.start(t);
+      o.stop(fin + 0.05);
+    });
+  }
+
+  // Un colchón grave y suave que crece, como el cielo que se abre.
+  function colchon(t, frec, vol, dur) {
+    [1, 1.5, 2].forEach(function (m) {
+      var o = audio.createOscillator();
+      var g = audio.createGain();
+      o.type = 'triangle';
+      o.frequency.value = frec * m;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol / m, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(salida);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    });
+  }
+
+  var sonido = {
+    // La estrella viaja al centro: dos notas que suben.
+    llamada: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.02;
+      campana(t, PENTA[2], 0.12, 1.8);
+      campana(t + 0.16, PENTA[5], 0.1, 2.2);
+    },
+    // "Abrir": la varita (escala que sube) y, en el estallido, el acorde
+    // con una lluvia de campanitas agudas.
+    abrir: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.02;
+      for (var i = 0; i < 6; i++) campana(t + i * 0.075, PENTA[i + 2], 0.05 + i * 0.012, 0.9);
+      var e = t + 0.48;
+      colchon(e - 0.1, 130.81, 0.07, 3.2);
+      [523.25, 659.25, 783.99, 987.77].forEach(function (f, k) { campana(e + k * 0.02, f, 0.13, 3.2); });
+      for (var j = 0; j < 12; j++) {
+        campana(e + 0.15 + j * 0.09 + Math.random() * 0.05, PENTA[5 + Math.floor(Math.random() * 6)], 0.07 * (1 - j / 14), 1.4);
+      }
+    },
+    // Abrir una estrella que ya se abrió: una sola campanita.
+    reabrir: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.02;
+      campana(t, PENTA[4], 0.09, 1.6);
+      campana(t + 0.09, PENTA[7], 0.06, 1.6);
+    }
+  };
+
+  // ---------- Ceremonia de la primera apertura ----------
+  // La estrella viaja al centro, crece y dice "Abrir". Al tocar, se carga,
+  // estalla en luz (destello que cubre la pantalla, ondas, nebulosa,
+  // estrellas fugaces y chispas de colores) y de ese brillo sale la carta.
+
+  var dlgCer = document.getElementById('ceremonia');
+  var cerEfectos = document.getElementById('ceremonia-efectos');
+  var cerRanura = document.getElementById('ceremonia-ranura');
+  var cerEstrella = document.getElementById('ceremonia-estrella');
+  var cerAbrir = document.getElementById('ceremonia-abrir');
+  var enCeremonia = null; // { n, btn, pedido, abriendo }
+
+  function ceremonia(btn, n, centro) {
+    if (enCeremonia) return;
+    var pedido = pedirDia(n);
+    pedido.catch(function () { /* se avisa recién al tocar "Abrir" */ });
+    enCeremonia = { n: n, btn: btn, pedido: pedido, abriendo: false };
+    var titulo = document.getElementById('ceremonia-titulo');
+    titulo.textContent = '';
+    titulo.appendChild(el('span', 'cer-numero', n === F.TOTAL ? 'La última estrella' : 'Estrella ' + n));
+    titulo.appendChild(el('span', 'cer-fecha', F.fechaLarga(F.fechaDePuerta(n))));
+    dlgCer.className = 'ceremonia' + (n === F.TOTAL ? ' ceremonia--final' : '');
+    cerEfectos.textContent = '';
+    btn.classList.add('estrella--elegida');
+    sonido.llamada();
+    dlgCer.showModal();
+    // La estrella grande arranca donde estaba la chica y viaja al centro.
+    var r = cerRanura.getBoundingClientRect();
+    cerEstrella.style.setProperty('--desde-x', (centro.x - (r.left + r.width / 2)).toFixed(0) + 'px');
+    cerEstrella.style.setProperty('--desde-y', (centro.y - (r.top + r.height / 2)).toFixed(0) + 'px');
+    dlgCer.classList.add('ceremonia--entra');
+    cerAbrir.focus({ preventScroll: true });
+  }
+
+  function fugaces(x, y, cantidad) {
+    var lado = Math.max(innerWidth, innerHeight);
+    for (var i = 0; i < cantidad; i++) {
+      var f = el('span', 'fugaz');
+      f.style.left = x + 'px';
+      f.style.top = y + 'px';
+      f.style.setProperty('--ang', ((i / cantidad) * 360 + Math.random() * 18).toFixed(1) + 'deg');
+      f.style.setProperty('--largo', (lado * (0.35 + Math.random() * 0.35)).toFixed(0) + 'px');
+      f.style.setProperty('--dur', (750 + Math.random() * 550).toFixed(0) + 'ms');
+      f.style.setProperty('--demora', (Math.random() * 250).toFixed(0) + 'ms');
+      cerEfectos.appendChild(f);
+      f.addEventListener('animationend', function (e) { e.target.remove(); });
+    }
+    // Y unas fugaces que cruzan el cielo de lado a lado, un poco después.
+    for (i = 0; i < 4; i++) {
+      var g = el('span', 'fugaz fugaz--cruza');
+      g.style.left = (Math.random() * innerWidth * 0.6) + 'px';
+      g.style.top = (Math.random() * innerHeight * 0.35) + 'px';
+      g.style.setProperty('--ang', (22 + Math.random() * 18).toFixed(1) + 'deg');
+      g.style.setProperty('--largo', (lado * 0.8).toFixed(0) + 'px');
+      g.style.setProperty('--dur', (900 + Math.random() * 500).toFixed(0) + 'ms');
+      g.style.setProperty('--demora', (350 + i * 260 + Math.random() * 200).toFixed(0) + 'ms');
+      cerEfectos.appendChild(g);
+      g.addEventListener('animationend', function (e) { e.target.remove(); });
+    }
+  }
+
+  function encender() {
+    var c = enCeremonia;
+    if (!c || c.abriendo) return;
+    c.abriendo = true;
+    var r = cerRanura.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height / 2;
+    dlgCer.style.setProperty('--cx', cx.toFixed(0) + 'px');
+    dlgCer.style.setProperty('--cy', cy.toFixed(0) + 'px');
+    dlgCer.classList.add('ceremonia--abre');
+    sonido.abrir();
+    var final = c.n === F.TOTAL;
+    // La estrella se carga (crece, gira y se comprime) y a los 480ms estalla.
+    setTimeout(function () {
+      dlgCer.classList.add('ceremonia--estalla');
+      estallido(cx, cy, final ? 96 : 70, final, { capa: cerEfectos, alcance: Math.max(innerWidth, innerHeight) * 0.42, cosmico: true });
+      fugaces(cx, cy, final ? 18 : 12);
+    }, 480);
+    var espera = new Promise(function (ok) { setTimeout(ok, 900); });
+    Promise.all([c.pedido, espera]).then(function (res) {
+      recienAbierta = c.n;
+      marcarAbierta(c.n);
+      mostrarDia(c.n, res[0], { x: cx, y: cy });
+      // La ceremonia se apaga detrás de la carta, cuando ya pasó el destello.
+      setTimeout(terminarCeremonia, 1100);
+    }).catch(function () {
+      terminarCeremonia();
+      avisar('No se pudo abrir. Revisá la conexión y probá de nuevo.');
+    });
+  }
+
+  function terminarCeremonia() {
+    if (!dlgCer.open || dlgCer.classList.contains('ceremonia--sale')) return;
+    dlgCer.classList.add('ceremonia--sale');
+    setTimeout(function () { dlgCer.close(); }, 400);
+  }
+
+  cerAbrir.addEventListener('click', encender);
+  cerEstrella.addEventListener('click', encender);
+  document.getElementById('ceremonia-volver').addEventListener('click', function () {
+    if (enCeremonia && !enCeremonia.abriendo) terminarCeremonia();
+  });
+  // Escape vuelve sin abrir; una vez que estalló, ya no se puede cancelar.
+  dlgCer.addEventListener('cancel', function (e) {
+    e.preventDefault();
+    if (enCeremonia && !enCeremonia.abriendo) terminarCeremonia();
+  });
+  dlgCer.addEventListener('close', function () {
+    if (enCeremonia) enCeremonia.btn.classList.remove('estrella--elegida');
+    enCeremonia = null;
+    dlgCer.className = 'ceremonia';
+    cerEfectos.textContent = '';
+  });
 
   function abrir(btn) {
     var n = Number(btn.dataset.dia);
@@ -386,12 +730,15 @@
     }
     var r = btn.getBoundingClientRect();
     var centro = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    btn.classList.add('estrella--abriendo');
     var primeraVez = est === 'disponible';
+    // La primera vez que se abre una estrella, hay ceremonia. Con movimiento
+    // reducido se abre directo, como una que ya se abrió.
+    if (primeraVez && !reducirMovimiento) { ceremonia(btn, n, centro); return; }
+    sonido.reabrir();
+    btn.classList.add('estrella--abriendo');
     if (primeraVez) estallido(centro.x, centro.y, n === F.TOTAL ? 36 : 18, n === F.TOTAL);
 
-    var pedido = fetch('dias/' + String(n).padStart(2, '0') + '/dia.json', { cache: 'no-cache' })
-      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); });
+    var pedido = pedirDia(n);
     var espera = new Promise(function (ok) { setTimeout(ok, primeraVez && !reducirMovimiento ? 420 : 0); });
     Promise.all([pedido, espera]).then(function (res) {
       btn.classList.remove('estrella--abriendo');

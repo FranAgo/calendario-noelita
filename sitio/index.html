@@ -55,6 +55,31 @@
   <div class="chispas" id="chispas" aria-hidden="true"></div>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
+  <!-- Ceremonia de la primera apertura: la estrella viene al centro, dice
+       "Abrir" y al tocarla estalla en luz antes de mostrar la carta. -->
+  <dialog class="ceremonia" id="ceremonia" aria-labelledby="ceremonia-titulo">
+    <div class="cer-nebulosa" aria-hidden="true"></div>
+    <div class="cer-luz" aria-hidden="true"></div>
+    <div class="cer-onda" aria-hidden="true"></div>
+    <div class="cer-onda cer-onda--2" aria-hidden="true"></div>
+    <div class="cer-efectos" id="ceremonia-efectos" aria-hidden="true"></div>
+    <button type="button" class="cerrar cer-volver" id="ceremonia-volver" aria-label="Volver sin abrir" title="Volver sin abrir">
+      <svg aria-hidden="true"><use href="#i-cerrar"/></svg>
+    </button>
+    <div class="cer-escena">
+      <p class="cer-titulo" id="ceremonia-titulo"></p>
+      <div class="cer-ranura" id="ceremonia-ranura">
+        <div class="cer-estrella" id="ceremonia-estrella" aria-hidden="true">
+          <span class="cer-rayos"></span>
+          <span class="cer-halo"></span>
+          <span class="cer-orbita"><i></i><i></i><i></i></span>
+          <svg class="cer-forma"><use href="#i-estrella"/></svg>
+        </div>
+      </div>
+      <button type="button" class="cer-abrir" id="ceremonia-abrir" autofocus>Abrir</button>
+    </div>
+  </dialog>
+
   <dialog class="dia" id="dia" aria-labelledby="dia-titulo">
     <article class="carta" id="carta">
       <div class="carta-brillo" aria-hidden="true"></div>
@@ -65,6 +90,7 @@
       <header class="carta-encabezado">
         <p class="carta-fecha" id="dia-fecha"></p>
         <h2 class="carta-titulo" id="dia-titulo"></h2>
+        <p class="carta-etiqueta" id="dia-etiqueta"></p>
       </header>
       <div class="carta-cuerpo" id="dia-cuerpo"></div>
     </article>

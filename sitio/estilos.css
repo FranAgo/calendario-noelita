@@ -571,14 +571,53 @@ body {
 .cerrar svg { width: 18px; height: 18px; }
 
 .carta-encabezado { padding: 36px 52px 6px; text-align: center; }
+/* La fecha como una cinta dorada con dos estrellitas que titilan y un
+   reflejo que la recorre. */
 .carta-fecha {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
-  color: #9a7416;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  padding: 6px 16px 5px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+  background: linear-gradient(110deg, #fbefc9 38%, #fffaf0 50%, #fbefc9 62%) 0 0 / 260% 100%;
+  box-shadow: 0 0 0 3px rgba(255, 215, 122, 0.18), 0 2px 10px rgba(201, 162, 39, 0.3);
+  color: #8a6410;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
+  animation: fecha-reflejo 4s 1s ease-in-out infinite;
 }
+@keyframes fecha-reflejo {
+  0% { background-position: 100% 0; }
+  45%, 100% { background-position: 0 0; }
+}
+.carta-fecha::before, .carta-fecha::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--oro-hondo);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: fecha-estrella 2.4s ease-in-out infinite;
+}
+.carta-fecha::after { animation-delay: 1.2s; }
+@keyframes fecha-estrella {
+  0%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.6; }
+  50% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+}
+/* Etiqueta opcional del día ("etiqueta" en dia.json), en letra manuscrita. */
+.carta-etiqueta {
+  margin: 6px 0 0;
+  font-family: var(--script);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--vino);
+}
+.carta-etiqueta:empty { display: none; }
 .carta-titulo {
   margin: 4px 0 0;
   font-family: var(--serif);
@@ -628,6 +667,45 @@ body {
   overflow-wrap: anywhere;
   text-align: left;
 }
+/* Palabra que brilla (*así* en dia.json): dorado hondo con un reflejo que
+   la recorre y dos destellos que titilan. El reflejo anima background-position,
+   la única excepción a "solo transform y opacity": es una palabra sola. */
+.b-brillo {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.12em;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.18em;
+  line-height: 1;
+  color: var(--vino);
+  background: linear-gradient(100deg, #9a6a10 0%, #c9a227 30%, #fff4c8 46%, #e0a93a 56%, #a5122c 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 6px rgba(240, 180, 70, 0.55));
+  animation: b-reflejo 3.2s 0.8s ease-in-out infinite both;
+}
+@keyframes b-reflejo {
+  0% { background-position: 100% 0; }
+  60%, 100% { background-position: 0 0; }
+}
+.b-brillo::before, .b-brillo::after {
+  content: "";
+  position: absolute;
+  width: 0.42em;
+  height: 0.42em;
+  background: #e9b949;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: b-destello 2.4s ease-in-out infinite both;
+}
+.b-brillo::before { top: -0.28em; right: -0.18em; }
+.b-brillo::after { bottom: -0.1em; left: -0.22em; width: 0.3em; height: 0.3em; animation-delay: 1.2s; }
+@keyframes b-destello {
+  0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
 
 .b-foto, .b-audio, .b-video { margin: 0; }
 .b-foto {
@@ -648,6 +726,258 @@ body {
   border-radius: 2px;
 }
 .b-video video { width: 100%; border-radius: 12px; }
+/* Frase de corazón (~así~ en dia.json): rosa y roja, late como un corazón
+   y le suben corazoncitos. */
+.b-corazon {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  font-weight: 600;
+  color: #c2185b;
+  background: linear-gradient(100deg, #b3123a, #ff5c8a 45%, #ffc2d4 55%, #e0245e);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 92, 138, 0.55));
+  animation: b-latido 2.4s ease-in-out infinite, b-reflejo 3s 0.5s ease-in-out infinite both;
+}
+/* Latido lento y suave: dos golpecitos chicos y una pausa larga. */
+@keyframes b-latido {
+  0%, 50%, 100% { transform: scale(1); }
+  14% { transform: scale(1.05); }
+  26% { transform: scale(1.015); }
+  38% { transform: scale(1.04); }
+}
+.b-corazon-sube {
+  position: absolute;
+  bottom: 60%;
+  left: calc(12% + var(--n) * 24%);
+  width: 0.55em;
+  height: 0.55em;
+  background: #ff4f7e;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-9.5-10C1.3 7 4 4 7 4c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3 0 5.7 3 4.5 7C20 16 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-9.5-10C1.3 7 4 4 7 4c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3 0 5.7 3 4.5 7C20 16 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  animation: b-subir 2.6s calc(var(--n) * 0.65s) ease-out infinite;
+}
+@keyframes b-subir {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc((var(--n) - 1.5) * 6px), -2.2em) scale(1.1) rotate(calc((var(--n) - 1.5) * 12deg)); }
+}
+
+/* Texto navideño ("estilo": "navidad"): panel verde pino con borde de bastón
+   de caramelo, guirnalda de luces arriba y nieve que cae detrás del texto. */
+.b-navidad {
+  position: relative;
+  /* El cuerpo de la carta es flex en columna: con overflow hidden, sin esto se aplasta. */
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 30px 20px 20px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 230, 160, 0.18), transparent 60%),
+    linear-gradient(170deg, #1f5a3a, #123a26 70%, #0d2c1d);
+  box-shadow: 0 8px 22px rgba(20, 50, 30, 0.35);
+}
+/* Borde rayado rojo y blanco (bastón de caramelo), con una máscara que deja solo el marco. */
+.b-navidad::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 5px;
+  background: repeating-linear-gradient(45deg, #c8102e 0 10px, #fff7ee 10px 20px);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 2;
+}
+.nav-guirnalda {
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  right: 14px;
+  height: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 1;
+}
+/* El cable de la guirnalda, que cuelga en curva. */
+.nav-guirnalda::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 22px;
+  border-bottom: 2px solid #0a1f14;
+  border-radius: 0 0 50% 50%;
+}
+.nav-luz {
+  position: relative;
+  width: 9px;
+  height: 13px;
+  margin-top: calc(6px + 6px * (1 - (var(--i) - 4) * (var(--i) - 4) / 16));
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  animation: nav-titilar 1.4s calc(var(--i) * 0.17s) ease-in-out infinite alternate;
+}
+.nav-luz--0 { background: #ff4d5e; box-shadow: 0 0 10px 3px rgba(255, 77, 94, 0.7); }
+.nav-luz--1 { background: #ffd36b; box-shadow: 0 0 10px 3px rgba(255, 211, 107, 0.7); }
+.nav-luz--2 { background: #6ee7a0; box-shadow: 0 0 10px 3px rgba(110, 231, 160, 0.7); }
+@keyframes nav-titilar { from { opacity: 0.35; } to { opacity: 1; } }
+
+.nav-nieve { position: absolute; inset: 0; pointer-events: none; }
+.nav-copo {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--tam);
+  height: var(--tam);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+  animation: nav-caer var(--dur) var(--demora) linear infinite;
+}
+@keyframes nav-caer {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(10px, 120px); }
+  to { transform: translate(-6px, 260px); }
+}
+
+.nav-texto {
+  position: relative;
+  z-index: 1;
+  color: #fff7ea;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* Palabras marcadas dentro del texto navideño: bastón de caramelo que brilla. */
+.b-navidad .b-brillo {
+  background: linear-gradient(100deg, #ff5a6a 0%, #fff 20%, #ff3348 40%, #fff 60%, #ff5a6a 80%, #fff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 6px rgba(255, 120, 130, 0.6));
+}
+.b-navidad .b-brillo::before, .b-navidad .b-brillo::after { background: #fff; }
+
+/* Texto misterioso ("estilo": "misterio"): panel de noche violeta con bruma
+   que se mueve; las letras salen de la niebla de a una y los puntos
+   suspensivos laten. */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.b-misterio {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 16px 12px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 120%, #3a1d5c, #170c2c 60%, #0a0716);
+  box-shadow: 0 10px 26px rgba(20, 10, 40, 0.45), inset 0 0 40px rgba(150, 110, 255, 0.15);
+}
+.mis-bruma {
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(closest-side at 30% 55%, rgba(170, 140, 255, 0.22), transparent),
+    radial-gradient(closest-side at 70% 45%, rgba(246, 140, 190, 0.16), transparent),
+    radial-gradient(closest-side at 50% 70%, rgba(120, 180, 255, 0.14), transparent);
+  animation: mis-deriva 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes mis-deriva {
+  from { transform: translate(-8%, 2%) rotate(0deg); }
+  to { transform: translate(8%, -3%) rotate(12deg); }
+}
+.mis-texto {
+  position: relative;
+  margin: 0;
+  color: #efe6ff;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 0 12px rgba(190, 160, 255, 0.75), 0 0 28px rgba(150, 110, 255, 0.45);
+}
+/* Cuando terminaron de salir las letras, el brillo respira. */
+.b-misterio--visible .mis-texto { animation: mis-respirar 3.4s 2.6s ease-in-out infinite; }
+@keyframes mis-respirar {
+  0%, 100% { text-shadow: 0 0 12px rgba(190, 160, 255, 0.75), 0 0 28px rgba(150, 110, 255, 0.45); }
+  50% { text-shadow: 0 0 18px rgba(230, 210, 255, 1), 0 0 44px rgba(170, 120, 255, 0.85), 0 0 70px rgba(246, 140, 190, 0.45); }
+}
+.mis-cielo { position: absolute; inset: 0; pointer-events: none; }
+.mis-estrellita {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: b-destello 2.4s var(--d) ease-in-out infinite both;
+}
+.mis-fugaz {
+  position: absolute;
+  left: -30%;
+  top: 18%;
+  width: 90px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9));
+  transform: rotate(14deg);
+  opacity: 0;
+  animation: mis-cruzar 5.5s 2s ease-in infinite;
+}
+@keyframes mis-cruzar {
+  0% { opacity: 0; transform: translateX(0) rotate(14deg); }
+  4% { opacity: 1; }
+  18% { opacity: 0; transform: translateX(520px) rotate(14deg); }
+  100% { opacity: 0; transform: translateX(520px) rotate(14deg); }
+}
+.mis-palabra { display: inline-block; white-space: nowrap; }
+.mis-letra { display: inline-block; }
+.b-misterio:not(.b-misterio--visible) .mis-letra,
+.b-misterio:not(.b-misterio--visible) .mis-puntos { opacity: 0; }
+.b-misterio--visible .mis-letra { animation: mis-emerger 900ms calc(var(--k) * 55ms + 200ms) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes mis-emerger {
+  from { opacity: 0; transform: translateY(6px) scale(1.4); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.mis-punto { display: inline-block; }
+.b-misterio--visible .mis-punto { animation: mis-latir 1.6s infinite both; }
+.b-misterio--visible .mis-puntos { animation: aparecer 600ms calc(var(--k) * 55ms + 500ms) ease both; }
+.b-misterio--visible .mis-punto:nth-child(1) { animation-delay: calc(var(--k) * 55ms + 900ms); }
+.b-misterio--visible .mis-punto:nth-child(2) { animation-delay: calc(var(--k) * 55ms + 1100ms); }
+.b-misterio--visible .mis-punto:nth-child(3) { animation-delay: calc(var(--k) * 55ms + 1300ms); }
+@keyframes mis-latir {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-4px); }
+}
+
+/* Dibujo: ilustración suelta sobre el papel, sin marco. */
+.b-dibujo { margin: 0; align-self: center; width: 100%; }
+.b-dibujo img { display: block; width: 100%; max-height: 40dvh; height: auto; object-fit: contain; }
+.b-dibujo figcaption {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #6e5a52;
+  text-align: center;
+}
 .b-audio audio { width: 100%; }
 .b-foto figcaption, .b-audio figcaption, .b-video figcaption {
   margin-top: 8px;
@@ -741,6 +1071,287 @@ body {
 .simulador input:focus-visible, .simulador button:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
 
 @keyframes aparecer { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Ceremonia de la primera apertura ---------- */
+
+.estrella--elegida { visibility: hidden; }
+
+.ceremonia {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--crema);
+  overflow: hidden;
+}
+.ceremonia::backdrop {
+  background: radial-gradient(circle at 50% 46%, rgba(52, 30, 92, 0.62), rgba(3, 4, 16, 0.92));
+  backdrop-filter: blur(6px);
+  animation: oscurecer 600ms ease both;
+}
+.ceremonia--sale, .ceremonia--sale::backdrop { animation: aclarar 400ms ease both; }
+
+.cer-escena {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 24px;
+}
+.cer-titulo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  animation: aparecer 700ms 550ms ease both;
+}
+/* "Estrella N": grande, dorada y con resplandor. */
+.cer-numero {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2.3rem, 11vw, 3rem);
+  line-height: 1;
+  background: linear-gradient(100deg, #e9b949 0%, #fff4c8 45%, #ffd77a 60%, #e9b949 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 122, 0.6)) drop-shadow(0 0 26px rgba(255, 190, 90, 0.35));
+  animation: b-reflejo 3.2s 1.2s ease-in-out infinite both;
+}
+/* La fecha: cinta dorada con estrellitas, como en la carta pero sobre el cielo. */
+.cer-fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px 5px;
+  border: 1px solid rgba(255, 215, 122, 0.65);
+  border-radius: 999px;
+  background: rgba(255, 215, 122, 0.12);
+  box-shadow: 0 0 16px rgba(255, 215, 122, 0.3), inset 0 0 10px rgba(255, 215, 122, 0.12);
+  color: var(--oro);
+  font: 700 0.78rem/1.3 var(--sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.cer-fecha::before, .cer-fecha::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--oro);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: fecha-estrella 2.4s ease-in-out infinite;
+}
+.cer-fecha::after { animation-delay: 1.2s; }
+
+.cer-ranura { position: relative; width: 156px; height: 156px; }
+.ceremonia--final .cer-ranura { width: 184px; height: 184px; }
+.cer-estrella { position: absolute; inset: 0; cursor: pointer; }
+.ceremonia--entra .cer-estrella { animation: cer-viaje 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes cer-viaje {
+  from { transform: translate(var(--desde-x), var(--desde-y)) scale(0.2); }
+  to { transform: none; }
+}
+.cer-forma {
+  position: absolute;
+  inset: 18px;
+  width: calc(100% - 36px);
+  height: calc(100% - 36px);
+  color: var(--oro);
+  filter: drop-shadow(0 0 10px rgba(255, 236, 190, 0.95)) drop-shadow(0 0 32px rgba(255, 196, 96, 0.7));
+  animation: cer-latir 2.4s ease-in-out infinite;
+}
+@keyframes cer-latir {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.cer-halo {
+  position: absolute;
+  inset: -46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 214, 0.55), rgba(255, 215, 122, 0.2) 38%, rgba(207, 200, 240, 0.08) 56%, transparent 70%);
+  animation: respirar 3.2s ease-in-out infinite;
+}
+.cer-rayos {
+  position: absolute;
+  inset: -110px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 228, 164, 0.24) 0deg 1.6deg, transparent 1.6deg 12deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: girar 30s linear infinite;
+}
+.cer-orbita { position: absolute; inset: -18px; animation: girar 7s linear infinite; }
+.cer-orbita i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgba(255, 236, 190, 0.9);
+}
+.cer-orbita i:nth-child(1) { left: 50%; top: 0; }
+.cer-orbita i:nth-child(2) { left: 7%; top: 75%; background: #e4dcff; box-shadow: 0 0 8px 2px rgba(190, 170, 255, 0.9); }
+.cer-orbita i:nth-child(3) { left: 93%; top: 75%; background: #ffd3de; box-shadow: 0 0 8px 2px rgba(246, 160, 180, 0.9); }
+
+.cer-abrir {
+  position: relative;
+  min-width: 150px;
+  padding: 12px 40px 13px;
+  border: 1px solid rgba(255, 215, 122, 0.75);
+  border-radius: 999px;
+  background: rgba(255, 215, 122, 0.12);
+  color: var(--oro);
+  font: italic 600 1.7rem/1 var(--serif);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 215, 122, 0.35), inset 0 0 14px rgba(255, 215, 122, 0.15);
+  transition: background-color 200ms ease, transform 200ms ease;
+  animation: aparecer 600ms 900ms ease both;
+}
+/* Anillo que late alrededor del botón (se anima transform/opacity, no la sombra). */
+.cer-abrir::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(255, 215, 122, 0.8);
+  border-radius: inherit;
+  animation: cer-llamar 2.2s 1.5s ease-out infinite both;
+  pointer-events: none;
+}
+@keyframes cer-llamar {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.35, 1.7); opacity: 0; }
+}
+.cer-abrir:hover { background: rgba(255, 215, 122, 0.22); transform: scale(1.04); }
+.cer-abrir:focus-visible { outline: 2px solid var(--oro); outline-offset: 5px; }
+
+.cer-volver {
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 3;
+  border-color: rgba(207, 200, 240, 0.3);
+  background: rgba(20, 18, 58, 0.6);
+  color: var(--lavanda);
+  animation: aparecer 600ms 900ms ease both;
+}
+.cer-volver:hover { background: rgba(40, 34, 90, 0.8); }
+.cer-volver:focus-visible { outline-color: var(--oro); }
+
+/* Al tocar "Abrir": se va lo demás, la estrella se carga y se comprime. */
+.ceremonia--abre .cer-titulo,
+.ceremonia--abre .cer-abrir,
+.ceremonia--abre .cer-volver { animation: aclarar 250ms ease both; pointer-events: none; }
+.ceremonia--abre .cer-estrella { animation: cer-carga 500ms cubic-bezier(0.5, 0, 0.75, 0.3) forwards; pointer-events: none; }
+@keyframes cer-carga {
+  0% { transform: none; }
+  55% { transform: scale(1.3) rotate(50deg); }
+  100% { transform: scale(0.12) rotate(200deg); }
+}
+.ceremonia--estalla .cer-estrella { opacity: 0; transition: opacity 120ms ease; }
+
+/* El estallido: destello que cubre todo, ondas y nebulosa, desde el centro de la estrella. */
+.cer-luz, .cer-onda {
+  position: absolute;
+  left: var(--cx, 50%);
+  top: var(--cy, 50%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.cer-luz {
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+  background: radial-gradient(circle, #fff 0%, #fff6dc 22%, rgba(255, 215, 122, 0.65) 42%, rgba(240, 138, 160, 0.28) 60%, rgba(150, 120, 255, 0.12) 68%, transparent 72%);
+}
+.ceremonia--estalla .cer-luz { animation: cer-destello 1300ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+@keyframes cer-destello {
+  0% { opacity: 0; transform: scale(0.1); }
+  15% { opacity: 1; }
+  55% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(14); }
+}
+.cer-onda {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: 2px solid rgba(255, 240, 200, 0.95);
+  box-shadow: 0 0 18px rgba(255, 215, 122, 0.8), inset 0 0 18px rgba(255, 215, 122, 0.5);
+}
+.cer-onda--2 { border-color: rgba(214, 200, 255, 0.9); box-shadow: 0 0 18px rgba(180, 160, 255, 0.8), inset 0 0 18px rgba(180, 160, 255, 0.5); }
+.ceremonia--estalla .cer-onda { animation: cer-onda 1000ms cubic-bezier(0.15, 0.6, 0.3, 1) forwards; }
+.ceremonia--estalla .cer-onda--2 { animation-delay: 200ms; animation-duration: 1200ms; }
+@keyframes cer-onda {
+  0% { opacity: 1; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(10); }
+}
+.cer-nebulosa {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(closest-side at 35% 40%, rgba(150, 110, 255, 0.45), transparent),
+    radial-gradient(closest-side at 65% 45%, rgba(246, 140, 170, 0.4), transparent),
+    radial-gradient(closest-side at 50% 62%, rgba(255, 210, 120, 0.4), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.ceremonia--entra .cer-nebulosa { animation: cer-nebulosa-calma 1400ms ease forwards; }
+@keyframes cer-nebulosa-calma { to { opacity: 0.35; } }
+.ceremonia--estalla .cer-nebulosa { animation: cer-nebulosa 1800ms ease-out forwards; }
+@keyframes cer-nebulosa {
+  0% { opacity: 0.35; transform: scale(0.7) rotate(0deg); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5) rotate(70deg); }
+}
+
+.cer-efectos { position: absolute; inset: 0; pointer-events: none; }
+.chispa--lavanda { background: #ece6ff; box-shadow: 0 0 7px 2px rgba(180, 160, 255, 0.85); }
+.chispa--rosa { background: #ffe0e8; box-shadow: 0 0 7px 2px rgba(246, 150, 175, 0.85); }
+.chispa--blanca { background: #fff; box-shadow: 0 0 9px 3px rgba(255, 255, 255, 0.85); }
+
+/* Estrellas fugaces: el extremo derecho es la cabeza y la cola queda atrás. */
+.fugaz {
+  position: absolute;
+  width: 150px;
+  height: 2px;
+  margin: -1px 0 0 -150px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 215, 122, 0), rgba(255, 241, 214, 0.65) 70%, #fff);
+  transform-origin: 100% 50%;
+  opacity: 0;
+  animation: fugaz var(--dur) var(--demora) cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+.fugaz::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 3px rgba(255, 236, 190, 0.9);
+}
+.fugaz--cruza { width: 190px; margin-left: -190px; animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 1); }
+@keyframes fugaz {
+  0% { opacity: 0; transform: rotate(var(--ang)) translateX(0) scaleX(0.3); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--ang)) translateX(var(--largo)) scaleX(1); }
+}
 
 @media (min-width: 900px) {
   .pagina { padding-top: 36px; }

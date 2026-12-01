@@ -7,13 +7,18 @@ const fs = require('fs');
 const path = require('path');
 const { descifrar, desempaquetar } = require('./cifrado');
 
-const TIPOS = ['texto', 'foto', 'cupon', 'enlace', 'audio', 'video'];
+const TIPOS = ['texto', 'foto', 'dibujo', 'cupon', 'enlace', 'audio', 'video'];
 const EXTENSIONES = {
   foto: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'],
+  // Dibujo: una ilustración suelta, sin marco de foto. Se muestra con <img>,
+  // así que un SVG no puede correr scripts.
+  dibujo: ['.svg', '.png', '.webp'],
   audio: ['.mp3', '.m4a', '.ogg', '.wav'],
   video: ['.mp4', '.webm', '.mov']
 };
-const NOMBRE_VALIDO = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
+// Estilos especiales de un bloque de texto (fondo y letras temáticos).
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio'];
+const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }
 
@@ -47,6 +52,9 @@ function validarDia(n, archivos) {
     return errores.concat(`${donde}/dia.json no es JSON válido: ${e.message}`);
   }
   if (typeof dia.titulo !== 'string' || !dia.titulo.trim()) errores.push(`${donde}: falta "titulo"`);
+  if (dia.etiqueta !== undefined && (typeof dia.etiqueta !== 'string' || !dia.etiqueta.trim() || dia.etiqueta.length > 60)) {
+    errores.push(`${donde}: "etiqueta" tiene que ser un texto corto (hasta 60 letras)`);
+  }
   if (!Array.isArray(dia.bloques) || dia.bloques.length === 0) {
     errores.push(`${donde}: "bloques" tiene que ser una lista con al menos un bloque`);
     return errores;
@@ -56,6 +64,9 @@ function validarDia(n, archivos) {
     if (!b || !TIPOS.includes(b.tipo)) { errores.push(`${q}: tipo desconocido "${b && b.tipo}" (vale: ${TIPOS.join(', ')})`); return; }
     if (b.tipo === 'texto' || b.tipo === 'cupon') {
       if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);
+    }
+    if (b.estilo !== undefined && !(b.tipo === 'texto' && ESTILOS_DE_TEXTO.includes(b.estilo))) {
+      errores.push(`${q}: "estilo" solo va en un texto y vale: ${ESTILOS_DE_TEXTO.join(', ')}`);
     }
     if (b.tipo === 'enlace') {
       if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);

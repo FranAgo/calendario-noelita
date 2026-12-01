@@ -17,6 +17,7 @@
   "bloques": [
     { "tipo": "texto",  "texto": "Una nota. Los saltos de línea\nse respetan." },
     { "tipo": "foto",   "archivo": "foto1.jpg", "pie": "Opcional" },
+    { "tipo": "dibujo", "archivo": "adorno.svg", "pie": "Opcional (sin marco de foto)" },
     { "tipo": "cupon",  "texto": "Un desayuno en la cama" },
     { "tipo": "enlace", "texto": "Escuchala", "url": "https://open.spotify.com/..." },
     { "tipo": "audio",  "archivo": "nota.m4a", "pie": "Opcional" },
@@ -24,6 +25,20 @@
   ]
 }
 ```
+
+En un bloque de texto, lo que va entre asteriscos brilla (dorado, con destellos):
+`"un hermoso *sí*"`. Lo que va entre virgulillas late como un corazón y suelta
+corazoncitos: `"un ~hermoso corazón~"`.
+
+`"etiqueta"` (opcional, junto a `"titulo"`) se muestra en letra manuscrita bajo
+el título: `"etiqueta": "Nuestro primer mes"`.
+
+Un texto con `"estilo": "misterio"` sale en un recuadro nocturno: las letras
+emergen de la niebla y los `...` finales laten.
+
+Un texto puede llevar `"estilo": "navidad"`: panel verde con borde de bastón de
+caramelo, guirnalda de luces y nieve que cae (las palabras con `*...*` brillan
+en rojo y blanco).
 
 Los bloques se muestran en el orden en que están. Hay ejemplos en `ejemplo/`.
 

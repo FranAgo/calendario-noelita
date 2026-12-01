@@ -42,6 +42,27 @@ cielo nocturno. Lo que este archivo no cubre lo decide `hjay-identidad-visual`.
 
 "Noelita" se escribe de izquierda a derecha. Después las estrellas se encienden en orden, de la 1 a la 30 (90ms entre una y otra, con un destello cada una). Cada unión se dibuja detrás de su estrella.
 
+## Primera apertura de una estrella (ceremonia)
+
+La primera vez que se toca una estrella lista para abrir, no se abre directo:
+1. El cielo se oscurece, y la estrella viaja desde su lugar al centro y crece a 156px (184px la 30). Tiene rayos que giran, un halo que respira y tres puntitos en órbita.
+2. Arriba dice "Estrella N · fecha" y abajo aparece el botón "Abrir", con un anillo que late. Arriba a la derecha hay una × para volver sin abrir (también Escape).
+3. Al tocar "Abrir" (o la estrella), la estrella se carga: crece, gira y se comprime. A los 480ms estalla: un destello que cubre toda la pantalla, dos ondas (dorada y lavanda), una nebulosa violeta, rosa y dorada, fugaces que salen del centro y otras que cruzan el cielo, y chispas doradas, lavanda, rosas y blancas.
+4. La carta sale del brillo y la ceremonia se apaga detrás.
+
+Las que ya se abrieron vuelven a abrir directo. Con movimiento reducido no hay ceremonia.
+
+## La carta del día
+
+- Fecha en una cinta dorada con dos estrellitas que titilan y un reflejo; debajo del título, una etiqueta opcional en Parisienne bordó.
+- Efectos de texto: dorado con destellos (`*...*`), corazón que late lento y suelta corazoncitos (`~...~`), recuadro navideño (verde con borde de bastón, guirnalda y nieve) y recuadro misterioso (noche violeta, letras que salen de la niebla, estrellitas, fugaz y brillo que respira).
+- Dibujos sueltos (bloque `dibujo`) sin marco de polaroid.
+- En la ceremonia, "Estrella N" grande en cursiva dorada y la fecha en la misma cinta dorada.
+
+## Sonido
+
+Campanitas de cristal sintetizadas con Web Audio y reverberación larga: dos notas al llamar a la estrella, una varita que sube y un acorde con lluvia de campanitas al abrir, y una campanita doble al reabrir.
+
 ## Fondo
 
 Estrellas que titilan, una fugaz cada 3,5 a 9,5 segundos y luciérnagas doradas que flotan y parpadean.
