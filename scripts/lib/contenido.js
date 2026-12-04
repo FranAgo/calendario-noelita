@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { descifrar, desempaquetar } = require('./cifrado');
 
-const TIPOS = ['texto', 'foto', 'dibujo', 'cupon', 'enlace', 'audio', 'video'];
+const TIPOS = ['texto', 'foto', 'pila', 'dibujo', 'cupon', 'enlace', 'audio', 'video'];
 const EXTENSIONES = {
   foto: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'],
   // Dibujo: una ilustración suelta, sin marco de foto. Se muestra con <img>,
@@ -72,6 +72,21 @@ function validarDia(n, archivos) {
       if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);
       // Solo http(s): un "javascript:" en un enlace correría código en la página.
       if (typeof b.url !== 'string' || !/^https?:\/\//i.test(b.url)) errores.push(`${q}: "url" tiene que empezar con https://`);
+    }
+    // Pila: varias fotos apiladas que se pasan al tocar.
+    if (b.tipo === 'pila') {
+      if (!Array.isArray(b.fotos) || b.fotos.length < 2 || b.fotos.length > 8) {
+        errores.push(`${q}: "fotos" tiene que ser una lista de 2 a 8 fotos`);
+        return;
+      }
+      b.fotos.forEach((f, k) => {
+        const qf = `${q} foto ${k + 1}`;
+        if (!f || typeof f.archivo !== 'string') { errores.push(`${qf}: falta "archivo"`); return; }
+        if (!archivos.has(f.archivo)) errores.push(`${qf}: no existe el archivo "${f.archivo}" en ${donde}`);
+        const ext = path.extname(f.archivo).toLowerCase();
+        if (!EXTENSIONES.foto.includes(ext)) errores.push(`${qf}: "${f.archivo}" no es una foto (vale: ${EXTENSIONES.foto.join(' ')})`);
+        if (f.pie !== undefined && typeof f.pie !== 'string') errores.push(`${qf}: "pie" tiene que ser texto`);
+      });
     }
     if (EXTENSIONES[b.tipo]) {
       if (typeof b.archivo !== 'string') { errores.push(`${q}: falta "archivo"`); return; }

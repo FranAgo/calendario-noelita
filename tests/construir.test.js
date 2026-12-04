@@ -100,6 +100,24 @@ test('la validación rechaza enlaces que no son http(s) y archivos que faltan', 
   assert.ok(errores.some(e => e.includes('no.jpg')));
 });
 
+test('una pila de fotos se valida foto por foto y pide de 2 a 8', () => {
+  const foto = Buffer.from('x');
+  const valida = { titulo: 'x', bloques: [{ tipo: 'pila', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg', pie: 'B' }] }] };
+  const archivos = new Map([['dia.json', Buffer.from(JSON.stringify(valida))], ['a.jpg', foto], ['b.jpg', foto]]);
+  assert.deepStrictEqual(validarDia(1, archivos), []);
+
+  const mala = { titulo: 'x', bloques: [
+    { tipo: 'pila', fotos: [{ archivo: 'a.jpg' }] },
+    { tipo: 'pila', fotos: [{ archivo: 'a.jpg' }, { archivo: 'falta.jpg' }, { archivo: 'nota.mp3' }] }
+  ] };
+  archivos.set('dia.json', Buffer.from(JSON.stringify(mala)));
+  archivos.set('nota.mp3', foto);
+  const errores = validarDia(1, archivos);
+  assert.ok(errores.some(e => e.includes('de 2 a 8')));
+  assert.ok(errores.some(e => e.includes('falta.jpg')));
+  assert.ok(errores.some(e => e.includes('nota.mp3') && e.includes('no es una foto')));
+});
+
 test('el contenido de ejemplo del repo es válido', () => {
   for (let n = 1; n <= 30; n++) {
     const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));

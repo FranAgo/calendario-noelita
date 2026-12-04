@@ -17,6 +17,7 @@
   "bloques": [
     { "tipo": "texto",  "texto": "Una nota. Los saltos de línea\nse respetan." },
     { "tipo": "foto",   "archivo": "foto1.jpg", "pie": "Opcional" },
+    { "tipo": "pila",   "fotos": [{ "archivo": "a.jpg" }, { "archivo": "b.jpg", "pie": "Opcional" }] },
     { "tipo": "dibujo", "archivo": "adorno.svg", "pie": "Opcional (sin marco de foto)" },
     { "tipo": "cupon",  "texto": "Un desayuno en la cama" },
     { "tipo": "enlace", "texto": "Escuchala", "url": "https://open.spotify.com/..." },
@@ -39,6 +40,10 @@ emergen de la niebla y los `...` finales laten.
 Un texto puede llevar `"estilo": "navidad"`: panel verde con borde de bastón de
 caramelo, guirnalda de luces y nieve que cae (las palabras con `*...*` brillan
 en rojo y blanco).
+
+Varias fotos de un mismo momento van en un bloque `pila` (de 2 a 8): se ven
+apiladas como polaroids y al tocar pasa la siguiente. Así se mantiene el esquema
+de "fotos y después su texto".
 
 Los bloques se muestran en el orden en que están. Hay ejemplos en `ejemplo/`.
 

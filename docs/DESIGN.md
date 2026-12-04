@@ -57,6 +57,7 @@ Las que ya se abrieron vuelven a abrir directo. Con movimiento reducido no hay c
 - Fecha en una cinta dorada con dos estrellitas que titilan y un reflejo; debajo del título, una etiqueta opcional en Parisienne bordó.
 - Efectos de texto: dorado con destellos (`*...*`), corazón que late lento y suelta corazoncitos (`~...~`), recuadro navideño (verde con borde de bastón, guirnalda y nieve) y recuadro misterioso (noche violeta, letras que salen de la niebla, estrellitas, fugaz y brillo que respira).
 - Dibujos sueltos (bloque `dibujo`) sin marco de polaroid.
+- Varias fotos juntas van en una pila (bloque `pila`): polaroids apiladas y torcidas (hasta tres a la vista). Al tocar, la de arriba sale volando hacia la derecha y vuelve abajo de todo, con un "Tocá para ver la siguiente · 1 / 3" debajo. Franco la eligió entre cuatro opciones (carrusel, abanico, mosaico y pila) porque mantiene el estilo de polaroids y el juego de ir descubriendo.
 - En la ceremonia, "Estrella N" grande en cursiva dorada y la fecha en la misma cinta dorada.
 
 ## Sonido

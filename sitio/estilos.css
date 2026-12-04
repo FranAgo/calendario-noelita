@@ -967,6 +967,46 @@ body {
   30% { opacity: 1; transform: translateY(-4px); }
 }
 
+/* Pila de fotos ("tipo": "pila"): polaroids apiladas en la misma celda de
+   grilla (la más alta da el alto), un poco torcidas. Al tocar, la de arriba
+   sale volando y vuelve abajo de todo. Se ven hasta tres; el resto espera atrás. */
+.b-pila-envoltura { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
+.b-pila {
+  display: grid;
+  width: 82%;
+  padding: 6px 0 14px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.b-pila:focus-visible { outline: 2px solid var(--oro-hondo); outline-offset: 6px; border-radius: 6px; }
+.b-pila-foto {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 9px 9px 11px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.22);
+  opacity: 0;
+  transform: translate(-8px, 10px) rotate(-6deg);
+  transition: transform 550ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 300ms ease;
+}
+.b-pila-foto img { display: block; width: 100%; max-height: 55dvh; object-fit: cover; border-radius: 2px; }
+.b-pila-foto figcaption { margin-top: 7px; font: italic 500 1.05rem var(--serif); color: #6e5a52; text-align: center; }
+.b-pila-foto[data-lugar="0"] { opacity: 1; transform: rotate(-2deg); }
+.b-pila-foto[data-lugar="1"] { opacity: 1; transform: translate(7px, 6px) rotate(4deg); }
+.b-pila-foto[data-lugar="2"] { opacity: 1; transform: translate(-8px, 10px) rotate(-6deg); }
+.b-pila-foto.b-pila-foto--sale { opacity: 0; transform: translate(55%, -12px) rotate(18deg); }
+.b-pila-ayuda {
+  margin: 0;
+  color: #9a7416;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 /* Dibujo: ilustración suelta sobre el papel, sin marco. */
 .b-dibujo { margin: 0; align-self: center; width: 100%; }
 .b-dibujo img { display: block; width: 100%; max-height: 40dvh; height: auto; object-fit: contain; }

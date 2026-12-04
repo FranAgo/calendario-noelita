@@ -431,7 +431,62 @@
     return panel;
   }
 
+  // Pila de fotos: polaroids apiladas y un poco torcidas. Al tocar, la de
+  // arriba sale volando hacia un costado y vuelve abajo de todo.
+  function pilaDeFotos(fotos, base) {
+    var envoltura = el('div', 'b-pila-envoltura');
+    var pila = el('button', 'b-pila');
+    pila.type = 'button';
+    var total = fotos.length;
+    var actual = 0;
+    var ocupada = false;
+    var figuras = fotos.map(function (f, k) {
+      var fig = el('figure', 'b-pila-foto');
+      var img = el('img');
+      img.src = base + encodeURIComponent(f.archivo);
+      img.alt = f.pie || '';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      if (f.pie) fig.appendChild(el('figcaption', null, f.pie));
+      fig.dataset.lugar = k;
+      fig.style.zIndex = total - k;
+      pila.appendChild(fig);
+      return fig;
+    });
+    var ayuda = el('p', 'b-pila-ayuda');
+    function rotular() {
+      pila.setAttribute('aria-label', 'Foto ' + (actual + 1) + ' de ' + total + '. Tocá para ver la siguiente');
+      ayuda.textContent = 'Tocá para ver la siguiente · ' + (actual + 1) + ' / ' + total;
+    }
+    function reacomodar() {
+      figuras.forEach(function (fig) {
+        var lugar = (Number(fig.dataset.lugar) - 1 + total) % total;
+        fig.dataset.lugar = lugar;
+        fig.style.zIndex = total - lugar;
+      });
+      actual = (actual + 1) % total;
+      rotular();
+    }
+    pila.addEventListener('click', function () {
+      if (ocupada) return;
+      var arriba = figuras.filter(function (f) { return f.dataset.lugar === '0'; })[0];
+      if (reducirMovimiento) { reacomodar(); return; }
+      ocupada = true;
+      arriba.classList.add('b-pila-foto--sale');
+      setTimeout(function () {
+        reacomodar();
+        arriba.classList.remove('b-pila-foto--sale');
+        ocupada = false;
+      }, 340);
+    });
+    rotular();
+    envoltura.appendChild(pila);
+    envoltura.appendChild(ayuda);
+    return envoltura;
+  }
+
   function bloque(b, base) {
+    if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base);
     if (b.tipo === 'texto' && b.estilo === 'navidad') return textoNavideno(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'misterio') return textoMisterioso(b.texto);
     if (b.tipo === 'texto') return textoConBrillo('p', 'b-texto', b.texto);
