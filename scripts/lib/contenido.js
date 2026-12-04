@@ -17,7 +17,7 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo'];
 const MARCOS_DE_VIDEO = ['polaroid', 'telon'];
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 

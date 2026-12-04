@@ -885,6 +885,89 @@ body {
   36%, 100% { left: 115%; opacity: 0; }
 }
 
+/* Texto vikingo ("estilo": "vikingo"): tablón de madera con remaches, una
+   fila de escudos, hachas cruzadas y casco arriba, y una cuerda trenzada abajo. */
+.b-vikingo {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 14px 20px 16px;
+  border: 3px solid #3d2612;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, 0.18), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 23px, rgba(0, 0, 0, 0.06) 23px 24px, rgba(0, 0, 0, 0) 24px 61px),
+    repeating-linear-gradient(180deg, #6e4624 0 38px, #4e3017 38px 40px);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55), 0 10px 22px rgba(40, 20, 5, 0.4);
+}
+.vik-remache {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9e9ef, #7b7d88 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.vik-remache--1 { top: 7px; left: 7px; }
+.vik-remache--2 { top: 7px; right: 7px; }
+.vik-remache--3 { bottom: 7px; left: 7px; }
+.vik-remache--4 { bottom: 7px; right: 7px; }
+.vik-fila { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.vik-pieza { display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); }
+.vik-pieza svg { display: block; width: 100%; height: 100%; }
+.vik-escudo { width: 50px; height: 50px; transform-origin: 50% 0; animation: vik-mecer 3.2s ease-in-out infinite; }
+.vik-escudo--der { animation-delay: -1.6s; }
+.vik-casco { width: 70px; height: 58px; animation: vik-cabecear 2.6s ease-in-out infinite; }
+.vik-hachas { position: relative; width: 48px; height: 50px; }
+/* Hacha vertical (24x48) girada para cruzarse con su par; el hachazo gira
+   desde el mango, sumándose al ángulo de reposo. */
+.vik-hacha {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 23px;
+  height: 46px;
+  margin-left: -11.5px;
+  transform-origin: 50% 92%;
+  transform: rotate(-30deg);
+  animation: vik-hachazo 3s ease-in-out infinite;
+}
+.vik-hacha--b { transform: rotate(30deg) scaleX(-1); animation-name: vik-hachazo-b; }
+.vik-hachas--der .vik-hacha { animation-delay: -1.5s; }
+@keyframes vik-mecer { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes vik-cabecear { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-4px) rotate(-3deg); } 60% { transform: translateY(0) rotate(2deg); } }
+@keyframes vik-hachazo {
+  0%, 55%, 100% { transform: rotate(-30deg); }
+  68% { transform: rotate(-52deg); }
+  76% { transform: rotate(-22deg); }
+  84% { transform: rotate(-30deg); }
+}
+@keyframes vik-hachazo-b {
+  0%, 55%, 100% { transform: rotate(30deg) scaleX(-1); }
+  68% { transform: rotate(52deg) scaleX(-1); }
+  76% { transform: rotate(22deg) scaleX(-1); }
+  84% { transform: rotate(30deg) scaleX(-1); }
+}
+.vik-texto {
+  position: relative;
+  color: #fff1d6;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.4);
+}
+.b-vikingo .b-brillo {
+  background-image: linear-gradient(100deg, #ffd77a 0%, #fffaf0 45%, #ffe9a8 60%, #ffd77a 100%);
+  text-shadow: none;
+  filter: drop-shadow(0 0 8px rgba(255, 210, 110, 0.85));
+}
+.vik-cuerda {
+  display: block;
+  height: 10px;
+  margin: 12px 6px 0;
+  border-radius: 5px;
+  background: repeating-linear-gradient(60deg, #d1ad72 0 6px, #8a6a3a 6px 12px);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
 /* Texto navideño ("estilo": "navidad"): panel verde pino con borde de bastón
    de caramelo, guirnalda de luces arriba y nieve que cae detrás del texto. */
 .b-navidad {

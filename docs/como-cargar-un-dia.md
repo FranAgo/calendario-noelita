@@ -49,6 +49,10 @@ Los videos tienen reproductor propio (se tocan para play y pausa). Van en una
 polaroid, salvo que lleven `"marco": "telon"`: un escenario con telón bordó que
 se abre al darle play. Usar MP4 en H.264 para que ande en cualquier celu.
 
+Un texto con `"estilo": "vikingo"` sale en un tablón de madera con remaches,
+una fila de escudos, hachas cruzadas y un casco con cuernos arriba, y una cuerda
+trenzada abajo.
+
 Varias fotos de un mismo momento van en un bloque `pila` (de 2 a 8): se ven
 apiladas como polaroids y al tocar pasa la siguiente. Así se mantiene el esquema
 de "fotos y después su texto".

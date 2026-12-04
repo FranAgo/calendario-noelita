@@ -576,8 +576,45 @@
     return marco;
   }
 
+  // Texto vikingo: tablón de madera con remaches; arriba, una fila de escudos,
+  // hachas cruzadas y un casco con cuernos (los escudos se mecen, las hachas
+  // dan hachazos, el casco cabecea); abajo, una cuerda trenzada.
+  function textoVikingo(texto) {
+    var panel = el('div', 'b-vikingo');
+    var fila = el('span', 'vik-fila');
+    fila.setAttribute('aria-hidden', 'true');
+    function pieza(clase, id) {
+      var p = el('span', 'vik-pieza ' + clase);
+      p.appendChild(icono(id));
+      return p;
+    }
+    function hachas(lado) {
+      var par = el('span', 'vik-hachas vik-hachas--' + lado);
+      par.appendChild(pieza('vik-hacha vik-hacha--a', 'i-hacha'));
+      par.appendChild(pieza('vik-hacha vik-hacha--b', 'i-hacha'));
+      return par;
+    }
+    fila.appendChild(pieza('vik-escudo vik-escudo--izq', 'i-escudo'));
+    fila.appendChild(hachas('izq'));
+    fila.appendChild(pieza('vik-casco', 'i-casco'));
+    fila.appendChild(hachas('der'));
+    fila.appendChild(pieza('vik-escudo vik-escudo--der', 'i-escudo'));
+    panel.appendChild(fila);
+    ['vik-remache vik-remache--1', 'vik-remache vik-remache--2', 'vik-remache vik-remache--3', 'vik-remache vik-remache--4'].forEach(function (c) {
+      var r = el('i', c);
+      r.setAttribute('aria-hidden', 'true');
+      panel.appendChild(r);
+    });
+    panel.appendChild(textoConBrillo('p', 'b-texto vik-texto', texto));
+    var cuerda = el('span', 'vik-cuerda');
+    cuerda.setAttribute('aria-hidden', 'true');
+    panel.appendChild(cuerda);
+    return panel;
+  }
+
   function bloque(b, base) {
     if (b.tipo === 'video') return videoConMarco(b, base);
+    if (b.tipo === 'texto' && b.estilo === 'vikingo') return textoVikingo(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'velas') return textoConVelas(b.texto);
     if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base);
     if (b.tipo === 'texto' && b.estilo === 'navidad') return textoNavideno(b.texto);
