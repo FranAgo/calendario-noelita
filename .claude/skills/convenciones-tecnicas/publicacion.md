@@ -27,3 +27,12 @@
   archivos. Con la cuenta de GitHub, `gh` necesita `GH_TOKEN=$(gh auth token
   --user FranAgo)`, porque la cuenta activa es la de la empresa.
 - **Por qué:** así se comprobó el día 1 antes del push (2026-11-30).
+
+## La corrida del push también se puede demorar
+
+- **Qué cuidar:** después de un push, si la corrida no aparece en
+  `gh run list` en ~3 minutos, lanzar `gh workflow run publicar.yml` y
+  verificar `indice.json` y los archivos del día con `curl`. Las dos corridas
+  publican lo mismo; la segunda espera en la fila (`concurrency: pages`).
+- **Por qué:** el 2026-12-03 la corrida del push de la pila tardó más de 5
+  minutos en aparecer.

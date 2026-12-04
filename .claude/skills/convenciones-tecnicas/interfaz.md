@@ -36,3 +36,25 @@
 - **Por qué:** varias falsas alarmas el 2026-11-30 (carta "vacía", estrella
   "sin viajar") que eran cuadros intermedios.
 - **Dónde está bien:** no aplica al código; es un cuidado de la verificación.
+
+## Mockups con fotos reales: servirlos desde `_site/`, nunca abrirlos como archivo
+
+- **Qué cuidar:** el panel del navegador muestra un `file://` como captura
+  fija, sin imágenes relativas ni scripts. Un mockup con fotos reales va en
+  `contenido/mockups/` (no se sube) y se copia con sus archivos a
+  `_site/mockup-…/` para verlo en `localhost:8190`. Las dos carpetas están en
+  `.gitignore`.
+- **Por qué:** el primer mockup de la pila salió sin imágenes y sin
+  interacción (2026-12-03).
+- **Dónde está bien:** `contenido/mockups/mockup-fotos.html` y
+  `mockup-video.html`, servidos desde `_site/mockup/` y `_site/mockup-video/`.
+
+## Toques que tienen dos destinos (pila con un video adentro)
+
+- **Qué cuidar:** si un elemento tocable queda adentro de otro (un video en
+  una pila), decidir el destino en el handler del hijo (si no está arriba, no
+  frenar la propagación) en vez de un listener en captura que vuelva a
+  disparar el click del padre: eso pasaba dos fotos por toque.
+- **Por qué:** opción C del mockup de video (2026-12-03).
+- **Dónde está bien:** `pilaDeFotos` y `videoConMarco` en `sitio/app.js` no se
+  anidan; si algún día se anidan, seguir este cuidado.

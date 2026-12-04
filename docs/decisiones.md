@@ -45,3 +45,12 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Decisión: opción 3. Suenan dos notas al llamar a la estrella, una varita y un acorde con lluvia de campanitas al abrir, y una campanita doble al reabrir.
 - Motivo: no depende de archivos de terceros ni de licencias, no suma peso a la página y se puede afinar desde el código.
 - Reabrir si: en el celu real suena pobre o metálico, o si Franco consigue un sonido propio que prefiera.
+
+## DEC-005 — Varias fotos en pila y videos con reproductor propio (telón o polaroid)
+- Fecha: 2026-12-03
+- Estado: Aceptada
+- Contexto: a Franco no le gustaba ver varias fotos una debajo de la otra ("rompe el esquema" de fotos y después su texto), ni el video con los controles del navegador ("puesto de manera bruta").
+- Opciones consideradas (mockups locales): para fotos, carrusel, abanico, mosaico o pila; para el video, polaroid, telón de teatro, video dentro de la pila o rollo de película.
+- Decisión: fotos en pila (bloque `pila`) y videos con reproductor propio: polaroid por defecto y telón (`"marco": "telon"`) cuando el momento lo pide, como el concierto del día 2.
+- Motivo: la pila mantiene el estilo de polaroids y el juego de ir descubriendo; el telón le da al video un momento de entrada en vez de una barra gris.
+- Reabrir si: en el celu real la pila confunde (no se entiende que se toca) o el video con telón tarda en arrancar con datos móviles.
