@@ -70,3 +70,21 @@
 - **Dónde está bien:** `marcarDialogos` y `ciclo` (cielo) y los eventos
   `play`/`pause` de `videoConMarco` en `sitio/app.js`. Las reglas están antes del
   bloque de `prefers-reduced-motion` en `sitio/estilos.css`.
+
+## Íconos y dibujos SVG: revisarlos en grande antes de mostrarlos
+
+- **Qué cuidar:** un símbolo dibujado a mano se revisa también en grande
+  (150 px o más sobre el fondo donde va), no solo en la fila chica de la
+  carta. A 40 px no se nota que un hacha parece una azada ni que dos colores
+  se encimen. Para mirarlo, inyectar con JS un `<svg><use href="#i-…"/></svg>`
+  grande en la página del simulador y después recargar.
+- **Por qué:** la primera versión de las hachas, el casco y los escudos del
+  día 3 hubo que rehacerla (2026-12-03).
+- **Dónde está bien:** `i-escudo`, `i-hacha` e `i-casco` en `sitio/index.html`.
+
+## Al editar atributos con reemplazo de texto, no comerse el espacio
+
+- **Qué cuidar:** si el texto que se reemplaza termina en un espacio
+  (`<symbol id="x" `), el texto nuevo también tiene que terminar en uno. Si
+  no, queda `id="x"viewBox=…`: el navegador lo tolera, pero es HTML inválido.
+- **Por qué:** pasó con `i-play` e `i-flecha` y se corrigió el 2026-12-03.
