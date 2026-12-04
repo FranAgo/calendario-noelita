@@ -1634,6 +1634,18 @@ body {
   .pagina { padding-top: 36px; }
 }
 
+/* Rendimiento: con una carta o la ceremonia abierta, la página de atrás no
+   se ve, así que sus animaciones se pausan (app.js pone .con-dialogo). */
+.con-dialogo .pagina *, .con-dialogo .pagina *::before, .con-dialogo .pagina *::after {
+  animation-play-state: paused !important;
+}
+/* Mientras suena un video, se pausan las animaciones decorativas de la carta
+   y el fondo deja de desenfocarse, para que el video vaya fluido. */
+.dia--reproduciendo .carta *, .dia--reproduciendo .carta *::before, .dia--reproduciendo .carta *::after {
+  animation-play-state: paused !important;
+}
+.dia.dia--reproduciendo::backdrop { backdrop-filter: none; background: rgba(4, 5, 18, 0.9); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, .dia::backdrop {
     animation: none !important;

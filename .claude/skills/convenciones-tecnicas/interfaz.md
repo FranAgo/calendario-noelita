@@ -58,3 +58,15 @@
 - **Por qué:** opción C del mockup de video (2026-12-03).
 - **Dónde está bien:** `pilaDeFotos` y `videoConMarco` en `sitio/app.js` no se
   anidan; si algún día se anidan, seguir este cuidado.
+
+## Un video en la carta compite con todo lo que se anima
+
+- **Qué cuidar:** con una carta abierta, la página de atrás no se ve pero
+  sigue animándose (canvas a 60 fps, estrellas). Además, `backdrop-filter`
+  sobre un fondo que cambia se recalcula en cada cuadro. Cualquier animación
+  nueva de la página o de la carta tiene que quedar cubierta por las pausas de
+  `.con-dialogo` y `.dia--reproduciendo`.
+- **Por qué:** el video del día 2 se trababa en el celu (2026-12-03).
+- **Dónde está bien:** `marcarDialogos` y `ciclo` (cielo) y los eventos
+  `play`/`pause` de `videoConMarco` en `sitio/app.js`. Las reglas están antes del
+  bloque de `prefers-reduced-motion` en `sitio/estilos.css`.

@@ -446,6 +446,7 @@
       img.src = base + encodeURIComponent(f.archivo);
       img.alt = f.pie || '';
       img.decoding = 'async';
+      img.loading = 'lazy';
       fig.appendChild(img);
       if (f.pie) fig.appendChild(el('figcaption', null, f.pie));
       fig.dataset.lugar = k;
@@ -551,8 +552,10 @@
       cuerpo.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); });
       if (v.paused) v.play(); else v.pause();
     });
-    v.addEventListener('play', function () { rep.classList.add('b-rep--sonando', 'b-rep--abierto'); rotular(); });
-    v.addEventListener('pause', function () { rep.classList.remove('b-rep--sonando'); rotular(); });
+    // Mientras suena, la carta pausa sus animaciones decorativas (velas,
+    // corazones, nieve…) para que el video vaya fluido.
+    v.addEventListener('play', function () { rep.classList.add('b-rep--sonando', 'b-rep--abierto'); dialogo.classList.add('dia--reproduciendo'); rotular(); });
+    v.addEventListener('pause', function () { rep.classList.remove('b-rep--sonando'); dialogo.classList.remove('dia--reproduciendo'); rotular(); });
     v.addEventListener('timeupdate', function () {
       if (v.duration) avance.style.transform = 'scaleX(' + (v.currentTime / v.duration).toFixed(4) + ')';
     });
@@ -600,6 +603,7 @@
       img.src = base + encodeURIComponent(b.archivo);
       img.alt = b.pie || '';
       img.decoding = 'async';
+      img.loading = 'lazy';
       fig.appendChild(img);
       if (b.pie) fig.appendChild(el('figcaption', null, b.pie));
       return fig;
@@ -1008,7 +1012,9 @@
 
     var corriendo = false;
     function ciclo(t) {
-      if (document.visibilityState !== 'visible') { corriendo = false; return; }
+      // Con la pestaña oculta o una carta/ceremonia abierta encima, el cielo
+      // no se ve: se frena para no competir con el video y las animaciones.
+      if (document.visibilityState !== 'visible' || document.body.classList.contains('con-dialogo')) { corriendo = false; return; }
       pintar(t);
       requestAnimationFrame(ciclo);
     }
@@ -1021,7 +1027,24 @@
     var espera;
     addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(function () { preparar(); if (reducirMovimiento) pintar(0); }, 150); });
     document.addEventListener('visibilitychange', arrancar);
+    reanudarCielo = arrancar;
   }
+
+  // Mientras haya una carta o la ceremonia abierta, la página de atrás se
+  // pausa (cielo y animaciones de las estrellas): no se ve y le roba fluidez
+  // al video.
+  // Sin valor inicial a propósito: cielo() la asigna, y un "= function" acá
+  // la pisaría si cielo() ya corrió antes de esta línea.
+  var reanudarCielo;
+  function marcarDialogos() {
+    var abierto = dialogo.open || dlgCer.open;
+    document.body.classList.toggle('con-dialogo', abierto);
+    if (!abierto && reanudarCielo) reanudarCielo();
+  }
+  [dialogo, dlgCer].forEach(function (d) {
+    d.addEventListener('close', marcarDialogos);
+    new MutationObserver(marcarDialogos).observe(d, { attributes: true, attributeFilter: ['open'] });
+  });
 
   // ---------- Carga ----------
 
