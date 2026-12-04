@@ -88,3 +88,26 @@
   (`<symbol id="x" `), el texto nuevo también tiene que terminar en uno. Si
   no, queda `id="x"viewBox=…`: el navegador lo tolera, pero es HTML inválido.
 - **Por qué:** pasó con `i-play` e `i-flecha` y se corrigió el 2026-12-03.
+
+## Videos del celu: convertir a 720p y sacarles los metadatos
+
+- **Qué cuidar:** un .MOV del iPhone trae la ubicación GPS exacta, el modelo
+  y la fecha en los metadatos. Convertirlo con ffmpeg sacando todo:
+  `-map 0:v:0 -map 0:a:0 -map_metadata -1 -vf scale=720:-2 -c:v libx264
+  -crf 24 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags
+  +faststart`. Las fotos, con `-map_metadata -1`. Después revisar con
+  ffprobe que no quede ningún tag de ubicación.
+- **Por qué:** el video del día 4 traía `com.apple.quicktime.location`
+  (2026-12-04). En 720p pasó de 19,8 MB a 2,9 MB.
+- **Dónde está bien:** ffmpeg está instalado con winget (Gyan.FFmpeg); si la
+  shell no lo encuentra, está en
+  `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*\ffmpeg-*\bin`.
+
+## La captura del panel en tamaño celu puede salir en blanco
+
+- **Qué cuidar:** con `resize_window` en mobile, la captura puede mostrar
+  polaroids vacías o la carta cortada aunque las fotos estén cargadas. Antes
+  de tocar código, medir en el DOM (`complete`, `naturalWidth`, rectángulos)
+  y comparar con una captura en escritorio.
+- **Por qué:** falsa alarma con la pila del día 4 (2026-12-04).
+- **Dónde está bien:** no aplica al código; es un cuidado de la verificación.

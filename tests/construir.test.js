@@ -130,6 +130,12 @@ test('el marco "telon" vale solo en un video', () => {
   assert.ok(errores.every(e => e.includes('"marco" solo va en un video')));
 });
 
+test('el marco "tabla" vale en un video', () => {
+  const v = Buffer.from('x');
+  const dia = { titulo: 'x', bloques: [{ tipo: 'video', archivo: 'v.mp4', marco: 'tabla', pie: 'Sushi en casa' }] };
+  assert.deepStrictEqual(validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['v.mp4', v]])), []);
+});
+
 test('el contenido de ejemplo del repo es válido', () => {
   for (let n = 1; n <= 30; n++) {
     const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));

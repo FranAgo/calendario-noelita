@@ -1327,6 +1327,50 @@ body {
 .b-teatro-luces i:nth-child(even) { animation-delay: 0.8s; }
 @keyframes b-foco { from { opacity: 0.35; } to { opacity: 1; } }
 
+/* Marco tabla: el video servido sobre una tabla de pizarra, con un par de
+   palitos y dos makis con carita al costado. Nada se abre ni se anima. */
+.b-tabla {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 16px 16px 12px;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.07), transparent 55%),
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px),
+    #26262b;
+  box-shadow: 0 12px 24px rgba(20, 10, 10, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transform: rotate(-1.2deg);
+}
+.b-tabla .b-rep { width: 74%; border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
+.b-tabla-deco {
+  position: absolute;
+  top: 16px;
+  bottom: 52px;
+  right: 0;
+  width: 26%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.b-tabla-palitos { position: relative; flex: 1; width: 26px; max-height: 60%; }
+.b-tabla-palitos::before, .b-tabla-palitos::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 100%;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #e9d3a6, #c9a46a);
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+}
+.b-tabla-palitos::before { left: 3px; transform: rotate(-3deg); }
+.b-tabla-palitos::after { left: 15px; transform: rotate(2deg); }
+.b-tabla-maki { width: 44px; height: 44px; }
+.b-tabla-maki:first-of-type { margin-top: auto; }
+.b-tabla figcaption { margin-top: 10px; padding-left: 4px; font: 1.35rem var(--script); color: #f1e4c8; }
+
 /* Dibujo: ilustración suelta sobre el papel, sin marco. */
 .b-dibujo { margin: 0; align-self: center; width: 100%; }
 .b-dibujo img { display: block; width: 100%; max-height: 40dvh; height: auto; object-fit: contain; }

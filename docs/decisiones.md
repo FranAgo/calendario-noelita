@@ -54,3 +54,12 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Decisión: fotos en pila (bloque `pila`) y videos con reproductor propio: polaroid por defecto y telón (`"marco": "telon"`) cuando el momento lo pide, como el concierto del día 2.
 - Motivo: la pila mantiene el estilo de polaroids y el juego de ir descubriendo; el telón le da al video un momento de entrada en vez de una barra gris.
 - Reabrir si: en el celu real la pila confunde (no se entiende que se toca) o el video con telón tarda en arrancar con datos móviles.
+
+## DEC-006 — Marco "tabla" para videos que no son un show
+- Fecha: 2026-12-04
+- Estado: Aceptada
+- Contexto: para el video del sushi (día 4) Franco no quería cortinas: "no es un show", es una cena.
+- Opciones consideradas (mockup local): tabla de pizarra con palitos y makis, caja de delivery con tapa que se levanta, polaroid con makis que se asoman, cinta de sushi que pasa abajo del video.
+- Decisión: tabla de pizarra (`"marco": "tabla"`). Nada se abre ni se anima: se toca y arranca.
+- Motivo: es la más tranquila, se parece a la tabla real de la foto y no compite con el video en el celu.
+- Reabrir si: otro video de comida pide algo distinto, o en el celu la tabla queda angosta para un video horizontal.

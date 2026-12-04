@@ -5,7 +5,8 @@ description: >
   reales, un archivo por tema. Activar si la tarea toca alguno de los
   temas listados acá, aunque no se lo nombre. Temas: interfaz (carta,
   recuadros con overflow, marcas de texto *...* y ~...~, SVG animado en
-  img, verificar animaciones en el panel); publicación (cron de GitHub
+  img, verificar animaciones en el panel, convertir videos del celu y
+  sacarles el GPS, capturas en tamaño celu); publicación (cron de GitHub
   demorado, publicar a la medianoche, errores pasajeros de Pages, probar
   lo cifrado antes del push).
 ---
@@ -18,8 +19,8 @@ tarea actual.
 
 ## Temas disponibles
 
-- `interfaz.md`: carta del día, efectos de texto, dibujos SVG y cómo
-  verificar animaciones.
+- `interfaz.md`: carta del día, efectos de texto, dibujos SVG, videos y
+  fotos del celu, y cómo verificar animaciones.
 - `publicacion.md`: GitHub Actions, Pages y la publicación de cada día.
 
 ## Cómo mantenerlo

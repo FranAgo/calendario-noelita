@@ -18,7 +18,7 @@ const EXTENSIONES = {
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
 const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo'];
-const MARCOS_DE_VIDEO = ['polaroid', 'telon'];
+const MARCOS_DE_VIDEO = ['polaroid', 'telon', 'tabla'];
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }

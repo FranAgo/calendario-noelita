@@ -522,11 +522,13 @@
 
   // Video con reproductor propio: se toca para play y pausa, con un botón
   // dorado que late y una línea dorada finita que avanza (sin la barra gris
-  // del navegador). Marco "polaroid" (por defecto) o "telon": un escenario con
-  // telón bordó que se abre al darle play.
+  // del navegador). Marco "polaroid" (por defecto), "telon" (un escenario con
+  // telón bordó que se abre al darle play) o "tabla" (servido sobre una tabla
+  // de pizarra, con palitos y dos makis al costado; no se abre nada).
   function videoConMarco(b, base) {
     var telon = b.marco === 'telon';
-    var marco = el('figure', telon ? 'b-teatro' : 'b-video-polaroid');
+    var tabla = b.marco === 'tabla';
+    var marco = el('figure', telon ? 'b-teatro' : tabla ? 'b-tabla' : 'b-video-polaroid');
     var rep = el('button', 'b-rep');
     rep.type = 'button';
     var v = el('video');
@@ -570,6 +572,14 @@
       luces.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < 7; i++) luces.appendChild(el('i'));
       marco.appendChild(luces);
+    } else if (tabla) {
+      var deco = el('span', 'b-tabla-deco');
+      deco.setAttribute('aria-hidden', 'true');
+      deco.appendChild(el('span', 'b-tabla-palitos'));
+      deco.appendChild(icono('i-maki', 'b-tabla-maki'));
+      deco.appendChild(icono('i-maki', 'b-tabla-maki'));
+      marco.appendChild(deco);
+      marco.appendChild(el('figcaption', null, b.pie || 'Tocá para verlo'));
     } else {
       marco.appendChild(el('figcaption', null, b.pie || 'Tocá para verlo'));
     }
