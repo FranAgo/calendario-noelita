@@ -768,6 +768,123 @@ body {
   100% { opacity: 0; transform: translate(calc((var(--n) - 1.5) * 6px), -2.2em) scale(1.1) rotate(calc((var(--n) - 1.5) * 12deg)); }
 }
 
+/* Texto a la luz de las velas ("estilo": "velas"): panel cálido, columnas de
+   velas a los costados de los renglones y una fila abajo, cada llama titila a
+   su ritmo y tiñe el papel de luz. */
+.b-velas {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 26px 40px 58px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(255, 170, 70, 0.32), transparent 60%),
+    radial-gradient(ellipse at 0% 50%, rgba(255, 170, 70, 0.18), transparent 45%),
+    radial-gradient(ellipse at 100% 50%, rgba(255, 170, 70, 0.18), transparent 45%),
+    linear-gradient(180deg, #1d130c, #2b1a0f 70%, #3a2210);
+  box-shadow: 0 10px 26px rgba(40, 20, 5, 0.45), inset 0 0 0 1px rgba(255, 200, 120, 0.18);
+}
+.velas-col {
+  position: absolute;
+  top: 20px;
+  bottom: 54px;
+  width: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+}
+.velas-col--izq { left: 8px; }
+.velas-col--der { right: 8px; }
+.velas-col .vela:nth-child(even) { transform: translateX(5px); }
+.velas-col--der .vela:nth-child(even) { transform: translateX(-5px); }
+.velas-fila {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+}
+.vela {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: var(--alto);
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #e8d6b2, #fff6e2 45%, #d9c59e);
+  box-shadow: 0 0 10px 2px rgba(255, 180, 80, 0.3);
+}
+/* Halo de luz alrededor de la llama, que respira. */
+.vela::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 46px;
+  height: 46px;
+  margin: 0 0 -26px -23px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 200, 110, 0.45), rgba(255, 160, 60, 0.12) 45%, transparent 70%);
+  animation: vela-halo var(--r) var(--d) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.vela-llama {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 7px;
+  height: 12px;
+  margin-left: -3.5px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(circle at 50% 72%, #fff 0 22%, #ffe08a 42%, #ff9a2e 72%, rgba(255, 120, 30, 0) 76%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 4px rgba(255, 170, 60, 0.9));
+  animation: vela-llama var(--r) var(--d) ease-in-out infinite alternate;
+}
+@keyframes vela-llama {
+  0% { transform: scale(1, 1) rotate(-3deg); }
+  35% { transform: scale(0.92, 1.12) rotate(2deg); }
+  70% { transform: scale(1.06, 0.94) rotate(-1deg); }
+  100% { transform: scale(0.96, 1.08) rotate(3deg); }
+}
+@keyframes vela-halo { from { opacity: 0.65; transform: scale(0.92); } to { opacity: 1; transform: scale(1.08); } }
+.velas-texto {
+  position: relative;
+  z-index: 1;
+  color: #fff1d6;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255, 180, 80, 0.45);
+}
+/* Dentro de las velas, la frase de corazón brilla más sobre el fondo oscuro
+   y una flecha de enamorado la cruza cada tanto. */
+.b-velas .b-corazon {
+  background-image: linear-gradient(100deg, #ff5c8a, #ffd1de 45%, #fff 55%, #ff5c8a);
+  filter: drop-shadow(0 0 8px rgba(255, 92, 138, 0.8));
+}
+.b-flecha {
+  position: absolute;
+  top: 50%;
+  left: -40%;
+  width: 1.7em;
+  height: 0.5em;
+  margin-top: -0.25em;
+  background: #ffd77a;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Cpath d='M6 7h42v2H6zM46 2l14 6-14 6 4-6zM0 2l7 6-7 6h5l7-6-7-6zM7 2l7 6-7 6h5l7-6-7-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Cpath d='M6 7h42v2H6zM46 2l14 6-14 6 4-6zM0 2l7 6-7 6h5l7-6-7-6zM7 2l7 6-7 6h5l7-6-7-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 3px rgba(255, 215, 122, 0.9));
+  opacity: 0;
+  pointer-events: none;
+  animation: b-flecha 4.2s 1s ease-in infinite;
+}
+@keyframes b-flecha {
+  0% { left: -45%; opacity: 0; }
+  6% { opacity: 1; }
+  30% { left: 105%; opacity: 1; }
+  36%, 100% { left: 115%; opacity: 0; }
+}
+
 /* Texto navideño ("estilo": "navidad"): panel verde pino con borde de bastón
    de caramelo, guirnalda de luces arriba y nieve que cae detrás del texto. */
 .b-navidad {
@@ -1006,6 +1123,126 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
+
+/* Video con reproductor propio: se toca para play/pausa; botón dorado que
+   late; línea dorada que avanza abajo. Arranca en 9:14 y toma la proporción
+   real del video al cargar. */
+.b-rep {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  max-height: 60dvh;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.b-rep:focus-visible { outline: 2px solid var(--oro-hondo); outline-offset: 4px; }
+.b-rep video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.b-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(255, 215, 122, 0.85);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 215, 122, 0.35), rgba(20, 10, 5, 0.55) 70%);
+  box-shadow: 0 0 24px rgba(255, 200, 100, 0.6);
+  color: var(--oro);
+  transition: opacity 250ms ease, transform 250ms ease;
+  animation: b-play-latir 2.2s ease-in-out infinite;
+}
+.b-play svg { width: 28px; height: 28px; margin-left: 4px; }
+@keyframes b-play-latir { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+.b-rep--sonando .b-play { opacity: 0; transform: scale(0.6); animation: none; }
+.b-rep-barra { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 3px; background: rgba(255, 255, 255, 0.2); }
+.b-rep-barra i { display: block; height: 100%; background: var(--oro); box-shadow: 0 0 6px var(--oro); transform: scaleX(0); transform-origin: left; }
+.b-rep-leyenda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 4;
+  color: #fff1d6;
+  font: italic 600 1.15rem var(--serif);
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  transition: opacity 250ms ease;
+}
+.b-rep--sonando .b-rep-leyenda { opacity: 0; }
+
+/* Marco polaroid (por defecto). */
+.b-video-polaroid {
+  align-self: center;
+  flex-shrink: 0;
+  width: 82%;
+  margin: 0;
+  padding: 9px 9px 10px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, 0.22);
+  transform: rotate(1.2deg);
+}
+.b-video-polaroid .b-rep { border-radius: 2px; }
+.b-video-polaroid figcaption { margin-top: 6px; font: 1.4rem var(--script); color: var(--vino); text-align: center; }
+
+/* Marco telón: escenario bordó, cenefa arriba, dos telones que se abren al
+   darle play y lucecitas que titilan abajo. */
+.b-teatro {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 20px 16px 14px;
+  border-radius: 14px;
+  background: linear-gradient(#2a0d10, #170608);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6), 0 10px 26px rgba(40, 10, 10, 0.4);
+}
+.b-teatro::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 6px;
+  z-index: 5;
+  height: 18px;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: repeating-linear-gradient(90deg, #8e1b2c 0 14px, #6d1220 14px 28px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+.b-teatro .b-rep { border-radius: 6px; }
+.b-telon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 51%;
+  background: repeating-linear-gradient(90deg, #9b1f30 0 10px, #7a1424 10px 22px, #a82638 22px 30px);
+  box-shadow: inset 0 -30px 40px rgba(0, 0, 0, 0.45);
+  transition: transform 1200ms cubic-bezier(0.6, 0.05, 0.3, 1);
+}
+.b-telon--izq { left: 0; transform-origin: left; }
+.b-telon--der { right: 0; transform-origin: right; }
+.b-rep--abierto .b-telon--izq { transform: translateX(-92%) scaleX(0.35); }
+.b-rep--abierto .b-telon--der { transform: translateX(92%) scaleX(0.35); }
+.b-teatro-luces { display: flex; justify-content: space-around; margin-top: 10px; }
+.b-teatro-luces i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--oro);
+  box-shadow: 0 0 8px 2px rgba(255, 200, 100, 0.8);
+  animation: b-foco 1.6s ease-in-out infinite alternate;
+}
+.b-teatro-luces i:nth-child(even) { animation-delay: 0.8s; }
+@keyframes b-foco { from { opacity: 0.35; } to { opacity: 1; } }
 
 /* Dibujo: ilustración suelta sobre el papel, sin marco. */
 .b-dibujo { margin: 0; align-self: center; width: 100%; }

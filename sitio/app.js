@@ -485,7 +485,97 @@
     return envoltura;
   }
 
+  // Texto a la luz de las velas: panel cálido con dos columnas de velas a los
+  // costados de los renglones (como la escalera del Candlelight) y una fila
+  // abajo; cada llama titila a su ritmo. Lo marcado con ~...~ además lo
+  // atraviesa una flecha de enamorado.
+  function textoConVelas(texto) {
+    var panel = el('div', 'b-velas');
+    function vela(fila, k, alto) {
+      var v = el('i', 'vela');
+      v.style.setProperty('--alto', alto + 'px');
+      v.style.setProperty('--d', ((k * 0.43) % 1.7).toFixed(2) + 's');
+      v.style.setProperty('--r', (0.9 + (k % 3) * 0.25).toFixed(2) + 's');
+      v.appendChild(el('b', 'vela-llama'));
+      fila.appendChild(v);
+    }
+    ['izq', 'der'].forEach(function (lado, l) {
+      var col = el('span', 'velas-col velas-col--' + lado);
+      col.setAttribute('aria-hidden', 'true');
+      for (var k = 0; k < 6; k++) vela(col, k + l * 3, 14 + ((k + l) % 3) * 6);
+      panel.appendChild(col);
+    });
+    var abajo = el('span', 'velas-fila');
+    abajo.setAttribute('aria-hidden', 'true');
+    for (var k = 0; k < 9; k++) vela(abajo, k + 2, 12 + ((k * 2) % 3) * 6);
+    panel.appendChild(abajo);
+    var p = textoConBrillo('p', 'b-texto velas-texto', texto);
+    p.querySelectorAll('.b-corazon').forEach(function (c) {
+      var flecha = el('i', 'b-flecha');
+      flecha.setAttribute('aria-hidden', 'true');
+      c.appendChild(flecha);
+    });
+    panel.appendChild(p);
+    return panel;
+  }
+
+  // Video con reproductor propio: se toca para play y pausa, con un botón
+  // dorado que late y una línea dorada finita que avanza (sin la barra gris
+  // del navegador). Marco "polaroid" (por defecto) o "telon": un escenario con
+  // telón bordó que se abre al darle play.
+  function videoConMarco(b, base) {
+    var telon = b.marco === 'telon';
+    var marco = el('figure', telon ? 'b-teatro' : 'b-video-polaroid');
+    var rep = el('button', 'b-rep');
+    rep.type = 'button';
+    var v = el('video');
+    // "#t=0.5": el navegador muestra ese cuadro como portada antes del play.
+    v.src = base + encodeURIComponent(b.archivo) + '#t=0.5';
+    v.preload = 'metadata';
+    v.setAttribute('playsinline', '');
+    rep.appendChild(v);
+    if (telon) {
+      rep.appendChild(el('span', 'b-telon b-telon--izq'));
+      rep.appendChild(el('span', 'b-telon b-telon--der'));
+    }
+    var play = el('span', 'b-play');
+    play.appendChild(icono('i-play'));
+    rep.appendChild(play);
+    if (telon) rep.appendChild(el('span', 'b-rep-leyenda', b.pie || 'Tocá para abrir el telón'));
+    var barra = el('span', 'b-rep-barra');
+    var avance = el('i');
+    barra.appendChild(avance);
+    rep.appendChild(barra);
+    function rotular() { rep.setAttribute('aria-label', v.paused ? 'Reproducir el video' : 'Pausar el video'); }
+    rep.addEventListener('click', function () {
+      cuerpo.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); });
+      if (v.paused) v.play(); else v.pause();
+    });
+    v.addEventListener('play', function () { rep.classList.add('b-rep--sonando', 'b-rep--abierto'); rotular(); });
+    v.addEventListener('pause', function () { rep.classList.remove('b-rep--sonando'); rotular(); });
+    v.addEventListener('timeupdate', function () {
+      if (v.duration) avance.style.transform = 'scaleX(' + (v.currentTime / v.duration).toFixed(4) + ')';
+    });
+    // La caja toma la proporción real del video (vertical u horizontal).
+    v.addEventListener('loadedmetadata', function () {
+      if (v.videoWidth && v.videoHeight) rep.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight;
+    });
+    rotular();
+    marco.appendChild(rep);
+    if (telon) {
+      var luces = el('span', 'b-teatro-luces');
+      luces.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < 7; i++) luces.appendChild(el('i'));
+      marco.appendChild(luces);
+    } else {
+      marco.appendChild(el('figcaption', null, b.pie || 'Tocá para verlo'));
+    }
+    return marco;
+  }
+
   function bloque(b, base) {
+    if (b.tipo === 'video') return videoConMarco(b, base);
+    if (b.tipo === 'texto' && b.estilo === 'velas') return textoConVelas(b.texto);
     if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base);
     if (b.tipo === 'texto' && b.estilo === 'navidad') return textoNavideno(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'misterio') return textoMisterioso(b.texto);

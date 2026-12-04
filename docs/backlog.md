@@ -20,5 +20,5 @@ global y secuencial.
 ## Sesión 2026-12-03
 
 - **BL-007 — Publicación a la medianoche que no dependa del cron de GitHub.** El cron programado de GitHub Actions se demora horas (ver BL-004). Con cada día cargado de antemano, la estrella puede abrir tarde. Opciones: lanzar la corrida a mano cerca de las 00 (lo que se hizo el 1/12), un disparador externo que llame a `workflow_dispatch` (necesita un token con permiso de Actions) o una tarea programada desde la PC. Estado: Propuesto.
-- **BL-008 — Contenido de los días 2 y 3.** Ya pasaron y no tienen contenido. Sus estrellas dicen "se está encendiendo" hasta que se carguen. Estado: Propuesto.
+- **BL-008 — Contenido de los días 2 y 3.** Ya pasaron y no tienen contenido. Sus estrellas dicen "se está encendiendo" hasta que se carguen. Estado: En curso (2026-12-03: día 2 cargado; falta el 3).
 - **BL-009 — Botón para silenciar el sonido.** Hoy las campanitas suenan siempre que hay un toque. Decidir si hace falta un botón de silencio. Estado: Propuesto.

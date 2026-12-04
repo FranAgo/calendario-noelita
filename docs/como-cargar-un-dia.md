@@ -22,7 +22,7 @@
     { "tipo": "cupon",  "texto": "Un desayuno en la cama" },
     { "tipo": "enlace", "texto": "Escuchala", "url": "https://open.spotify.com/..." },
     { "tipo": "audio",  "archivo": "nota.m4a", "pie": "Opcional" },
-    { "tipo": "video",  "archivo": "video.mp4", "pie": "Opcional" }
+    { "tipo": "video",  "archivo": "video.mp4", "marco": "telon", "pie": "Opcional" }
   ]
 }
 ```
@@ -40,6 +40,14 @@ emergen de la niebla y los `...` finales laten.
 Un texto puede llevar `"estilo": "navidad"`: panel verde con borde de bastón de
 caramelo, guirnalda de luces y nieve que cae (las palabras con `*...*` brillan
 en rojo y blanco).
+
+Un texto con `"estilo": "velas"` sale en un panel cálido con velas a los costados
+de los renglones y una fila abajo; ahí lo marcado con `~...~` además lo cruza una
+flecha de enamorado.
+
+Los videos tienen reproductor propio (se tocan para play y pausa). Van en una
+polaroid, salvo que lleven `"marco": "telon"`: un escenario con telón bordó que
+se abre al darle play. Usar MP4 en H.264 para que ande en cualquier celu.
 
 Varias fotos de un mismo momento van en un bloque `pila` (de 2 a 8): se ven
 apiladas como polaroids y al tocar pasa la siguiente. Así se mantiene el esquema

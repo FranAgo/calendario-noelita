@@ -17,7 +17,8 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas'];
+const MARCOS_DE_VIDEO = ['polaroid', 'telon'];
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }
@@ -72,6 +73,10 @@ function validarDia(n, archivos) {
       if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);
       // Solo http(s): un "javascript:" en un enlace correría código en la página.
       if (typeof b.url !== 'string' || !/^https?:\/\//i.test(b.url)) errores.push(`${q}: "url" tiene que empezar con https://`);
+    }
+    // Marco del video: polaroid (si no se dice nada) o telón de teatro.
+    if (b.marco !== undefined && !(b.tipo === 'video' && MARCOS_DE_VIDEO.includes(b.marco))) {
+      errores.push(`${q}: "marco" solo va en un video y vale: ${MARCOS_DE_VIDEO.join(', ')}`);
     }
     // Pila: varias fotos apiladas que se pasan al tocar.
     if (b.tipo === 'pila') {

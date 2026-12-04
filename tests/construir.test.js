@@ -118,6 +118,18 @@ test('una pila de fotos se valida foto por foto y pide de 2 a 8', () => {
   assert.ok(errores.some(e => e.includes('nota.mp3') && e.includes('no es una foto')));
 });
 
+test('el marco "telon" vale solo en un video', () => {
+  const v = Buffer.from('x');
+  const dia = { titulo: 'x', bloques: [
+    { tipo: 'video', archivo: 'v.mp4', marco: 'telon' },
+    { tipo: 'foto', archivo: 'f.jpg', marco: 'telon' },
+    { tipo: 'video', archivo: 'v.mp4', marco: 'cortina' }
+  ] };
+  const errores = validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['v.mp4', v], ['f.jpg', v]]));
+  assert.strictEqual(errores.length, 2);
+  assert.ok(errores.every(e => e.includes('"marco" solo va en un video')));
+});
+
 test('el contenido de ejemplo del repo es válido', () => {
   for (let n = 1; n <= 30; n++) {
     const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));
