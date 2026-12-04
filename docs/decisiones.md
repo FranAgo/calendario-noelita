@@ -36,3 +36,12 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Motivo: la constelación cuenta el mes entero en un solo dibujo que se completa de a poco, y el corazón recién se ve terminado el día del aniversario. Reemplaza el orden mezclado de DEC-002: acá el orden es lo que dibuja la forma.
 - Detalle: las tipografías (Cormorant Garamond y Parisienne) se cargan desde Google Fonts, así que el navegador de quien abre la página le pide archivos a Google. Si no cargan, se usan Georgia y una cursiva del sistema.
 - Reabrir si: en un celular real cuesta tocar la estrella justa (las vecinas quedan a ~30px y el área táctil es de 32px).
+
+## DEC-004 — Sonido sintetizado en el navegador, no un archivo de audio
+- Fecha: 2026-11-30
+- Estado: Aceptada
+- Contexto: Franco pidió un sonido "no genérico, lindo" al abrir una estrella.
+- Opciones consideradas: (1) un efecto de sonido bajado de un banco de sonidos (licencia a revisar, archivo de un tercero en un repo público); (2) un archivo propio grabado (no había); (3) campanitas armadas en el momento con Web Audio (osciladores con parciales de campana y reverberación generada).
+- Decisión: opción 3. Suenan dos notas al llamar a la estrella, una varita y un acorde con lluvia de campanitas al abrir, y una campanita doble al reabrir.
+- Motivo: no depende de archivos de terceros ni de licencias, no suma peso a la página y se puede afinar desde el código.
+- Reabrir si: en el celu real suena pobre o metálico, o si Franco consigue un sonido propio que prefiera.

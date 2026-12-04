@@ -3,8 +3,11 @@ name: convenciones-tecnicas
 description: >
   Catálogo de cuidados del Calendario de Adviento aprendidos de bugs
   reales, un archivo por tema. Activar si la tarea toca alguno de los
-  temas listados acá, aunque no se lo nombre. (Todavía sin temas: se
-  suman a medida que aparezcan.)
+  temas listados acá, aunque no se lo nombre. Temas: interfaz (carta,
+  recuadros con overflow, marcas de texto *...* y ~...~, SVG animado en
+  img, verificar animaciones en el panel); publicación (cron de GitHub
+  demorado, publicar a la medianoche, errores pasajeros de Pages, probar
+  lo cifrado antes del push).
 ---
 
 # Convenciones técnicas — cuidados que ya aprendimos
@@ -15,8 +18,9 @@ tarea actual.
 
 ## Temas disponibles
 
-(Ninguno todavía. El catálogo de InSIS no se copió: sus cuidados son de
-ese proyecto, y una skill no arrastra datos de otro proyecto.)
+- `interfaz.md`: carta del día, efectos de texto, dibujos SVG y cómo
+  verificar animaciones.
+- `publicacion.md`: GitHub Actions, Pages y la publicación de cada día.
 
 ## Cómo mantenerlo
 

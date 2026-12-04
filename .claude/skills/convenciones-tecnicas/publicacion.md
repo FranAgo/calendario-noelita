@@ -1,0 +1,29 @@
+# Publicación: GitHub Actions y Pages
+
+## El cron programado no es puntual
+
+- **Qué cuidar:** los `schedule` de GitHub Actions se demoran, a veces horas
+  y hasta casi un día. Si un día tiene que abrir a la medianoche, no alcanza
+  con el cron: hay que lanzar una corrida a mano (`gh workflow run
+  publicar.yml`) poco después de las 00 o resolver BL-007.
+- **Por qué:** la corrida de las 00:07 del 1/12 corrió a las 17:54 de ese día.
+  El día 1 abrió a tiempo solo porque se lanzó a mano a las 00:00:30.
+- **Dónde está bien:** `.github/workflows/publicar.yml` tiene dos crons y
+  `workflow_dispatch`. Ver BL-004 y BL-007 en `docs/backlog.md`.
+
+## Una corrida que falla en el deploy puede ser de GitHub
+
+- **Qué cuidar:** "Fetching artifact metadata failed" / "No artifacts named
+  github-pages" en `deploy-pages` es un error pasajero de GitHub: se vuelve a
+  correr. Antes de tocar el workflow, mirar si la corrida siguiente salió bien.
+- **Por qué:** pasó el 1/12 a las 17:54 y la corrida de la hora siguiente salió
+  en verde sin cambios.
+
+## Probar lo cifrado antes de subirlo
+
+- **Qué cuidar:** después de `npm run cifrar`, armar el sitio desde `cifrado/`
+  con la fecha del día (`node scripts/construir.js --origen cifrado --fecha
+  2026-12-NN --salida <carpeta temporal>`) y ver que salgan todos los
+  archivos. Con la cuenta de GitHub, `gh` necesita `GH_TOKEN=$(gh auth token
+  --user FranAgo)`, porque la cuenta activa es la de la empresa.
+- **Por qué:** así se comprobó el día 1 antes del push (2026-11-30).
