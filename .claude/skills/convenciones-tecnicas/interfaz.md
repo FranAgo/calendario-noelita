@@ -82,6 +82,20 @@
   día 3 hubo que rehacerla (2026-12-03).
 - **Dónde está bien:** `i-escudo`, `i-hacha` e `i-casco` en `sitio/index.html`.
 
+## Escenas con íconos: el tamaño genérico de `svg` no puede pisar al ícono
+
+- **Qué cuidar:** en una escena armada con piezas sueltas, un `icono()` puesto
+  directo en la escena es el `<svg>` con su clase. Una regla como
+  `.escena svg { width: 100% }` le gana en especificidad a `.pieza { width: 38px }`
+  y lo agranda a toda la escena. La regla genérica va solo para el `svg` que
+  está dentro de un envoltorio (`.escena span > svg`).
+- **Por qué:** en el recuadro lofi del día 5 los libros y la lámpara salieron
+  del tamaño de la escena (2026-12-05).
+- **Dónde está bien:** `.lofi-escena span > svg` en `sitio/estilos.css`.
+- **Para mirarlas en grande:** la carta es un `<dialog>` en la capa superior;
+  un `div` fijo agregado al `body` queda detrás. Agregarlo adentro de
+  `dialog[open]`.
+
 ## Al editar atributos con reemplazo de texto, no comerse el espacio
 
 - **Qué cuidar:** si el texto que se reemplaza termina en un espacio

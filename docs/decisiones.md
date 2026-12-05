@@ -63,3 +63,12 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Decisión: tabla de pizarra (`"marco": "tabla"`). Nada se abre ni se anima: se toca y arranca.
 - Motivo: es la más tranquila, se parece a la tabla real de la foto y no compite con el video en el celu.
 - Reabrir si: otro video de comida pide algo distinto, o en el celu la tabla queda angosta para un video horizontal.
+
+## DEC-007 — Una foto sola se armoniza con su recuadro
+- Fecha: 2026-12-05
+- Estado: Aceptada
+- Contexto: en el día 5, la foto de Noe estudiando iba como polaroid blanca suelta antes del recuadro lofi y Franco sintió que estaba "puesta de forma bruta".
+- Opciones consideradas: dejar la polaroid; darle a la foto suelta un marco del color del recuadro; meter la foto adentro del recuadro, arriba de la escena.
+- Decisión: meterla adentro del recuadro (`"foto"` en el texto lofi) y, como regla, que toda foto sola que acompaña a un recuadro con estilo se integre a él o lleve un marco de su mismo tema. Las fotos de varias van en pila, que ya tiene su propio marco.
+- Motivo: a Franco le gustó cómo quedó; la foto, la escena y el texto se leen como un solo momento.
+- Reabrir si: una foto sola pide verse grande y limpia (por ejemplo, la del aniversario) y el recuadro la achica o la tapa.

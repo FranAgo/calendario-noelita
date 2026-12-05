@@ -17,8 +17,9 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio'];
 const MARCOS_DE_VIDEO = ['polaroid', 'telon', 'tabla'];
+const MARCOS_DE_PILA = ['patrio'];
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }
@@ -69,14 +70,21 @@ function validarDia(n, archivos) {
     if (b.estilo !== undefined && !(b.tipo === 'texto' && ESTILOS_DE_TEXTO.includes(b.estilo))) {
       errores.push(`${q}: "estilo" solo va en un texto y vale: ${ESTILOS_DE_TEXTO.join(', ')}`);
     }
+    // Foto adentro del recuadro (solo en el texto lofi, arriba de la escena).
+    if (b.foto !== undefined) {
+      if (!(b.tipo === 'texto' && b.estilo === 'lofi')) errores.push(`${q}: "foto" solo va en un texto con "estilo": "lofi"`);
+      else if (typeof b.foto !== 'string' || !archivos.has(b.foto)) errores.push(`${q}: no existe el archivo "${b.foto}" en ${donde}`);
+      else if (!EXTENSIONES.foto.includes(path.extname(b.foto).toLowerCase())) errores.push(`${q}: "${b.foto}" no es una foto (vale: ${EXTENSIONES.foto.join(' ')})`);
+    }
     if (b.tipo === 'enlace') {
       if (typeof b.texto !== 'string' || !b.texto.trim()) errores.push(`${q}: falta "texto"`);
       // Solo http(s): un "javascript:" en un enlace correría código en la página.
       if (typeof b.url !== 'string' || !/^https?:\/\//i.test(b.url)) errores.push(`${q}: "url" tiene que empezar con https://`);
     }
-    // Marco del video: polaroid (si no se dice nada) o telón de teatro.
-    if (b.marco !== undefined && !(b.tipo === 'video' && MARCOS_DE_VIDEO.includes(b.marco))) {
-      errores.push(`${q}: "marco" solo va en un video y vale: ${MARCOS_DE_VIDEO.join(', ')}`);
+    // Marco del video (polaroid si no se dice nada) o de la pila (patrio).
+    const marcoOk = (b.tipo === 'video' && MARCOS_DE_VIDEO.includes(b.marco)) || (b.tipo === 'pila' && MARCOS_DE_PILA.includes(b.marco));
+    if (b.marco !== undefined && !marcoOk) {
+      errores.push(`${q}: "marco" solo va en un video (vale: ${MARCOS_DE_VIDEO.join(', ')}) o en una pila (vale: ${MARCOS_DE_PILA.join(', ')})`);
     }
     // Pila: varias fotos apiladas que se pasan al tocar.
     if (b.tipo === 'pila') {

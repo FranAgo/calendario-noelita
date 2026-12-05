@@ -136,6 +136,44 @@ test('el marco "tabla" vale en un video', () => {
   assert.deepStrictEqual(validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['v.mp4', v]])), []);
 });
 
+test('el estilo "lofi" vale en un texto y en nada más', () => {
+  const dia = { titulo: 'x', bloques: [
+    { tipo: 'texto', estilo: 'lofi', texto: 'Estudiar de a dos' },
+    { tipo: 'cupon', estilo: 'lofi', texto: 'x' }
+  ] };
+  const errores = validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))]]));
+  assert.strictEqual(errores.length, 1);
+  assert.ok(errores[0].includes('"estilo" solo va en un texto'));
+});
+
+test('lo patrio vale como estilo de texto y como marco de pila, y en nada más', () => {
+  const f = Buffer.from('x');
+  const dia = { titulo: 'x', bloques: [
+    { tipo: 'texto', estilo: 'patrio', texto: 'Nuestro primer 25 de mayo' },
+    { tipo: 'pila', marco: 'patrio', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    { tipo: 'pila', marco: 'telon', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    { tipo: 'video', archivo: 'v.mp4', marco: 'patrio' }
+  ] };
+  const archivos = new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['a.jpg', f], ['b.jpg', f], ['v.mp4', f]]);
+  const errores = validarDia(1, archivos);
+  assert.strictEqual(errores.length, 2);
+  assert.ok(errores[0].startsWith('dia-01 bloque 3:'));
+  assert.ok(errores[1].startsWith('dia-01 bloque 4:'));
+});
+
+test('"foto" va solo en un texto lofi y tiene que existir', () => {
+  const f = Buffer.from('x');
+  const dia = { titulo: 'x', bloques: [
+    { tipo: 'texto', estilo: 'lofi', foto: 'a.jpg', texto: 'ok' },
+    { tipo: 'texto', estilo: 'lofi', foto: 'falta.jpg', texto: 'x' },
+    { tipo: 'texto', estilo: 'patrio', foto: 'a.jpg', texto: 'x' }
+  ] };
+  const errores = validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['a.jpg', f]]));
+  assert.strictEqual(errores.length, 2);
+  assert.ok(errores[0].startsWith('dia-01 bloque 2:') && errores[0].includes('falta.jpg'));
+  assert.ok(errores[1].startsWith('dia-01 bloque 3:') && errores[1].includes('"foto" solo va'));
+});
+
 test('el contenido de ejemplo del repo es válido', () => {
   for (let n = 1; n <= 30; n++) {
     const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));

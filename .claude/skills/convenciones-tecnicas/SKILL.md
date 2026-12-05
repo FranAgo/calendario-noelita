@@ -6,7 +6,8 @@ description: >
   temas listados acá, aunque no se lo nombre. Temas: interfaz (carta,
   recuadros con overflow, marcas de texto *...* y ~...~, SVG animado en
   img, verificar animaciones en el panel, convertir videos del celu y
-  sacarles el GPS, capturas en tamaño celu); publicación (cron de GitHub
+  sacarles el GPS, capturas en tamaño celu, escenas armadas con íconos);
+  publicación (cron de GitHub
   demorado, publicar a la medianoche, errores pasajeros de Pages, probar
   lo cifrado antes del push).
 ---

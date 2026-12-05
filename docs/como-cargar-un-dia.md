@@ -53,14 +53,32 @@ Un texto con `"estilo": "vikingo"` sale en un tablón de madera con remaches,
 una fila de escudos, hachas cruzadas y un casco con cuernos arriba, y una cuerda
 trenzada abajo.
 
+Un texto con `"estilo": "lofi"` sale con una escena de estudio de noche arriba:
+dos personas de espaldas con auriculares que cabecean al ritmo y cada tanto se
+inclinan una hacia la otra, ventana con lluvia, lámpara, compu, mate con termo y
+notas que flotan; abajo, una barrita de "sonando" con ecualizador y el texto.
+Puede llevar `"foto": "foto1.jpg"`: la foto va adentro del recuadro, arriba de la
+escena, con tinte de noche y un fundido hacia la escena.
+
+Un texto con `"estilo": "patrio"` sale con franjas celestes arriba y abajo como
+la bandera, el sol de mayo girando entre dos escarapelas y papelitos celestes y
+dorados que caen. Una pila con `"marco": "patrio"` lleva arriba una guirnalda de
+banderines que se mecen y dos escarapelas prendidas en las esquinas.
+
 Varias fotos de un mismo momento van en un bloque `pila` (de 2 a 8): se ven
 apiladas como polaroids y al tocar pasa la siguiente. Así se mantiene el esquema
 de "fotos y después su texto".
+Se pueden mezclar fotos horizontales y verticales: cada una queda centrada en la
+pila con su propio tamaño.
 
 Los bloques se muestran en el orden en que están. Hay ejemplos en `ejemplo/`.
 
 ## Cuidados
 
+- **Una foto sola se armoniza:** si va junto a un recuadro con estilo, no se
+  carga como bloque `foto` suelto sino adentro del recuadro (`"foto"` en el
+  texto) o con un marco del mismo tema. Si el estilo no acepta foto, pedir que
+  se le sume.
 - **Fotos livianas:** las del celular pesan 3 a 5 MB. Achicarlas a ~1600 px de
   lado (300 a 500 KB) antes de cargarlas, o la puerta tarda en abrir con datos
   móviles.

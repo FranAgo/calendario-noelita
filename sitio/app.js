@@ -433,8 +433,8 @@
 
   // Pila de fotos: polaroids apiladas y un poco torcidas. Al tocar, la de
   // arriba sale volando hacia un costado y vuelve abajo de todo.
-  function pilaDeFotos(fotos, base) {
-    var envoltura = el('div', 'b-pila-envoltura');
+  function pilaDeFotos(fotos, base, marco) {
+    var envoltura = el('div', 'b-pila-envoltura' + (marco === 'patrio' ? ' b-pila-envoltura--patrio' : ''));
     var pila = el('button', 'b-pila');
     pila.type = 'button';
     var total = fotos.length;
@@ -481,6 +481,12 @@
       }, 340);
     });
     rotular();
+    if (marco === 'patrio') {
+      // Banderines celestes y blancos que se mecen y dos escarapelas que giran.
+      envoltura.appendChild(banderines());
+      envoltura.appendChild(escarapela('pat-escarapela--izq'));
+      envoltura.appendChild(escarapela('pat-escarapela--der'));
+    }
     envoltura.appendChild(pila);
     envoltura.appendChild(ayuda);
     return envoltura;
@@ -622,11 +628,116 @@
     return panel;
   }
 
+  // Texto lofi: una escena de estudio de noche (dos personas de espaldas con
+  // auriculares que cabecean y a veces se inclinan una hacia la otra, ventana
+  // con lluvia, lámpara, compu, mate con termo y notas que flotan), una barrita
+  // de "sonando" con ecualizador y el texto abajo.
+  function textoLofi(b, base) {
+    var texto = b.texto;
+    var panel = el('div', 'b-lofi');
+    // Foto opcional arriba de la escena, con el mismo marco y un fundido
+    // hacia la escena, para que se lean como una sola pieza.
+    if (b.foto) {
+      var fig = el('figure', 'lofi-foto');
+      var img = el('img');
+      img.src = base + encodeURIComponent(b.foto);
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      fig.appendChild(img);
+      panel.appendChild(fig);
+    }
+    var escena = el('div', 'lofi-escena');
+    escena.setAttribute('aria-hidden', 'true');
+    function capa(clase, hijos) {
+      var c = el('span', clase);
+      (hijos || []).forEach(function (h) { c.appendChild(h); });
+      return c;
+    }
+    escena.appendChild(capa('lofi-ventana', [
+      capa('lofi-luna'), capa('lofi-ciudad'), capa('lofi-lluvia'), capa('lofi-marco')
+    ]));
+    escena.appendChild(capa('lofi-luz'));
+    escena.appendChild(capa('lofi-escritorio'));
+    var pantalla = capa('lofi-compu', [capa('lofi-renglones')]);
+    escena.appendChild(pantalla);
+    escena.appendChild(icono('i-lofi-libros', 'lofi-libros'));
+    escena.appendChild(capa('lofi-mate', [
+      icono('i-lofi-mate'), capa('lofi-vapor'), capa('lofi-vapor'), capa('lofi-vapor')
+    ]));
+    escena.appendChild(capa('lofi-termo', [icono('i-lofi-termo')]));
+    escena.appendChild(icono('i-lofi-lampara', 'lofi-lampara'));
+    escena.appendChild(capa('lofi-persona lofi-persona--ella', [icono('i-lofi-ella')]));
+    escena.appendChild(capa('lofi-persona lofi-persona--el', [icono('i-lofi-el')]));
+    for (var i = 0; i < 3; i++) {
+      var nota = capa('lofi-nota', [icono(i === 1 ? 'i-lofi-notas' : 'i-lofi-nota')]);
+      nota.style.setProperty('--n', i);
+      escena.appendChild(nota);
+    }
+    panel.appendChild(escena);
+    var sonando = el('div', 'lofi-sonando');
+    sonando.setAttribute('aria-hidden', 'true');
+    var eq = el('span', 'lofi-eq');
+    for (var j = 0; j < 5; j++) eq.appendChild(el('i'));
+    sonando.appendChild(eq);
+    sonando.appendChild(el('span', 'lofi-tema', 'The Strokes para estudiar con ganas'));
+    sonando.appendChild(capa('lofi-avance', [el('i')]));
+    panel.appendChild(sonando);
+    panel.appendChild(textoConBrillo('p', 'b-texto lofi-texto', texto));
+    return panel;
+  }
+
+  // Lo patrio (25 de mayo): escarapela hecha con CSS (pliegues celestes,
+  // anillo blanco y centro celeste, con sus cintas) y guirnalda de banderines.
+  function escarapela(clase) {
+    var e = el('span', 'pat-escarapela ' + (clase || ''));
+    e.setAttribute('aria-hidden', 'true');
+    e.appendChild(el('i', 'pat-cintas'));
+    e.appendChild(el('i', 'pat-roseta'));
+    return e;
+  }
+  function banderines() {
+    var g = el('span', 'pat-banderines');
+    g.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 11; i++) {
+      var b = el('i');
+      b.style.setProperty('--n', i);
+      g.appendChild(b);
+    }
+    return g;
+  }
+  // Texto patrio: franjas celestes arriba y abajo como la bandera, el sol de
+  // mayo girando entre dos escarapelas y papelitos que caen detrás del texto.
+  function textoPatrio(texto) {
+    var panel = el('div', 'b-patrio');
+    var cabeza = el('span', 'pat-cabeza');
+    cabeza.setAttribute('aria-hidden', 'true');
+    cabeza.appendChild(escarapela());
+    var sol = el('span', 'pat-sol');
+    sol.appendChild(icono('i-sol-rayos', 'pat-sol-rayos'));
+    sol.appendChild(icono('i-sol-cara', 'pat-sol-cara'));
+    cabeza.appendChild(sol);
+    cabeza.appendChild(escarapela());
+    panel.appendChild(cabeza);
+    var papelitos = el('span', 'pat-papelitos');
+    papelitos.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 10; i++) {
+      var p = el('i');
+      p.style.setProperty('--n', i);
+      papelitos.appendChild(p);
+    }
+    panel.appendChild(papelitos);
+    panel.appendChild(textoConBrillo('p', 'b-texto pat-texto', texto));
+    return panel;
+  }
+
   function bloque(b, base) {
     if (b.tipo === 'video') return videoConMarco(b, base);
     if (b.tipo === 'texto' && b.estilo === 'vikingo') return textoVikingo(b.texto);
+    if (b.tipo === 'texto' && b.estilo === 'lofi') return textoLofi(b, base);
+    if (b.tipo === 'texto' && b.estilo === 'patrio') return textoPatrio(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'velas') return textoConVelas(b.texto);
-    if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base);
+    if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base, b.marco);
     if (b.tipo === 'texto' && b.estilo === 'navidad') return textoNavideno(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'misterio') return textoMisterioso(b.texto);
     if (b.tipo === 'texto') return textoConBrillo('p', 'b-texto', b.texto);
