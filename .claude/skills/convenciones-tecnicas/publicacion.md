@@ -18,6 +18,11 @@
   correr. Antes de tocar el workflow, mirar si la corrida siguiente salió bien.
 - **Por qué:** pasó el 1/12 a las 17:54 y la corrida de la hora siguiente salió
   en verde sin cambios.
+- **También:** "Deployment failed, try again later" es del mismo tipo. Para
+  re-correr hace falta la cuenta de Franco (`GH_TOKEN=$(gh auth token --user
+  FranAgo)`); con la de la empresa da "Must have admin rights". Si el re-run
+  vuelve a fallar, una corrida nueva (`gh workflow run publicar.yml`) salió
+  bien al primer intento (2026-12-05), con githubstatus.com sin incidentes.
 
 ## Probar lo cifrado antes de subirlo
 
