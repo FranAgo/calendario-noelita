@@ -14,13 +14,13 @@ const { validarDia } = require('../scripts/lib/contenido');
 const RAIZ = path.resolve(__dirname, '..');
 
 // Arma un proyecto temporal con la página real y un día por cada número dado.
-function proyectoDePrueba(dias, { cifrado = false, clave } = {}) {
+function proyectoDePrueba(dias, { cifrado = false, clave, temas = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'calendario-'));
   fs.cpSync(path.join(RAIZ, 'sitio'), path.join(dir, 'sitio'), { recursive: true });
   for (const n of dias) {
-    const archivos = new Map([
-      ['dia.json', Buffer.from(JSON.stringify({ titulo: 'SECRETO-DIA-' + n, bloques: [{ tipo: 'texto', texto: 'texto ' + n }] }))]
-    ]);
+    const dia = { titulo: 'SECRETO-DIA-' + n, bloques: [{ tipo: 'texto', texto: 'texto ' + n }] };
+    if (temas[n]) dia.tema = temas[n];
+    const archivos = new Map([['dia.json', Buffer.from(JSON.stringify(dia))]]);
     const nombre = 'dia-' + String(n).padStart(2, '0');
     if (cifrado) {
       fs.mkdirSync(path.join(dir, 'cifrado'), { recursive: true });
@@ -172,6 +172,52 @@ test('"foto" va solo en un texto lofi y tiene que existir', () => {
   assert.strictEqual(errores.length, 2);
   assert.ok(errores[0].startsWith('dia-01 bloque 2:') && errores[0].includes('falta.jpg'));
   assert.ok(errores[1].startsWith('dia-01 bloque 3:') && errores[1].includes('"foto" solo va'));
+});
+
+test('el índice lleva el tema de cada día publicado y nunca el de un día que no toca', () => {
+  const clave = crypto.randomBytes(32);
+  const dir = proyectoDePrueba([5, 6, 7], { cifrado: true, clave, temas: { 6: 'deltarune', 7: 'deltarune' } });
+  const salida = path.join(dir, '_site');
+  construir({ raiz: dir, origen: 'cifrado', fecha: '2026-12-06', salida, clave });
+  const indice = JSON.parse(fs.readFileSync(path.join(salida, 'dias', 'indice.json'), 'utf8'));
+  assert.deepStrictEqual(indice.dias, [5, 6]);
+  // El 7 tiene tema pero todavía no toca: el índice no puede adelantarlo.
+  assert.deepStrictEqual(indice.temas, { 6: 'deltarune' });
+});
+
+test('el tema del día vale solo si es uno conocido', () => {
+  const con = tema => validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify({ titulo: 'x', tema, bloques: [{ tipo: 'texto', texto: 'x' }] }))]]));
+  assert.deepStrictEqual(con('deltarune'), []);
+  assert.ok(con('otro').some(e => e.includes('"tema"')));
+  assert.ok(con('" onload="x').some(e => e.includes('"tema"')));
+});
+
+test('lo deltarune vale como estilo de texto (con foto) y como marco de pila', () => {
+  const f = Buffer.from('x');
+  const dia = { titulo: 'x', bloques: [
+    { tipo: 'texto', estilo: 'deltarune', foto: 'a.jpg', texto: 'Por fin el capítulo 2 de DELTARUNE' },
+    { tipo: 'pila', marco: 'deltarune', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    { tipo: 'video', archivo: 'a.jpg', marco: 'deltarune' }
+  ] };
+  const errores = validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['a.jpg', f], ['b.jpg', f]]));
+  assert.ok(errores.every(e => e.startsWith('dia-01 bloque 3:')), errores.join(' | '));
+  assert.ok(errores.some(e => e.includes('"marco" solo va')));
+});
+
+test('una pila puede llevar un sonido propio al pasar de foto, que tiene que ser un audio que exista', () => {
+  const f = Buffer.from('x');
+  const dia = { titulo: 'x', bloques: [
+    { tipo: 'pila', marco: 'deltarune', sonido: 'paso.mp3', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    { tipo: 'pila', sonido: 'falta.mp3', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    { tipo: 'pila', sonido: 'a.jpg', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    { tipo: 'texto', sonido: 'paso.mp3', texto: 'x' }
+  ] };
+  const archivos = new Map([['dia.json', Buffer.from(JSON.stringify(dia))], ['a.jpg', f], ['b.jpg', f], ['paso.mp3', f]]);
+  const errores = validarDia(1, archivos);
+  assert.strictEqual(errores.length, 3, errores.join(' | '));
+  assert.ok(errores[0].startsWith('dia-01 bloque 2:') && errores[0].includes('falta.mp3'));
+  assert.ok(errores[1].startsWith('dia-01 bloque 3:') && errores[1].includes('no es un audio'));
+  assert.ok(errores[2].startsWith('dia-01 bloque 4:') && errores[2].includes('"sonido" solo va en una pila'));
 });
 
 test('el contenido de ejemplo del repo es válido', () => {

@@ -20,6 +20,7 @@ cielo nocturno. Lo que este archivo no cubre lo decide `hjay-identidad-visual`.
 - Títulos y textos de la carta: Cormorant Garamond (Google Fonts), con Georgia como respaldo.
 - "Noelita": Parisienne, con degradé dorado.
 - Etiquetas chicas (fecha de la carta, pista): sans del sistema, en mayúsculas y con espaciado.
+- Tema DELTARUNE: Pixelify Sans para todo el texto (sin ligaduras: su "fi" se dibuja mal), Silkscreen para el `*` de cada renglón y Cinzel 700 solo para la palabra DELTARUNE (Metamorphous se descartó: su "U" se lee como "V").
 
 ## Estados de una estrella
 
@@ -86,3 +87,15 @@ Estrellas que titilan, una fugaz cada 3,5 a 9,5 segundos y luciérnagas doradas 
 - La forma del corazón está en `MITAD` (`sitio/app.js`): tres curvas Bézier para la mitad izquierda (costado, lóbulo y hueco) y la derecha como espejo. Lóbulos casi circulares, costados que se abren antes de bajar a la punta y un hueco suave arriba. Reemplazó a la fórmula paramétrica clásica, que dejaba los lóbulos achatados, el hueco muy hondo y los costados rectos.
 - Las 29 estrellas van sobre el contorno a igual distancia (30px entre vecinas en un celu de 375px). La punta de abajo queda libre, con su destello, y la 15 cae en el hueco de arriba. La 30 va en el centro.
 - La constelación ocupa hasta 560px de ancho y se achica según la altura de la pantalla, para que en escritorio entre todo sin scroll.
+
+## Tema de un día: DELTARUNE (día 6)
+
+Homenaje al juego con dibujos propios (no son sprites del juego), activado con `"tema": "deltarune"` en el día.
+- Colores: negro, cuadrícula violeta (`#7c4ad6` con transparencia), borde crema `#ece0b4`, amarillo `#ffd23a` para lo elegido y la fecha, sombra violeta `#3b2a8c`. Equipo: Kris celeste `#6fd8f5`, Susie magenta `#e04bb0`, Ralsei verde `#4fd36b`. Punto de guardado: blanco `#f4f4fa` con contorno gris azulado `#8d9ac6` (de ahí salen también el brillo, las ondas y los píxeles del estallido).
+- Bordes rectos (radio 0) y movimiento a saltos (`steps()`), como un juego de 8 bits.
+- Estrella del cielo: punto de guardado pixelado en dos cuadros que se alternan (`i-guardado`, estrella de cuatro puntas, y `i-guardado-b`, destello en X), con tres destellos cuadrados y ondas cuadradas si es la del día. Los cuadros los eligió Franco con dos imágenes de referencia.
+- Ceremonia: fondo negro con cuadrícula que se desplaza; arriba de todo, el emblema en blanco (círculo entre dos alas de cuatro plumas en gota, con una línea negra fina entre pluma y pluma, y abajo dos triángulos hacia arriba y uno hacia abajo), que se achica con el alto de la pantalla y no se muestra por debajo de 560 px; "ESTRELLA N" pixelada; una línea "(Una estrella brilla en la oscuridad. Te llena de DETERMINACIÓN.)" que se escribe sola; "ABRIR" amarillo con el corazón-alma de cursor. Al abrir: brillo a saltos, destello blanco cuadrado, ondas cuadradas, píxeles amarillos, blancos y naranjas, y el cartel "Guardaste este recuerdo." antes de la carta. Sonido de onda cuadrada (llamada de dos notas, arpegio de guardado, bip por letra).
+- Carta: negra con cuadrícula tenue, borde crema y contorno violeta, sello con el corazón-alma, título pixelado.
+- Recuadro de texto: pantalla (la foto) con corona y copa de líquido verde que brinda; barra del equipo (espada rosada de hoja ancha con empuñadura bordó, hacha gris de cabeza en abanico con filo curvo turquesa, anteojos redondos verdes de Ralsei) con vida que se llena; caja de diálogo con borde doble y adornos en las esquinas. Tocar la caja completa el texto.
+- Pila: ciudad cibernética de noche con ventanas que titilan y una línea turquesa; fotos con marco negro; al pasar, la de arriba sale a la izquierda a saltos con un destello blanco y suena el sonido que eligió Franco (`"sonido"` de la pila del día 6).
+- Un texto sin estilo dentro de la carta DELTARUNE va en la letra normal de la carta (Cormorant), en blanco.

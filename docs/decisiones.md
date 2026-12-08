@@ -72,3 +72,12 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Decisión: meterla adentro del recuadro (`"foto"` en el texto lofi) y, como regla, que toda foto sola que acompaña a un recuadro con estilo se integre a él o lleve un marco de su mismo tema. Las fotos de varias van en pila, que ya tiene su propio marco.
 - Motivo: a Franco le gustó cómo quedó; la foto, la escena y el texto se leen como un solo momento.
 - Reabrir si: una foto sola pide verse grande y limpia (por ejemplo, la del aniversario) y el recuadro la achica o la tapa.
+
+## DEC-008 — Un tema para todo el día, publicado en el índice
+- Fecha: 2026-12-08
+- Estado: Aceptada
+- Contexto: para el día 6, Franco pidió el estilo de DELTARUNE en toda la experiencia: la estrella en el cielo, la ceremonia, la carta y las fotos. Hasta ahora cada estilo vivía en un bloque de la carta, y la página no sabe nada de un día hasta que lo abre.
+- Opciones consideradas: tematizar solo la carta (lo que ya se podía, con estilos de bloque); pedir el `dia.json` antes de dibujar el cielo (una descarga por día publicado en cada visita); sumar un campo `"tema"` al día y que la Action lo copie en `indice.json`, solo para los días que ya tocan.
+- Decisión: `"tema"` en el día, validado contra una lista (`TEMAS` en `scripts/lib/contenido.js` y en `sitio/app.js`), copiado a `indice.json` como `temas: { "6": "deltarune" }`.
+- Motivo: la estrella y la ceremonia se pueden tematizar antes de abrir, sin descargas de más. Lo que se publica es solo el nombre del tema de un día que ya se publicó, así que no adelanta nada. La lista cerrada evita que un valor raro termine en un nombre de clase.
+- Reabrir si: un tema necesita más datos antes de abrir que un nombre (por ejemplo, colores propios por día).

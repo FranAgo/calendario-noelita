@@ -11,6 +11,7 @@ mantiene Gary y se contrasta contra el código en cada cambio de datos
 | Contenido en claro de cada día | `contenido/dia-NN/` (solo en la PC de Franco, fuera del repo) | Franco | `scripts/cifrar.js`, `npm run vista` |
 | Contenido cifrado | `cifrado/dia-NN.bin` (en el repo) | `scripts/cifrar.js` | `scripts/construir.js` en la Action |
 | Clave | `.clave` (PC de Franco) y secreto `CALENDARIO_CLAVE` en GitHub | `scripts/nueva-clave.js` | los dos scripts de arriba |
+| Índice publicado (`dias`, `temas`) | `_site/dias/indice.json` (generado, solo en Pages) | `scripts/construir.js` | `sitio/app.js` al cargar: `dias` para las estrellas y `temas` para dibujar la del día con su tema antes de abrir (DEC-008). Sin `temas` (índice viejo), todo sale sin tema. |
 | Puertas ya abiertas | `localStorage` del navegador de Noelia (`calendario-noelita-abiertas`) | `sitio/app.js` | `sitio/app.js` |
 
 ## Recuperación

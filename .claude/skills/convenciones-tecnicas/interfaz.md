@@ -125,3 +125,50 @@
   y comparar con una captura en escritorio.
 - **Por qué:** falsa alarma con la pila del día 4 (2026-12-04).
 - **Dónde está bien:** no aplica al código; es un cuidado de la verificación.
+
+## Letras sueltas en spans: el navegador igual arma ligaduras
+
+- **Qué cuidar:** partir un texto en un span por letra (máquina de escribir,
+  letras que emergen) no impide que Chrome arme ligaduras entre spans vecinos.
+  En Pixelify Sans la "fi" se dibuja mal ("fin" se leía "An"). Apagarlas con
+  `font-variant-ligatures: none` en cada elemento, no solo en el contenedor:
+  un atajo `font:` en un hijo las vuelve a `normal`.
+- **Por qué:** caja de diálogo del día 6 (2026-12-08). La primera versión puso
+  la regla en el contenedor y `.dr-texto { font: … }` la pisaba.
+- **Dónde está bien:** regla con `!important` al final de la sección
+  DELTARUNE en `sitio/estilos.css`.
+
+## Símbolos SVG: un id repetido muestra el dibujo equivocado
+
+- **Qué cuidar:** todos los `<symbol>` viven en el mismo `index.html`. Si un
+  id nuevo ya existe (`i-hacha` del día vikingo), `<use>` muestra el primero
+  sin ningún error. Antes de sumar símbolos:
+  `grep -o 'id="[^"]*"' sitio/index.html | sort | uniq -d` tiene que salir vacío.
+- **Por qué:** el hacha pixelada de Susie salía como el hacha vikinga
+  (2026-12-08). Se vio recién al revisar los dibujos en grande.
+- **Dónde está bien:** `i-hacha-dr` en `sitio/index.html`.
+
+## Con el panel del navegador oculto, las animaciones no avanzan
+
+- **Qué cuidar:** si `tabs_context` dice que el panel está oculto, las
+  animaciones CSS quedan en su primer cuadro (`currentTime` 0) y las imágenes
+  `loading="lazy"` no cargan: la carta mide 35 px y la foto 2 px. No es un
+  bug. Mostrar el panel, o para medir el diseño final terminar las
+  animaciones finitas con `document.getAnimations()` y `a.finish()`.
+- **Por qué:** falsa alarma en la verificación del día 6 (2026-12-08).
+- **Dónde está bien:** no aplica al código; es un cuidado de la verificación.
+
+## Muchos elementos animados con `filter`: se repintan en cada cuadro
+
+- **Qué cuidar:** una sombra `filter: drop-shadow` en un elemento que anima
+  `transform` u `opacity` obliga a repintarlo en cada cuadro. Con las 25 o
+  más estrellas que titilan a la vez, eso tiraba la página principal a
+  ~65 cuadros por segundo en 1920x1080. Para muchos elementos chicos que
+  laten: sin `filter` y con `will-change: transform, opacity`. Lo mismo en
+  el lienzo del cielo: nada de armar textos de color, caminos o degradés por
+  elemento y por cuadro.
+- **Por qué:** "se laguea mucho en la pc" (2026-12-08). Medido con un bucle
+  de `requestAnimationFrame` en 1920x1080, pausando una cosa por vez: el día 6
+  iba a 120; el cielo y las estrellas, a 61-67. Después: 101-116.
+- **Dónde está bien:** `.estrella--bloqueada .estrella-forma` en
+  `sitio/estilos.css` y `pintar` en `cielo()` de `sitio/app.js`.

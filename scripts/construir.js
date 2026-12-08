@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const F = require('../sitio/fechas');
 const { leerClave } = require('./lib/cifrado');
-const { carpetaDeDia, leerDiaEnClaro, leerDiaCifrado, validarDia } = require('./lib/contenido');
+const { carpetaDeDia, leerDiaEnClaro, leerDiaCifrado, validarDia, temaDeDia } = require('./lib/contenido');
 
 const RAIZ = path.resolve(__dirname, '..');
 
@@ -45,6 +45,9 @@ function construir(opciones) {
   }
 
   const publicados = [];
+  // Tema de cada día publicado (solo los que tienen): la página lo necesita
+  // antes de abrir la estrella. Un día que no toca nunca llega acá.
+  const temas = {};
   const avisos = [];
   for (let n = 1; n <= hasta; n++) {
     const archivos = o.origen === 'cifrado' ? leerDiaCifrado(base, n, clave) : leerDiaEnClaro(base, n);
@@ -55,10 +58,12 @@ function construir(opciones) {
     fs.mkdirSync(dir, { recursive: true });
     for (const [nombre, datos] of archivos) fs.writeFileSync(path.join(dir, nombre), datos);
     publicados.push(n);
+    const tema = temaDeDia(archivos);
+    if (tema) temas[n] = tema;
   }
 
   fs.writeFileSync(path.join(o.salida, 'dias', 'indice.json'),
-    JSON.stringify({ dias: publicados, generado: new Date().toISOString() }));
+    JSON.stringify({ dias: publicados, temas, generado: new Date().toISOString() }));
   fs.writeFileSync(path.join(o.salida, '.nojekyll'), '');
   return { fecha, hasta, publicados, avisos, origen: o.origen };
 }

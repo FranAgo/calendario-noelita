@@ -65,6 +65,26 @@ la bandera, el sol de mayo girando entre dos escarapelas y papelitos celestes y
 dorados que caen. Una pila con `"marco": "patrio"` lleva arriba una guirnalda de
 banderines que se mecen y dos escarapelas prendidas en las esquinas.
 
+Un día entero puede llevar `"tema": "deltarune"` (junto a `"titulo"`): su estrella
+del cielo pasa a ser un punto de guardado pixelado, la ceremonia sale en el mundo
+oscuro (cuadrícula, emblema alado, una línea que se escribe sola, "Abrir" con el
+corazón de cursor, sonido de 8 bits y el cartel "Guardaste este recuerdo.") y la
+carta va negra con bordes rectos y letra pixelada. El tema viaja en el índice
+publicado, solo para los días que ya tocan.
+
+Un texto con `"estilo": "deltarune"` sale como en el juego: la foto (opcional,
+`"foto"`) como pantalla con la corona y la copa de Queen en la esquina, la barra
+del equipo (Kris, Susie y Ralsei con su arma y su vida) y la caja de diálogo, donde
+cada renglón (separado con `
+`) lleva su `*` y se escribe letra por letra con un
+bip. La palabra DELTARUNE sale con letra de logo. Una pila con
+`"marco": "deltarune"` lleva detrás una ciudad cibernética de noche y pasa de foto
+a saltos, con un destello.
+
+Una pila puede llevar `"sonido": "paso.mp3"`: un audio del día que suena cada vez
+que se pasa de foto (solo en esa pila; reemplaza el sonidito de 8 bits del marco
+deltarune). Recortarle el silencio del principio, o se siente tarde.
+
 Varias fotos de un mismo momento van en un bloque `pila` (de 2 a 8): se ven
 apiladas como polaroids y al tocar pasa la siguiente. Así se mantiene el esquema
 de "fotos y después su texto".

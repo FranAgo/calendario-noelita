@@ -267,7 +267,14 @@ body {
 /* Todavía no toca: punto tenue que titila */
 .estrella--bloqueada, .estrella--en-camino { cursor: default; }
 .estrella--bloqueada .estrella-forma,
-.estrella--en-camino .estrella-forma { animation: titilar 3.4s var(--desfase) ease-in-out infinite; }
+.estrella--en-camino .estrella-forma {
+  animation: titilar 3.4s var(--desfase) ease-in-out infinite;
+  /* Rendimiento: son 25 o más a la vez. Con la sombra (filter) se repintaban
+     en cada cuadro; sin ella y en capa propia, el navegador solo las mueve
+     (en 1920x1080: de 61 a 96 cuadros por segundo). */
+  filter: none;
+  will-change: transform, opacity;
+}
 .estrella--bloqueada .estrella-num { opacity: 0.42; }
 .estrella--en-camino { --color: #e8cf8f; --t: 15px; }
 .estrella--en-camino .estrella-forma { animation-duration: 1.4s; }
@@ -2041,6 +2048,7 @@ body {
 
 /* Al tocar "Abrir": se va lo demás, la estrella se carga y se comprime. */
 .ceremonia--abre .cer-titulo,
+.ceremonia--abre .cer-linea,
 .ceremonia--abre .cer-abrir,
 .ceremonia--abre .cer-volver { animation: aclarar 250ms ease both; pointer-events: none; }
 .ceremonia--abre .cer-estrella { animation: cer-carga 500ms cubic-bezier(0.5, 0, 0.75, 0.3) forwards; pointer-events: none; }
@@ -2144,6 +2152,420 @@ body {
 @media (min-width: 900px) {
   .pagina { padding-top: 36px; }
 }
+
+/* ---------- Tema DELTARUNE (día 6) ----------
+   Homenaje al juego con dibujos propios: mundo oscuro (negro, cuadrícula
+   violeta), letra pixelada, bordes rectos y movimiento a saltos (steps),
+   como un juego de 8 bits. La estrella es un punto de guardado. */
+:root {
+  --dr-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --dr-logo: "Cinzel", var(--serif);
+  --dr-amarillo: #ffd23a;
+  --dr-borde: #ece0b4;
+  --dr-violeta: #3b2a8c;
+}
+
+/* Estrella del cielo: punto de guardado que titila a saltos, con destellos cuadrados. */
+.estrella--deltarune .estrella-forma {
+  filter: drop-shadow(0 0 4px rgba(225, 232, 255, 0.9)) drop-shadow(0 0 12px rgba(141, 154, 198, 0.6));
+  animation: none;
+}
+.estrella--deltarune:hover .estrella-forma { transform: scale(1.2); }
+/* Los dos cuadros del punto de guardado: estrella y destello en X. */
+.fr-b { visibility: hidden; }
+.estrella--deltarune .estrella-forma use, .ceremonia--deltarune .cer-forma use { animation: dr-cuadro-a 1s steps(1) infinite; }
+.estrella--deltarune .estrella-forma .fr-b, .ceremonia--deltarune .cer-forma .fr-b { animation-name: dr-cuadro-b; }
+.estrella--deltarune.estrella--abierta .estrella-forma use { animation-duration: 2s; }
+@keyframes dr-cuadro-a { 0% { visibility: visible; } 60% { visibility: hidden; } }
+@keyframes dr-cuadro-b { 0% { visibility: hidden; } 60% { visibility: visible; } }
+.estrella--deltarune .estrella-halo { background: radial-gradient(circle, rgba(225, 232, 255, 0.42), rgba(141, 154, 198, 0.14) 45%, transparent 70%); }
+.estrella--deltarune .estrella-num { font-family: var(--dr-pixel); color: #dfe4ff; }
+.estrella--deltarune.estrella--hoy::before, .estrella--deltarune.estrella--hoy::after {
+  border: 2px solid rgba(200, 210, 245, 0.75);
+  border-radius: 2px;
+  animation-timing-function: steps(6);
+}
+.estrella-destello {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  background: #fffbe2;
+  box-shadow: 0 0 4px #8d9ac6;
+  opacity: 0;
+  pointer-events: none;
+  animation: dr-destello 1.8s calc(var(--n) * 0.6s) steps(4) infinite;
+}
+@keyframes dr-destello {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--n) * 120deg)) translateY(-14px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--n) * 120deg + 40deg)) translateY(-26px); }
+}
+@keyframes dr-latido { 50% { transform: scale(0.82); } }
+@keyframes dr-parpadeo { 50% { opacity: 0; } }
+
+/* Letras que escribe la máquina de escribir (caja de diálogo y ceremonia). */
+.dr-renglon { display: flex; gap: 0.55em; }
+.dr-renglon + .dr-renglon { margin-top: 0.5em; }
+.dr-asterisco { flex: none; font-family: "Silkscreen", monospace; }
+.dr-renglon:not(:has(.dr-ve)) .dr-asterisco { visibility: hidden; }
+.dr-letra { visibility: hidden; }
+.dr-letra.dr-ve { visibility: visible; }
+/* La palabra DELTARUNE, con letra de serifas angulosas como el logo. */
+.dr-logo {
+  font-family: var(--dr-logo);
+  font-weight: 700;
+  font-size: 1.04em;
+  letter-spacing: 0.08em;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--dr-violeta), 0 0 10px rgba(170, 140, 255, 0.6);
+  white-space: nowrap;
+}
+
+/* Ceremonia: mundo oscuro con cuadrícula que se desplaza y el emblema detrás. */
+.ceremonia--deltarune::backdrop { background: #000; backdrop-filter: none; }
+.ceremonia--deltarune .cer-nebulosa, .ceremonia--deltarune .cer-rayos { display: none; }
+.cer-tema { position: absolute; inset: 0; pointer-events: none; }
+.cer-cuadricula {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124, 74, 214, 0.26) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(124, 74, 214, 0.26) 2px, transparent 2px);
+  background-size: 48px 48px;
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 15%, transparent 72%);
+  mask: radial-gradient(circle at 50% 50%, #000 15%, transparent 72%);
+  animation: dr-cuadricula 3s steps(24) infinite, oscurecer 900ms ease both;
+}
+@keyframes dr-cuadricula { to { background-position: 48px 48px; } }
+.cer-emblema {
+  flex: none;
+  /* Se achica con el alto de la pantalla para que la columna entre entera
+     (emblema, título, línea, estrella y botón) también en una notebook. */
+  width: min(40vw, 170px, 19dvh);
+  height: min(35vw, 150px, 16.7dvh);
+  color: #fff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.35));
+  animation: dr-emblema 1400ms 250ms steps(7) both;
+}
+.ceremonia--abre .cer-emblema { animation: aclarar 250ms ease both; }
+.ceremonia--deltarune .cer-ranura { flex: none; }
+@media (max-height: 720px) { .ceremonia--deltarune .cer-escena { gap: 14px; } }
+@media (max-height: 560px) { .cer-escena > .cer-emblema { display: none; } }
+@keyframes dr-emblema { from { opacity: 0; transform: scale(0.85); } }
+
+.ceremonia--deltarune .cer-numero {
+  font-family: var(--dr-pixel);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  filter: none;
+  text-shadow: 3px 3px 0 var(--dr-violeta);
+  animation: none;
+}
+.ceremonia--deltarune .cer-fecha {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+  color: var(--dr-amarillo);
+  font-family: var(--dr-pixel);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}
+.ceremonia--deltarune .cer-fecha::before, .ceremonia--deltarune .cer-fecha::after,
+.dia--deltarune .carta-fecha::before, .dia--deltarune .carta-fecha::after {
+  width: 6px;
+  height: 6px;
+  background: var(--dr-amarillo);
+  clip-path: none;
+  animation: dr-parpadeo 1s steps(1) infinite;
+}
+.cer-linea {
+  margin: 0;
+  width: min(30ch, 100%);
+  min-height: 3em;
+  font: 400 1.05rem/1.5 var(--dr-pixel);
+  color: #fff;
+  text-align: left;
+}
+.cer-linea[hidden] { display: none; }
+
+/* La estrella llega al centro a saltos y titila como un punto de guardado. */
+.ceremonia--deltarune.ceremonia--entra .cer-estrella { animation: cer-viaje 900ms steps(9, jump-end) both; }
+.cer-forma .fr-b { display: none; }
+.ceremonia--deltarune .cer-forma .fr-b { display: inline; }
+.ceremonia--deltarune .cer-forma {
+  inset: 30px;
+  width: calc(100% - 60px);
+  height: calc(100% - 60px);
+  filter: drop-shadow(0 0 8px rgba(225, 232, 255, 0.9)) drop-shadow(0 0 26px rgba(141, 154, 198, 0.65));
+  animation: none;
+}
+.ceremonia--deltarune .cer-halo { background: radial-gradient(circle, rgba(225, 232, 255, 0.3), rgba(141, 154, 198, 0.12) 40%, transparent 65%); }
+.ceremonia--deltarune .cer-orbita { animation: girar 6s steps(24) infinite; }
+.ceremonia--deltarune .cer-orbita i { width: 6px; height: 6px; border-radius: 0; background: #f4f4fa; box-shadow: 0 0 6px #8d9ac6; }
+
+/* "Abrir" como opción de menú: elegida (amarilla) y con el corazón de cursor. */
+.cer-alma { display: none; }
+.ceremonia--deltarune .cer-abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 28px 12px 20px;
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+  color: var(--dr-amarillo);
+  font: 600 1.4rem/1 var(--dr-pixel);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ceremonia--deltarune .cer-abrir::after { border-color: var(--dr-amarillo); border-radius: 0; animation-timing-function: steps(5); }
+.ceremonia--deltarune .cer-abrir:hover { background: #000; border-color: var(--dr-amarillo); transform: none; }
+.ceremonia--deltarune .cer-abrir:focus-visible { outline: 2px solid var(--dr-amarillo); outline-offset: 4px; }
+.ceremonia--deltarune .cer-alma { display: block; width: 20px; height: 18px; flex: none; animation: dr-latido 1s steps(1) infinite; }
+.ceremonia--deltarune .cer-volver { border: 2px solid #fff; border-radius: 0; background: #000; color: #fff; }
+.ceremonia--deltarune .cer-volver:hover { background: #1a1030; }
+
+/* Al abrir: la estrella brilla a saltos, destello blanco, ondas cuadradas,
+   píxeles que salen volando y el cartel de "guardado". */
+.ceremonia--deltarune.ceremonia--abre .cer-estrella { animation: dr-guardar 480ms steps(6) forwards; }
+@keyframes dr-guardar {
+  0% { transform: none; filter: none; }
+  45% { transform: scale(1.35); filter: brightness(2); }
+  100% { transform: scale(0.2); filter: brightness(3); }
+}
+.ceremonia--deltarune .cer-luz { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 0; background: #fff; }
+.ceremonia--deltarune.ceremonia--estalla .cer-luz { animation: dr-flash 700ms steps(7) forwards; }
+@keyframes dr-flash {
+  0% { opacity: 0; transform: scale(0.5) rotate(45deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: scale(40) rotate(45deg); }
+}
+.ceremonia--deltarune .cer-onda { border: 3px solid #8d9ac6; border-radius: 0; box-shadow: none; }
+.ceremonia--deltarune .cer-onda--2 { border-color: #fff; }
+.ceremonia--deltarune.ceremonia--estalla .cer-onda { animation-timing-function: steps(8); }
+.cer-guardado {
+  position: absolute;
+  left: 50%;
+  bottom: max(16%, 80px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border: 3px solid #fff;
+  background: #000;
+  color: #fff;
+  font: 400 1.1rem/1.2 var(--dr-pixel);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+.ceremonia--estalla .cer-guardado { animation: dr-cartel 1500ms 300ms steps(1) both; }
+@keyframes dr-cartel { 0% { opacity: 0; } 5%, 100% { opacity: 1; } }
+.cer-guardado-alma { width: 18px; height: 16px; }
+.pixel {
+  position: absolute;
+  width: var(--tam);
+  height: var(--tam);
+  margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2);
+  background: #dfe4ff;
+  animation: dr-pixel var(--dur) steps(8) forwards;
+}
+.pixel--blanco { background: #fff; }
+.pixel--naranja { background: #8d9ac6; }
+@keyframes dr-pixel {
+  from { transform: none; opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* Carta: negra, con cuadrícula tenue, bordes rectos y el corazón de sello. */
+.dia--deltarune::backdrop { background: rgba(0, 0, 0, 0.88); backdrop-filter: none; }
+.dia--deltarune .carta {
+  border: 3px solid var(--dr-borde);
+  border-radius: 0;
+  background:
+    linear-gradient(rgba(110, 70, 200, 0.13) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(110, 70, 200, 0.13) 1px, transparent 1px) 0 0 / 24px 24px,
+    #000;
+  box-shadow: 0 0 0 3px #000, 0 0 0 5px #5a44b0, 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(120, 80, 255, 0.25);
+  color: #fff;
+  animation-timing-function: steps(8);
+}
+.dia--deltarune .carta-brillo::after { display: none; }
+.dia--deltarune .sello { border: 3px solid var(--dr-borde); border-radius: 0; background: #000; box-shadow: none; animation-timing-function: steps(5); }
+.dia--deltarune .sello svg { width: 22px; height: 20px; filter: drop-shadow(0 0 4px rgba(255, 27, 45, 0.7)); animation: dr-latido 1.2s steps(1) infinite; }
+.dia--deltarune .cerrar { border: 2px solid var(--dr-borde); border-radius: 0; background: #000; color: #fff; }
+.dia--deltarune .cerrar:hover { background: #1a1030; color: var(--dr-amarillo); transform: none; }
+.dia--deltarune .carta-fecha {
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+  color: var(--dr-amarillo);
+  font-family: var(--dr-pixel);
+  font-weight: 400;
+  animation: none;
+}
+.dia--deltarune .carta-etiqueta { font: 400 1.05rem/1.3 var(--dr-pixel); color: #b9a6ff; letter-spacing: 0.04em; }
+.dia--deltarune .carta-titulo {
+  font-family: var(--dr-pixel);
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 var(--dr-violeta), 0 0 18px rgba(170, 140, 255, 0.45);
+}
+.dia--deltarune .carta-encabezado::after { width: 120px; height: 3px; background: repeating-linear-gradient(90deg, var(--dr-borde) 0 6px, transparent 6px 10px); }
+.dia--deltarune .carta-cuerpo { scrollbar-color: #5a44b0 #000; }
+.dia--deltarune .carta-cuerpo > * { animation-timing-function: steps(6); }
+.dia--deltarune .b-texto { color: #fff; }
+
+/* Bloque de texto "deltarune": pantalla del juego, equipo y caja de diálogo. */
+.b-deltarune { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+.dr-pantalla {
+  position: relative;
+  margin: 30px 0 0;
+  padding: 6px;
+  border: 3px solid var(--dr-borde);
+  background: #000;
+  box-shadow: 0 0 0 3px #000, 0 0 0 5px #5a44b0;
+}
+.dr-pantalla img { display: block; width: 100%; height: auto; }
+.dr-reina { position: absolute; right: -6px; top: -30px; display: flex; align-items: flex-end; gap: 3px; }
+.dr-corona { width: 52px; height: 24px; filter: drop-shadow(0 2px 0 #000); animation: dr-corona 2.4s steps(2) infinite; }
+.dr-copa { width: 21px; height: 30px; transform-origin: 50% 100%; animation: dr-brindis 2.4s steps(3) infinite; }
+@keyframes dr-corona { 50% { transform: translateY(-3px); } }
+@keyframes dr-brindis {
+  0%, 60%, 100% { transform: none; }
+  75% { transform: translateY(-4px) rotate(-24deg); }
+}
+.dr-equipo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dr-miembro {
+  --c: #6fd8f5;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 2px solid var(--c);
+  border-top-width: 4px;
+  background: #000;
+}
+.dr-miembro--susie { --c: #e04bb0; }
+.dr-miembro--ralsei { --c: #4fd36b; }
+.dr-arma { width: 28px; height: 26px; flex: none; animation: dr-salto 1.6s calc(var(--n) * 0.27s) steps(2) infinite; }
+@keyframes dr-salto { 50% { transform: translateY(-2px); } }
+.dr-datos { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; }
+.dr-datos b { font: 600 0.78rem/1 var(--dr-pixel); letter-spacing: 0.04em; color: #fff; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) {
+  .dr-miembro { gap: 5px; padding: 5px; }
+  .dr-arma { width: 22px; height: 22px; }
+}
+.dr-vida { position: relative; height: 6px; background: #7a1020; }
+.dr-vida i { position: absolute; inset: 0; background: var(--c); transform-origin: left; animation: dr-vida 900ms calc(500ms + var(--n) * 180ms) steps(10) both; }
+@keyframes dr-vida { from { transform: scaleX(0); } }
+.dr-caja {
+  position: relative;
+  padding: 16px 16px 18px 14px;
+  border: 3px solid var(--dr-borde);
+  background: #000;
+  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px #8a7b52;
+  cursor: pointer;
+}
+.dr-esquina {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--dr-borde);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.dr-esquina--1 { left: -9px; top: -9px; }
+.dr-esquina--2 { right: -9px; top: -9px; }
+.dr-esquina--3 { left: -9px; bottom: -9px; }
+.dr-esquina--4 { right: -9px; bottom: -9px; }
+.dr-texto { margin: 0; font: 400 1.08rem/1.55 var(--dr-pixel); color: #fff; text-align: left; }
+
+/* Pila "deltarune": ciudad cibernética de noche detrás, fotos con marco negro
+   de borde recto que salen a saltos con un destello, y el corazón de cursor. */
+.b-pila-envoltura--deltarune { position: relative; isolation: isolate; padding: 40px 0 8px; }
+.dr-ciudad {
+  position: absolute;
+  left: -24px;
+  right: -24px;
+  top: 0;
+  bottom: 30px;
+  z-index: -1;
+  background:
+    linear-gradient(#223170, #223170) 4% 100% / 11% 46% no-repeat,
+    linear-gradient(#1a2656, #1a2656) 16% 100% / 9% 68% no-repeat,
+    linear-gradient(#2a3a80, #2a3a80) 27% 100% / 13% 38% no-repeat,
+    linear-gradient(#1a2656, #1a2656) 42% 100% / 8% 80% no-repeat,
+    linear-gradient(#223170, #223170) 53% 100% / 12% 52% no-repeat,
+    linear-gradient(#1a2656, #1a2656) 68% 100% / 10% 72% no-repeat,
+    linear-gradient(#2a3a80, #2a3a80) 81% 100% / 12% 44% no-repeat,
+    linear-gradient(#1a2656, #1a2656) 96% 100% / 9% 62% no-repeat,
+    linear-gradient(180deg, #07041a, #1a0f3a 70%, #2b1155);
+  border-bottom: 3px solid #39e0c8;
+  box-shadow: 0 3px 12px rgba(57, 224, 200, 0.5);
+}
+.dr-ciudad i {
+  position: absolute;
+  bottom: var(--y);
+  left: var(--x);
+  width: 5px;
+  height: 5px;
+  background: #ffe066;
+  animation: dr-parpadeo calc(1.4s + var(--n) * 0.23s) steps(1) infinite;
+}
+.dr-ciudad i:nth-child(3n) { background: #4ff0d2; }
+.dr-ciudad i:nth-child(4n) { background: #ff7ad0; }
+.dr-reina--pila { right: 6%; top: 4px; z-index: 2; }
+.b-pila-envoltura--deltarune .b-pila-foto {
+  padding: 6px;
+  border: 3px solid var(--dr-borde);
+  border-radius: 0;
+  background: #000;
+  box-shadow: 0 0 0 3px #000, 0 8px 22px rgba(0, 0, 0, 0.6);
+  transition-timing-function: steps(6), steps(3);
+}
+.b-pila-envoltura--deltarune .b-pila-foto img { border-radius: 0; }
+.b-pila-envoltura--deltarune .b-pila-foto figcaption { font: 400 0.95rem var(--dr-pixel); color: #fff; }
+.b-pila-envoltura--deltarune .b-pila-foto.b-pila-foto--sale { opacity: 0; transform: translateX(-70%); }
+.b-pila-envoltura--deltarune.dr-pasa::after {
+  content: "";
+  position: absolute;
+  inset: 40px 8% 40px;
+  background: #fff;
+  pointer-events: none;
+  animation: dr-flash-pila 320ms steps(3) both;
+}
+@keyframes dr-flash-pila { from { opacity: 0.85; } to { opacity: 0; } }
+.b-pila-envoltura--deltarune .b-pila-ayuda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dr-amarillo);
+  font: 400 0.85rem var(--dr-pixel);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.b-pila-envoltura--deltarune .b-pila:focus-visible { outline-color: var(--dr-amarillo); border-radius: 0; }
+.dr-cursor { width: 14px; height: 12px; flex: none; animation: dr-latido 1s steps(1) infinite; }
+
+/* La "fi" de Pixelify Sans se dibuja mal (sale algo como "An" en vez de
+   "fin") cuando no hay espaciado entre letras: en todo el tema van sin
+   ligaduras. Con !important porque cualquier atajo "font:" del tema las
+   vuelve a "normal". */
+.ceremonia--deltarune *, .dia--deltarune .carta *, .b-pila-envoltura--deltarune * { font-variant-ligatures: none !important; }
 
 /* Rendimiento: con una carta o la ceremonia abierta, la página de atrás no
    se ve, así que sus animaciones se pausan (app.js pone .con-dialogo). */

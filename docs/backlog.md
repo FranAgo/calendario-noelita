@@ -23,3 +23,8 @@ global y secuencial.
 - **BL-008 — Contenido de los días 2 y 3.** Ya pasaron y no tienen contenido. Sus estrellas dicen "se está encendiendo" hasta que se carguen. Estado: Formalizado (2026-12-03: días 2 y 3 cargados y publicados).
 - **BL-009 — Botón para silenciar el sonido.** Hoy las campanitas suenan siempre que hay un toque. Decidir si hace falta un botón de silencio. Estado: Propuesto.
 - **BL-010 — Pasar el video del día 2 a 720p si en el celu se sigue trabando.** Hoy pesa 18 MB en 1080x1920. En 720p quedaría en unos 6-7 MB y le costaría mucho menos al celu. Necesita ffmpeg (instalado el 2026-12-04 con winget, paquete Gyan.FFmpeg). Estado: Propuesto (2026-12-03: primero probar en el celu el arreglo de pausar las animaciones; 2026-12-04: ya se puede hacer, el video del día 4 se pasó así a 720p y quedó en 2,9 MB).
+
+## Sesión 2026-12-08
+
+- **BL-011 — Contenido de los días 7 y 8.** Ya pasaron (hoy es 8/12) y no tienen contenido: sus estrellas dicen "se está encendiendo". Estado: Propuesto.
+- **BL-012 — Ubicar las otras tres fotos del día 6.** Franco mandó 3 fotos más (mate gigante y caballo blanco) y dijo que después dice cómo van. Están achicadas y sin metadatos en `contenido/pendientes-dia-06/` (fuera del repo). La pila ya tiene `"marco": "deltarune"` probado. Estado: Formalizado (2026-12-08: van en una pila deltarune con el sonido de Franco y su texto en letra normal).

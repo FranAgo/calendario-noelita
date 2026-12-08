@@ -19,6 +19,13 @@
   var cuerpo = document.getElementById('dia-cuerpo');
 
   var publicados = [];
+  // Tema de cada día publicado (viene en indice.json): cambia la estrella del
+  // cielo, la ceremonia y la carta. Solo se usan los que la página conoce,
+  // porque terminan en nombres de clase.
+  var TEMAS = ['deltarune'];
+  var temas = {};
+  function temaConocido(t) { return TEMAS.indexOf(t) !== -1 ? t : null; }
+  function temaDe(n) { return temaConocido(temas[n]); }
   // Simulador de fecha: solo en la PC (localhost), para revisar el diseño.
   // En el sitio publicado no existe: la fecha es siempre la real.
   // También desde el celu en la misma red de la PC (192.168.x.x / 10.x.x.x).
@@ -243,7 +250,9 @@
   function dibujarEstrella(n, est) {
     var p = PUNTOS[n - 1];
     var pos = posicion(p);
-    var btn = el('button', 'estrella estrella--' + est + (n === hoy && est === 'disponible' ? ' estrella--hoy' : '') + (n === F.TOTAL ? ' estrella--final' : ''));
+    // El tema se ve recién cuando la estrella se puede abrir (o ya se abrió).
+    var tema = est === 'disponible' || est === 'abierta' ? temaDe(n) : null;
+    var btn = el('button', 'estrella estrella--' + est + (n === hoy && est === 'disponible' ? ' estrella--hoy' : '') + (n === F.TOTAL ? ' estrella--final' : '') + (tema ? ' estrella--' + tema : ''));
     btn.type = 'button';
     btn.dataset.dia = n;
     btn.setAttribute('role', 'listitem');
@@ -257,7 +266,23 @@
     btn.style.setProperty('--desfase', ((n * 0.37) % 3).toFixed(2) + 's');
 
     btn.appendChild(el('span', 'estrella-halo'));
-    btn.appendChild(icono('i-estrella', 'estrella-forma'));
+    var forma = icono(tema === 'deltarune' ? 'i-guardado' : 'i-estrella', 'estrella-forma');
+    if (tema === 'deltarune') {
+      // Punto de guardado: dos cuadros (estrella y destello en X) que se alternan.
+      var cuadroB = document.createElementNS(NS, 'use');
+      cuadroB.setAttribute('href', '#i-guardado-b');
+      cuadroB.setAttribute('class', 'fr-b');
+      forma.appendChild(cuadroB);
+    }
+    btn.appendChild(forma);
+    if (tema === 'deltarune') {
+      // Destellos cuadrados alrededor, como un punto de guardado.
+      for (var d = 0; d < 3; d++) {
+        var destello = el('i', 'estrella-destello');
+        destello.style.setProperty('--n', d);
+        btn.appendChild(destello);
+      }
+    }
     btn.appendChild(el('span', 'estrella-num', String(n)));
     if (recienAbierta === n && !reducirMovimiento) btn.classList.add('estrella--recien');
     if (entrada) { btn.classList.add('estrella--entra'); btn.style.setProperty('--orden', n); }
@@ -433,13 +458,20 @@
 
   // Pila de fotos: polaroids apiladas y un poco torcidas. Al tocar, la de
   // arriba sale volando hacia un costado y vuelve abajo de todo.
-  function pilaDeFotos(fotos, base, marco) {
-    var envoltura = el('div', 'b-pila-envoltura' + (marco === 'patrio' ? ' b-pila-envoltura--patrio' : ''));
+  function pilaDeFotos(fotos, base, marco, sonidoPropio) {
+    var envoltura = el('div', 'b-pila-envoltura' + (marco === 'patrio' || marco === 'deltarune' ? ' b-pila-envoltura--' + marco : ''));
     var pila = el('button', 'b-pila');
     pila.type = 'button';
     var total = fotos.length;
     var actual = 0;
     var ocupada = false;
+    // Sonido propio del día al pasar de foto ("sonido" en la pila). Se carga
+    // con la carta, así suena enseguida al tocar.
+    var efecto = null;
+    if (sonidoPropio) {
+      efecto = new Audio(base + encodeURIComponent(sonidoPropio));
+      efecto.preload = 'auto';
+    }
     var figuras = fotos.map(function (f, k) {
       var fig = el('figure', 'b-pila-foto');
       var img = el('img');
@@ -455,9 +487,12 @@
       return fig;
     });
     var ayuda = el('p', 'b-pila-ayuda');
+    if (marco === 'deltarune') ayuda.appendChild(icono('i-alma', 'dr-cursor'));
+    var ayudaTexto = el('span');
+    ayuda.appendChild(ayudaTexto);
     function rotular() {
       pila.setAttribute('aria-label', 'Foto ' + (actual + 1) + ' de ' + total + '. Tocá para ver la siguiente');
-      ayuda.textContent = 'Tocá para ver la siguiente · ' + (actual + 1) + ' / ' + total;
+      ayudaTexto.textContent = 'Tocá para ver la siguiente · ' + (actual + 1) + ' / ' + total;
     }
     function reacomodar() {
       figuras.forEach(function (fig) {
@@ -473,6 +508,18 @@
       var arriba = figuras.filter(function (f) { return f.dataset.lugar === '0'; })[0];
       if (reducirMovimiento) { reacomodar(); return; }
       ocupada = true;
+      if (efecto) {
+        efecto.currentTime = 0;
+        efecto.play().catch(function () { /* sin sonido si el navegador no deja */ });
+      }
+      if (marco === 'deltarune') {
+        // Destello blanco de "cambio de escena" y, si no hay sonido propio,
+        // un sonidito de 8 bits.
+        envoltura.classList.remove('dr-pasa');
+        void envoltura.offsetWidth;
+        envoltura.classList.add('dr-pasa');
+        if (!efecto) sonido.paso();
+      }
       arriba.classList.add('b-pila-foto--sale');
       setTimeout(function () {
         reacomodar();
@@ -486,6 +533,25 @@
       envoltura.appendChild(banderines());
       envoltura.appendChild(escarapela('pat-escarapela--izq'));
       envoltura.appendChild(escarapela('pat-escarapela--der'));
+    }
+    if (marco === 'deltarune') {
+      // Ciudad cibernética de noche detrás (el capítulo 2), con ventanas que
+      // titilan, y la corona y la copa de Queen arriba a la derecha.
+      var ciudad = el('span', 'dr-ciudad');
+      ciudad.setAttribute('aria-hidden', 'true');
+      for (var v = 0; v < 12; v++) {
+        var ventana = el('i');
+        ventana.style.setProperty('--n', v);
+        ventana.style.setProperty('--x', (5 + v * 8) + '%');
+        ventana.style.setProperty('--y', (8 + (v * 37) % 40) + '%');
+        ciudad.appendChild(ventana);
+      }
+      envoltura.appendChild(ciudad);
+      var reina = el('span', 'dr-reina dr-reina--pila');
+      reina.setAttribute('aria-hidden', 'true');
+      reina.appendChild(icono('i-corona', 'dr-corona'));
+      reina.appendChild(icono('i-copa', 'dr-copa'));
+      envoltura.appendChild(reina);
     }
     envoltura.appendChild(pila);
     envoltura.appendChild(ayuda);
@@ -731,13 +797,127 @@
     return panel;
   }
 
+  // Máquina de escribir: arma cada letra como un span oculto (así el texto
+  // ocupa desde el principio su lugar y la caja no crece) y las va mostrando.
+  // Devuelve { empezar, terminar }. Las letras van con textContent, nunca con
+  // innerHTML. Cada "DELTARUNE" queda envuelta en .dr-logo.
+  function maquinaDeEscribir(destino, parrafos, alEscribir) {
+    var letras = [];
+    parrafos.forEach(function (parrafo) {
+      var renglon = el('span', 'dr-renglon');
+      renglon.appendChild(el('span', 'dr-asterisco', '*'));
+      var dicho = el('span', 'dr-dicho');
+      String(parrafo).split(/(deltarune)/i).forEach(function (parte) {
+        if (!parte) return;
+        var caja = dicho;
+        if (/^deltarune$/i.test(parte)) { caja = el('span', 'dr-logo'); dicho.appendChild(caja); }
+        Array.from(parte).forEach(function (letra) {
+          var s = el('span', 'dr-letra', letra);
+          caja.appendChild(s);
+          letras.push(s);
+        });
+      });
+      renglon.appendChild(dicho);
+      destino.appendChild(renglon);
+    });
+    var k = 0, reloj = null, listo = false;
+    function terminar() {
+      clearTimeout(reloj);
+      for (; k < letras.length; k++) letras[k].classList.add('dr-ve');
+      listo = true;
+    }
+    function siguiente() {
+      // Si la carta o la ceremonia ya se cerró, se deja de escribir (y de sonar).
+      if (!destino.isConnected || !destino.closest('dialog[open]')) { clearTimeout(reloj); return; }
+      if (k >= letras.length) { listo = true; return; }
+      var letra = letras[k++];
+      letra.classList.add('dr-ve');
+      var c = letra.textContent;
+      if (alEscribir && k % 2 === 0 && /\S/.test(c)) alEscribir();
+      reloj = setTimeout(siguiente, /[.,;:!?)]/.test(c) && letras[k] && letras[k].textContent === ' ' ? 240 : 34);
+    }
+    return {
+      empezar: function () { if (reducirMovimiento) terminar(); else if (!listo && !reloj) siguiente(); },
+      terminar: terminar
+    };
+  }
+
+  // Texto DELTARUNE: la foto del juego como pantalla (con la corona y la copa
+  // de Queen en la esquina), la barra del equipo (Kris, Susie y Ralsei con sus
+  // armas y su vida) y la caja de diálogo con borde ornamentado, donde el
+  // texto se escribe letra por letra con su "*" y su sonidito. Tocar la caja
+  // lo completa de una.
+  function textoDeltarune(b, base) {
+    var panel = el('div', 'b-deltarune');
+    if (b.foto) {
+      var pantalla = el('figure', 'dr-pantalla');
+      var img = el('img');
+      img.src = base + encodeURIComponent(b.foto);
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      pantalla.appendChild(img);
+      var reina = el('span', 'dr-reina');
+      reina.setAttribute('aria-hidden', 'true');
+      reina.appendChild(icono('i-corona', 'dr-corona'));
+      reina.appendChild(icono('i-copa', 'dr-copa'));
+      pantalla.appendChild(reina);
+      panel.appendChild(pantalla);
+    }
+    var equipo = el('div', 'dr-equipo');
+    equipo.setAttribute('aria-hidden', 'true');
+    [['KRIS', 'i-espada', 'kris'], ['SUSIE', 'i-hacha-dr', 'susie'], ['RALSEI', 'i-anteojos', 'ralsei']].forEach(function (m, i) {
+      var miembro = el('span', 'dr-miembro dr-miembro--' + m[2]);
+      miembro.style.setProperty('--n', i);
+      miembro.appendChild(icono(m[1], 'dr-arma'));
+      var datos = el('span', 'dr-datos');
+      datos.appendChild(el('b', null, m[0]));
+      var vida = el('span', 'dr-vida');
+      vida.appendChild(el('i'));
+      datos.appendChild(vida);
+      miembro.appendChild(datos);
+      equipo.appendChild(miembro);
+    });
+    panel.appendChild(equipo);
+    var caja = el('div', 'dr-caja');
+    for (var e = 1; e <= 4; e++) {
+      var esquina = el('i', 'dr-esquina dr-esquina--' + e);
+      esquina.setAttribute('aria-hidden', 'true');
+      caja.appendChild(esquina);
+    }
+    var p = el('p', 'b-texto dr-texto');
+    // Para lectores de pantalla, el texto entero; las letras sueltas van ocultas.
+    p.appendChild(el('span', 'solo-lector', b.texto));
+    var letras = el('span', 'dr-letras');
+    letras.setAttribute('aria-hidden', 'true');
+    p.appendChild(letras);
+    caja.appendChild(p);
+    panel.appendChild(caja);
+    var parrafos = String(b.texto).split('\n').filter(function (t) { return t.trim(); });
+    var maquina = maquinaDeEscribir(letras, parrafos, sonido.tecla);
+    caja.addEventListener('click', maquina.terminar);
+    // Arranca recién cuando se ve.
+    if ('IntersectionObserver' in window && !reducirMovimiento) {
+      var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (en) {
+          if (en.isIntersecting) { obs.disconnect(); setTimeout(maquina.empezar, 500); }
+        });
+      }, { threshold: 0.35 });
+      obs.observe(caja);
+    } else {
+      maquina.terminar();
+    }
+    return panel;
+  }
+
   function bloque(b, base) {
     if (b.tipo === 'video') return videoConMarco(b, base);
+    if (b.tipo === 'texto' && b.estilo === 'deltarune') return textoDeltarune(b, base);
     if (b.tipo === 'texto' && b.estilo === 'vikingo') return textoVikingo(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'lofi') return textoLofi(b, base);
     if (b.tipo === 'texto' && b.estilo === 'patrio') return textoPatrio(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'velas') return textoConVelas(b.texto);
-    if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base, b.marco);
+    if (b.tipo === 'pila' && Array.isArray(b.fotos) && b.fotos.length) return pilaDeFotos(b.fotos, base, b.marco, b.sonido);
     if (b.tipo === 'texto' && b.estilo === 'navidad') return textoNavideno(b.texto);
     if (b.tipo === 'texto' && b.estilo === 'misterio') return textoMisterioso(b.texto);
     if (b.tipo === 'texto') return textoConBrillo('p', 'b-texto', b.texto);
@@ -793,6 +973,9 @@
       cuerpo.appendChild(nodo);
     });
     dialogo.classList.toggle('dia--final', n === F.TOTAL);
+    var tema = temaConocido(dia.tema);
+    TEMAS.forEach(function (t) { dialogo.classList.toggle('dia--' + t, t === tema); });
+    document.getElementById('sello-icono').setAttribute('href', tema === 'deltarune' ? '#i-alma' : '#i-corazon');
     // La carta sale desde la estrella que se tocó.
     carta.style.setProperty('--desde-x', (desde.x - innerWidth / 2).toFixed(0) + 'px');
     carta.style.setProperty('--desde-y', (desde.y - innerHeight / 2).toFixed(0) + 'px');
@@ -876,7 +1059,51 @@
     });
   }
 
+  // Sonidos de 8 bits (tema deltarune): onda cuadrada corta.
+  function chip(t, frec, vol, dur, tipo) {
+    var o = audio.createOscillator();
+    var g = audio.createGain();
+    o.type = tipo || 'square';
+    o.frequency.value = frec;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.setValueAtTime(vol, t + dur * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(salida);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
   var sonido = {
+    // Tema deltarune. Llamada: dos notas que suben.
+    llamadaChip: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.02;
+      chip(t, 659.25, 0.05, 0.12);
+      chip(t + 0.12, 987.77, 0.05, 0.22);
+    },
+    // Guardar: arpegio que sube y un brillo agudo, como al guardar la partida.
+    guardar: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.02;
+      [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach(function (f, k) { chip(t + k * 0.06, f, 0.045, 0.14); });
+      chip(t + 0.42, 2093, 0.035, 0.5, 'triangle');
+      chip(t + 0.5, 2637.02, 0.03, 0.6, 'triangle');
+    },
+    // Cada letra de la caja de diálogo: un "bip" muy corto y bajito. No
+    // arranca el audio por su cuenta: suena solo si ya hubo un toque.
+    tecla: function () {
+      if (!audio || audio.state !== 'running') return;
+      chip(audio.currentTime + 0.005, 330 + Math.random() * 30, 0.018, 0.045);
+    },
+    // Pasar de foto en la pila deltarune.
+    paso: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.01;
+      chip(t, 880, 0.035, 0.06);
+      chip(t + 0.06, 1318.51, 0.03, 0.09);
+    },
     // La estrella viaja al centro: dos notas que suben.
     llamada: function () {
       if (!prepararAudio()) return;
@@ -916,22 +1143,72 @@
   var cerRanura = document.getElementById('ceremonia-ranura');
   var cerEstrella = document.getElementById('ceremonia-estrella');
   var cerAbrir = document.getElementById('ceremonia-abrir');
-  var enCeremonia = null; // { n, btn, pedido, abriendo }
+  var cerForma = document.getElementById('ceremonia-forma');
+  var cerTema = document.getElementById('ceremonia-tema');
+  var cerLinea = document.getElementById('ceremonia-linea');
+  var enCeremonia = null; // { n, btn, pedido, abriendo, tema }
+
+  // Decorado de la ceremonia según el tema del día. DELTARUNE: el mundo
+  // oscuro (cuadrícula que se desplaza y emblema alado detrás de la estrella),
+  // la estrella como punto de guardado y una línea que se escribe sola.
+  function decorarCeremonia(tema) {
+    cerTema.textContent = '';
+    cerLinea.textContent = '';
+    var emblemaViejo = dlgCer.querySelector('.cer-escena > .cer-emblema');
+    if (emblemaViejo) emblemaViejo.remove();
+    cerLinea.hidden = tema !== 'deltarune';
+    cerForma.setAttribute('href', tema === 'deltarune' ? '#i-guardado' : '#i-estrella');
+    if (tema !== 'deltarune') return null;
+    cerTema.appendChild(el('span', 'cer-cuadricula'));
+    // El emblema va arriba de todo, en la columna de la escena (así nunca
+    // tapa el título ni la estrella, sea cual sea el alto de la pantalla).
+    var escena = dlgCer.querySelector('.cer-escena');
+    escena.insertBefore(icono('i-emblema', 'cer-emblema'), escena.firstChild);
+    var guardado = el('div', 'cer-guardado');
+    guardado.appendChild(icono('i-alma', 'cer-guardado-alma'));
+    guardado.appendChild(el('span', null, 'Guardaste este recuerdo.'));
+    cerTema.appendChild(guardado);
+    var maquina = maquinaDeEscribir(cerLinea, ['(Una estrella brilla en la oscuridad. Te llena de DETERMINACIÓN.)'], sonido.tecla);
+    setTimeout(maquina.empezar, 1150);
+    return maquina;
+  }
+
+  // Estallido pixelado: cuadraditos amarillos y blancos que salen en ocho
+  // direcciones a saltos, como las chispas de un juego de 8 bits.
+  function pixeles(x, y, cantidad) {
+    if (reducirMovimiento) return;
+    var alcance = Math.max(innerWidth, innerHeight) * 0.38;
+    for (var i = 0; i < cantidad; i++) {
+      var p = el('span', 'pixel' + (i % 3 === 0 ? ' pixel--blanco' : i % 3 === 1 ? ' pixel--naranja' : ''));
+      var angulo = Math.round((i / cantidad) * 16) * (Math.PI / 8) + (Math.random() - 0.5) * 0.25;
+      var distancia = 60 + Math.random() * alcance;
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.setProperty('--dx', (Math.cos(angulo) * distancia).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (Math.sin(angulo) * distancia).toFixed(0) + 'px');
+      p.style.setProperty('--dur', (700 + Math.random() * 600).toFixed(0) + 'ms');
+      p.style.setProperty('--tam', (4 + Math.floor(Math.random() * 3) * 3) + 'px');
+      cerEfectos.appendChild(p);
+      p.addEventListener('animationend', function (e) { e.target.remove(); });
+    }
+  }
 
   function ceremonia(btn, n, centro) {
     if (enCeremonia) return;
     var pedido = pedirDia(n);
     pedido.catch(function () { /* se avisa recién al tocar "Abrir" */ });
-    enCeremonia = { n: n, btn: btn, pedido: pedido, abriendo: false };
+    var tema = temaDe(n);
+    enCeremonia = { n: n, btn: btn, pedido: pedido, abriendo: false, tema: tema };
     var titulo = document.getElementById('ceremonia-titulo');
     titulo.textContent = '';
     titulo.appendChild(el('span', 'cer-numero', n === F.TOTAL ? 'La última estrella' : 'Estrella ' + n));
     titulo.appendChild(el('span', 'cer-fecha', F.fechaLarga(F.fechaDePuerta(n))));
-    dlgCer.className = 'ceremonia' + (n === F.TOTAL ? ' ceremonia--final' : '');
+    dlgCer.className = 'ceremonia' + (n === F.TOTAL ? ' ceremonia--final' : '') + (tema ? ' ceremonia--' + tema : '');
     cerEfectos.textContent = '';
     btn.classList.add('estrella--elegida');
-    sonido.llamada();
+    if (tema === 'deltarune') sonido.llamadaChip(); else sonido.llamada();
     dlgCer.showModal();
+    enCeremonia.maquina = decorarCeremonia(tema);
     // La estrella grande arranca donde estaba la chica y viaja al centro.
     var r = cerRanura.getBoundingClientRect();
     cerEstrella.style.setProperty('--desde-x', (centro.x - (r.left + r.width / 2)).toFixed(0) + 'px');
@@ -977,15 +1254,20 @@
     dlgCer.style.setProperty('--cx', cx.toFixed(0) + 'px');
     dlgCer.style.setProperty('--cy', cy.toFixed(0) + 'px');
     dlgCer.classList.add('ceremonia--abre');
-    sonido.abrir();
+    var deltarune = c.tema === 'deltarune';
+    if (c.maquina) c.maquina.terminar();
+    if (deltarune) sonido.guardar(); else sonido.abrir();
     var final = c.n === F.TOTAL;
     // La estrella se carga (crece, gira y se comprime) y a los 480ms estalla.
+    // En DELTARUNE titila como al guardar, estalla en píxeles y aparece el
+    // cartel de "guardado" un momento antes de la carta.
     setTimeout(function () {
       dlgCer.classList.add('ceremonia--estalla');
+      if (deltarune) { pixeles(cx, cy, 56); return; }
       estallido(cx, cy, final ? 96 : 70, final, { capa: cerEfectos, alcance: Math.max(innerWidth, innerHeight) * 0.42, cosmico: true });
       fugaces(cx, cy, final ? 18 : 12);
     }, 480);
-    var espera = new Promise(function (ok) { setTimeout(ok, 900); });
+    var espera = new Promise(function (ok) { setTimeout(ok, deltarune ? 1900 : 900); });
     Promise.all([c.pedido, espera]).then(function (res) {
       recienAbierta = c.n;
       marcarAbierta(c.n);
@@ -1019,6 +1301,7 @@
     enCeremonia = null;
     dlgCer.className = 'ceremonia';
     cerEfectos.textContent = '';
+    decorarCeremonia(null);
   });
 
   function abrir(btn) {
@@ -1089,6 +1372,9 @@
     var ctx = lienzo.getContext('2d');
     var luciernagas = [];
     var estrellasFondo = [], fugaz = null, proximaFugaz = 0, ancho = 0, alto = 0, dpr = 1;
+    // Luciérnaga dibujada una sola vez; en cada cuadro se copia con su brillo
+    // (antes se armaba un degradé nuevo por luciérnaga y por cuadro).
+    var sprite = document.createElement('canvas');
 
     function preparar() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1102,9 +1388,19 @@
           x: Math.random() * ancho, y: Math.random() * alto,
           r: Math.random() < 0.08 ? 1.1 + Math.random() * 0.6 : 0.3 + Math.random() * 0.7,
           fase: Math.random() * Math.PI * 2, vel: 0.4 + Math.random() * 1.4,
-          tono: Math.random() < 0.15 ? '255,221,170' : '220,228,255'
+          color: Math.random() < 0.15 ? 'rgb(255,221,170)' : 'rgb(220,228,255)'
         });
       }
+      // Agrupadas por color, para cambiar fillStyle dos veces por cuadro y no 800.
+      estrellasFondo.sort(function (a, b) { return a.color < b.color ? -1 : a.color > b.color ? 1 : 0; });
+      sprite.width = sprite.height = Math.ceil(18 * dpr);
+      var sc = sprite.getContext('2d');
+      var g = sc.createRadialGradient(9 * dpr, 9 * dpr, 0, 9 * dpr, 9 * dpr, 9 * dpr);
+      g.addColorStop(0, 'rgba(255,236,160,0.9)');
+      g.addColorStop(0.25, 'rgba(255,215,122,0.35)');
+      g.addColorStop(1, 'rgba(255,215,122,0)');
+      sc.fillStyle = g;
+      sc.fillRect(0, 0, sprite.width, sprite.height);
       // Luciérnagas: noche de verano.
       luciernagas = [];
       var cuantas = Math.max(10, Math.round(ancho * alto / 40000));
@@ -1119,14 +1415,26 @@
 
     function pintar(t) {
       ctx.clearRect(0, 0, ancho, alto);
+      // Rendimiento (medido en 1920x1080): el brillo va con globalAlpha y un
+      // color fijo, y las estrellitas de menos de un píxel son cuadraditos del
+      // mismo área (lado r·√π) en vez de un círculo con su trazo. Así no se arma
+      // un texto de color ni un camino por estrella en cada cuadro.
+      var color = '';
       for (var i = 0; i < estrellasFondo.length; i++) {
         var s = estrellasFondo[i];
         var a = reducirMovimiento ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t / 1000 * s.vel + s.fase));
-        ctx.fillStyle = 'rgba(' + s.tono + ',' + (a * 0.9).toFixed(3) + ')';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (s.color !== color) { color = s.color; ctx.fillStyle = color; }
+        ctx.globalAlpha = a * 0.9;
+        if (s.r < 1) {
+          var lado = s.r * 1.772;
+          ctx.fillRect(s.x - lado / 2, s.y - lado / 2, lado, lado);
+        } else {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+      ctx.globalAlpha = 1;
       if (reducirMovimiento) return;
       for (i = 0; i < luciernagas.length; i++) {
         var l = luciernagas[i];
@@ -1137,15 +1445,10 @@
         if (l.y < alto * 0.15) l.y = alto + 10; if (l.y > alto + 10) l.y = alto * 0.3;
         var luz = Math.max(0, Math.sin(t / 1000 * l.ritmo + l.fase));
         if (luz < 0.05) continue;
-        var g2 = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, 9);
-        g2.addColorStop(0, 'rgba(255,236,160,' + (0.9 * luz).toFixed(3) + ')');
-        g2.addColorStop(0.25, 'rgba(255,215,122,' + (0.35 * luz).toFixed(3) + ')');
-        g2.addColorStop(1, 'rgba(255,215,122,0)');
-        ctx.fillStyle = g2;
-        ctx.beginPath();
-        ctx.arc(l.x, l.y, 9, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = luz;
+        ctx.drawImage(sprite, l.x - 9, l.y - 9, 18, 18);
       }
+      ctx.globalAlpha = 1;
       if (!fugaz && t > proximaFugaz) {
         fugaz = { x: Math.random() * ancho * 0.8 + ancho * 0.1, y: Math.random() * alto * 0.35, inicio: t, dur: 900 + Math.random() * 500 };
         proximaFugaz = t + 3500 + Math.random() * 6000;
@@ -1213,6 +1516,7 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (indice) {
         publicados = (indice.dias || []).map(Number);
+        temas = indice.temas && typeof indice.temas === 'object' ? indice.temas : {};
         estado.hidden = true;
         dibujar();
         entrada = false;

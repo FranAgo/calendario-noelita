@@ -17,9 +17,15 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune'];
+// Estilos de texto que aceptan una foto adentro del recuadro.
+const ESTILOS_CON_FOTO = ['lofi', 'deltarune'];
 const MARCOS_DE_VIDEO = ['polaroid', 'telon', 'tabla'];
-const MARCOS_DE_PILA = ['patrio'];
+const MARCOS_DE_PILA = ['patrio', 'deltarune'];
+// Tema de todo el día: cambia la estrella del cielo, la ceremonia y la carta.
+// Va al índice publicado (que la página lee antes de abrir), así que solo se
+// aceptan valores de esta lista: la página los usa como nombre de clase.
+const TEMAS = ['deltarune'];
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }
@@ -57,6 +63,7 @@ function validarDia(n, archivos) {
   if (dia.etiqueta !== undefined && (typeof dia.etiqueta !== 'string' || !dia.etiqueta.trim() || dia.etiqueta.length > 60)) {
     errores.push(`${donde}: "etiqueta" tiene que ser un texto corto (hasta 60 letras)`);
   }
+  if (dia.tema !== undefined && !TEMAS.includes(dia.tema)) errores.push(`${donde}: "tema" vale: ${TEMAS.join(', ')}`);
   if (!Array.isArray(dia.bloques) || dia.bloques.length === 0) {
     errores.push(`${donde}: "bloques" tiene que ser una lista con al menos un bloque`);
     return errores;
@@ -70,9 +77,10 @@ function validarDia(n, archivos) {
     if (b.estilo !== undefined && !(b.tipo === 'texto' && ESTILOS_DE_TEXTO.includes(b.estilo))) {
       errores.push(`${q}: "estilo" solo va en un texto y vale: ${ESTILOS_DE_TEXTO.join(', ')}`);
     }
-    // Foto adentro del recuadro (solo en el texto lofi, arriba de la escena).
+    // Foto adentro del recuadro (texto lofi, arriba de la escena; texto
+    // deltarune, como pantalla arriba de la caja de diálogo).
     if (b.foto !== undefined) {
-      if (!(b.tipo === 'texto' && b.estilo === 'lofi')) errores.push(`${q}: "foto" solo va en un texto con "estilo": "lofi"`);
+      if (!(b.tipo === 'texto' && ESTILOS_CON_FOTO.includes(b.estilo))) errores.push(`${q}: "foto" solo va en un texto con "estilo": ${ESTILOS_CON_FOTO.join(' o ')}`);
       else if (typeof b.foto !== 'string' || !archivos.has(b.foto)) errores.push(`${q}: no existe el archivo "${b.foto}" en ${donde}`);
       else if (!EXTENSIONES.foto.includes(path.extname(b.foto).toLowerCase())) errores.push(`${q}: "${b.foto}" no es una foto (vale: ${EXTENSIONES.foto.join(' ')})`);
     }
@@ -85,6 +93,12 @@ function validarDia(n, archivos) {
     const marcoOk = (b.tipo === 'video' && MARCOS_DE_VIDEO.includes(b.marco)) || (b.tipo === 'pila' && MARCOS_DE_PILA.includes(b.marco));
     if (b.marco !== undefined && !marcoOk) {
       errores.push(`${q}: "marco" solo va en un video (vale: ${MARCOS_DE_VIDEO.join(', ')}) o en una pila (vale: ${MARCOS_DE_PILA.join(', ')})`);
+    }
+    // Sonido propio al pasar de foto (solo en una pila; lo usa solo ese día).
+    if (b.sonido !== undefined) {
+      if (b.tipo !== 'pila') errores.push(`${q}: "sonido" solo va en una pila`);
+      else if (typeof b.sonido !== 'string' || !archivos.has(b.sonido)) errores.push(`${q}: no existe el archivo "${b.sonido}" en ${donde}`);
+      else if (!EXTENSIONES.audio.includes(path.extname(b.sonido).toLowerCase())) errores.push(`${q}: "${b.sonido}" no es un audio (vale: ${EXTENSIONES.audio.join(' ')})`);
     }
     // Pila: varias fotos apiladas que se pasan al tocar.
     if (b.tipo === 'pila') {
@@ -111,4 +125,12 @@ function validarDia(n, archivos) {
   return errores;
 }
 
-module.exports = { carpetaDeDia, leerDiaEnClaro, leerDiaCifrado, validarDia, TIPOS };
+// Tema del día ya validado, o null. Se lee para armar el índice publicado.
+function temaDeDia(archivos) {
+  try {
+    const tema = JSON.parse(archivos.get('dia.json').toString('utf8')).tema;
+    return TEMAS.includes(tema) ? tema : null;
+  } catch (e) { return null; }
+}
+
+module.exports = { carpetaDeDia, leerDiaEnClaro, leerDiaCifrado, validarDia, temaDeDia, TIPOS, TEMAS };
