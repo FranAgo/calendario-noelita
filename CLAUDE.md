@@ -1,16 +1,15 @@
 # Reglas de trabajo — Calendario de Adviento
 
 Metodología heredada de InSIS (`C:\0002-SIS-WEBS\0001-sis-web`), adaptada a
-este proyecto el 2026-11-30. Lo propio de InSIS (Firebase, staging/producción
+este proyecto el 2026-11-30 y achicada el 2026-12-30 (DEC-009). Lo propio de InSIS (Firebase, staging/producción
 de InSIS, `public/sis/index.html`, permisos `perm()`/`tienePermiso()`) no se
-trajo. Cuando se defina el stack y la infraestructura de este proyecto, sus
-reglas concretas se suman acá.
+trajo. Las reglas concretas de este proyecto están en "El proyecto", al final.
 
 ## Sincronización
 
-- El proyecto todavía no es un repo git. Cuando lo sea: al arrancar cualquier
-  tarea, `git status` y `git pull` antes de tocar código; si hay cambios
-  locales que no son de esta sesión, avisar antes de seguir.
+- Al arrancar cualquier tarea, `git status` y `git pull` antes de tocar
+  código; si hay cambios locales que no son de esta sesión, avisar antes de
+  seguir.
 - Al cerrar una tarea con cambios validados: proponer commit con mensaje
   descriptivo y push. No dejar cambios a medias de una sesión a otra.
 
@@ -62,46 +61,52 @@ reglas concretas se suman acá.
 4. Bitácora del mes.
 5. Proponer commit y, con el OK, push.
 
+## Controles automáticos
+
+- `.claude/hooks/guardia.js` (hook de `.claude/settings.json`) revisa cada
+  comando que corre Claude: bloquea subir `contenido/`, `.clave` o `.env`, y
+  pide confirmación antes de un push a `main` o de lanzar la Action.
+- Si bloquea algo, no se busca otra forma de correrlo: se avisa y se arregla
+  la causa. No cubre los comandos que se escriben a mano en una terminal.
+- Su aviso no reemplaza el resumen previo al deploy.
+
 ## Nivel de control según el tamaño del cambio
 
 La decisión de en cuál cae cada tarea la hago yo al arrancarla; si dudo,
 pregunto.
 
-**Cambio de fondo** (proceso completo): feature nueva, cambio de modelo de
-datos, algo que toca varios módulos a la vez, o cualquier cosa con impacto
-de seguridad.
+**Cambio de fondo:** feature nueva, cambio de la forma de los datos, algo que
+toca varios módulos a la vez, o cualquier cosa con impacto de seguridad.
+- Antes de programar: alcance, qué se puede romper y notas de prueba
+  (`hduck-prueba-cambio`).
+- Se usan los procedimientos de la tabla que correspondan, no todos.
 
-**Ajuste puntual** (proceso liviano): fix acotado, cambio visual/copy, ajuste
-de un valor o de un caso borde — algo que se explica en una o dos frases y
-no cambia contratos.
-- Roll-call liviano: una línea con qué rol(es) son relevantes y su aporte
-  concreto, sin saludo de los 7.
-- Verificación liviana: tests relacionados; verificación en el navegador
-  solo si es visual/interactivo y no se confirma por test.
+**Ajuste puntual:** fix acotado, cambio visual o de texto, cargar un día con
+estilos que ya existen, un valor o un caso borde.
+- Tests relacionados; navegador solo si es visual o interactivo.
 - Si en el medio aparece algo de fondo (cambia lo que reciben otros
-  llamadores o lectores de un dato; ver `hbob-impacto-cambio`), escalar al
-  proceso completo antes de seguir.
+  llamadores o lectores de un dato; ver `hbob-impacto-cambio`), pasa a
+  cambio de fondo antes de seguir.
 
-## Equipo de ingenieros (Agent Skills) — proceso completo
+## Equipo de ingenieros — según lo que toca el cambio
 
-Los 7 ingenieros (Paul, Bob, Jay, Roy, Duck, Julia, Gary) están en
-`.claude/skills/`, cada uno con su `SKILL.md`.
+No hay roll-call de los 7 ni saludos. Se usa el procedimiento de quien
+corresponde al tema, y la ficha del ingeniero solo si Franco lo llama o si
+hace falta su criterio:
 
-Al arrancar un **cambio de fondo**, invocar los 7 — paul-engineer-pm,
-bob-engineer-backend, jay-engineer-frontend,
-roy-engineer-devops-infraestructura, duck-engineer-qa-testing,
-julia-engineer-appsec, gary-engineer-dba — en ese orden, cada uno con su
-saludo de entrada.
+| Si el cambio toca | Se usa |
+|---|---|
+| Alcance dudoso, decisión con opciones, algo que se posterga | Paul: `hpaul-decision-log`, `hpaul-triage` |
+| Lógica de `scripts/` o de `sitio/app.js` que usan otras partes | Bob: `hbob-impacto-cambio` |
+| Algo que se ve | Jay: `hjay-identidad-visual`, `hjay-verificacion-visual` |
+| La Action, Pages o publicar | Roy: `hroy-deploy` |
+| Código con tests, o un test en rojo | Duck: `hduck-prueba-cambio`, `hduck-test-en-rojo` |
+| Cifrado, la clave o qué días se publican | Julia: `hjulia-revision-cambio` |
+| El formato de `dia.json` o de `indice.json` | Gary: `hgary-cambio-datos` |
 
-**Invocarlos no alcanza: cada uno tiene que actuar.** Paul define alcance y
-contrato con lo ya construido; Bob señala qué contratos técnicos no se
-pueden romper; Jay implementa o da su opinión de diseño/UX; Roy marca
-implicancias de infra/deploy; Duck verifica con evidencia propia (grep,
-lectura de código, tests corridos); Julia revisa superficie de seguridad;
-Gary confirma impacto (o no) en los datos guardados, nombrando quién lee lo
-que cambia. En tareas de un solo dominio el aporte de los demás puede ser
-breve, pero real. Los ajustes chicos siguientes dentro de la misma tarea no
-re-invocan a los 7.
+En la bitácora, cada cambio de fondo lleva una línea **Procedimientos:** con
+los que se usaron de verdad y qué encontró cada uno. Si no se usó ninguno, se
+dice.
 
 ### Skill complementario: hjay-identidad-visual
 
@@ -112,7 +117,7 @@ puntual.
 ### Skill complementario: convenciones-tecnicas
 
 Catálogo por tema de cuidados de este proyecto aprendidos a los golpes.
-Arranca vacío. Cuando se corrija un bug o se establezca un cuidado
+Cuando se corrija un bug o se establezca un cuidado
 reutilizable, sumarlo ahí antes de cerrar.
 
 ## El proyecto
@@ -124,7 +129,8 @@ reutilizable, sumarlo ahí antes de cerrar.
   (DEC-001).
 - **Nunca subir `contenido/` ni `.clave`:** el repo es público y ahí está el
   contenido en claro. Al repo va solo `cifrado/`. Antes de cada commit, revisar
-  que `git status` no muestre nada de esas dos rutas.
+  que `git status` no muestre nada de esas dos rutas (además lo frena la
+  guardia).
 - Nunca leer ni mostrar el contenido de `contenido/` más allá de lo que pida la
   tarea: es personal de Franco y Noelia.
 - Verificación: `npm test` y, si es visual, `npm run ejemplo` en el navegador (celu

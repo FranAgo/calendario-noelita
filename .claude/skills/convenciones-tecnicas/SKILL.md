@@ -51,7 +51,7 @@ puntual):
 Todo esto antes de cerrar la sesión, mismo criterio que la bitácora y el
 backlog.
 
-No es uno de los 7 ingenieros ni un reemplazo del roll-call: es
-referencia que cualquiera de ellos aplica al implementar. No es un manual
+No es uno de los 7 ingenieros: es referencia que cualquiera de ellos
+aplica al implementar. No es un manual
 de estilo general: solo entra un cuidado que salió de un bug o un error
 real de este proyecto.

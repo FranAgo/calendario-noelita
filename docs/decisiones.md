@@ -81,3 +81,13 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Decisión: `"tema"` en el día, validado contra una lista (`TEMAS` en `scripts/lib/contenido.js` y en `sitio/app.js`), copiado a `indice.json` como `temas: { "6": "deltarune" }`.
 - Motivo: la estrella y la ceremonia se pueden tematizar antes de abrir, sin descargas de más. Lo que se publica es solo el nombre del tema de un día que ya se publicó, así que no adelanta nada. La lista cerrada evita que un valor raro termine en un nombre de clase.
 - Reabrir si: un tema necesita más datos antes de abrir que un nombre (por ejemplo, colores propios por día).
+
+## DEC-009 — Ingenieros según el tema y controles automáticos para lo crítico
+- Fecha: 2026-12-30
+- Estado: Aceptada
+- Contexto: Franco preguntó si los ingenieros y las skills se cumplen o están de decoración. En los registros hay rastro de las pruebas, las decisiones y el backlog, pero ningún aporte de los 7 ingenieros, que `CLAUDE.md` pedía invocar en cada cambio de fondo. Y nada obligaba a cumplir ninguna regla.
+- Opciones consideradas: (1) dejar el roll-call y exigir que quede registrado; (2) sacar a los ingenieros; (3) usar solo el procedimiento del tema que toca el cambio y pasar a un hook lo que no puede fallar.
+- Decisión: opción 3. `.claude/hooks/guardia.js` bloquea subir `contenido/`, `.clave` o `.env` y pide confirmación antes de publicar. La bitácora anota qué procedimientos se usaron.
+- Motivo: los 7 son el mismo modelo con distinta consigna (`docs/skills/METODOLOGIA.md`, sección 13) y son demasiados para una página estática. Lo que no se puede deshacer, como publicar algo privado en un repo público, no puede depender de que Claude se acuerde.
+- Límite: la guardia lee el texto del comando y solo cubre lo que corre Claude; no los comandos escritos a mano ni un script que haga el push por dentro.
+- Reabrir si: la guardia frena comandos normales seguido, o el proyecto crece y un cambio necesita varios roles de forma habitual.
