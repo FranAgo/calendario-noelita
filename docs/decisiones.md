@@ -93,7 +93,7 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 
 ## DEC-011 — Un día se puede cerrar sin la clave, con una clave pública
 - Fecha: 2026-12-30
-- Estado: Propuesta (falta el OK de Franco para publicarla)
+- Estado: Aceptada
 - Contexto: Franco estaba fuera de su casa y quería cargar días desde una sesión en la nube. La clave está solo en su PC y como secreto de la Action, y el repo es público.
 - Opciones consideradas: esperar a la PC; cargar la clave en el entorno de la nube (queda en texto plano fuera de la PC); hacer que la Action muestre una clave pública derivada de la clave, con la que se cierra pero no se abre.
 - Decisión: clave pública (X25519 derivada con HKDF, AES-256-GCM por día). Formato `CAL2`, que convive con `CAL1`: lo ya cifrado no cambia.
