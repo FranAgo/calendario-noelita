@@ -22,9 +22,9 @@
   // Tema de cada día publicado (viene en indice.json): cambia la estrella del
   // cielo, la ceremonia y la carta. Solo se usan los que la página conoce,
   // porque terminan en nombres de clase.
-  var TEMAS = ['deltarune', 'mundial', 'lujan'];
+  var TEMAS = ['deltarune', 'mundial', 'lujan', 'amor'];
   // Dibujo de la estrella según el tema (en el cielo y en la ceremonia).
-  var ESTRELLA_DE_TEMA = { deltarune: 'i-guardado', mundial: 'i-estrella-arg', lujan: 'i-estrella-lujan' };
+  var ESTRELLA_DE_TEMA = { deltarune: 'i-guardado', mundial: 'i-estrella-arg', lujan: 'i-estrella-lujan', amor: 'i-estrella-amor' };
   // Dibujo del sello de la carta según el tema.
   var SELLO_DE_TEMA = { deltarune: 'i-alma', mundial: 'i-pelota', lujan: 'i-cruz' };
   // Temas con canción en la ceremonia (dias/NN/ceremonia.mp3).
@@ -1037,7 +1037,261 @@
     return panel;
   }
 
+  // Corazones que suben, cada uno con su lugar, tamaño y ritmo.
+  function corazonesQueSuben(capa, cantidad) {
+    for (var i = 0; i < cantidad; i++) {
+      var c = icono('i-corazon-lleno', 'amor-sube');
+      c.style.setProperty('--x', (4 + (i * 61.8) % 92).toFixed(1) + '%');
+      c.style.setProperty('--tam', (10 + (i * 7) % 15) + 'px');
+      c.style.setProperty('--dur', (6 + (i * 1.7) % 5).toFixed(1) + 's');
+      // Demora negativa: al abrir ya hay corazones por todo el alto.
+      c.style.setProperty('--demora', (-(i * 2.3) % 11).toFixed(1) + 's');
+      capa.appendChild(c);
+    }
+  }
+  // Avisa una sola vez, cuando el nodo entra en pantalla.
+  function alVer(nodo, umbral, hacer) {
+    if (!('IntersectionObserver' in window) || reducirMovimiento) { hacer(); return; }
+    var obs = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) { if (e.isIntersecting) { obs.disconnect(); hacer(); } });
+    }, { threshold: umbral });
+    obs.observe(nodo);
+  }
+
+  // Texto sushi: la foto arranca tapada por seis piezas. Cada toque se come
+  // una; cuando no queda ninguna aparece lo marcado con *...* como cartel.
+  function textoSushi(b, base) {
+    var panel = el('div', 'b-sushi');
+    var partes = String(b.texto).split(/\*([^*\n]+)\*/);
+    if (partes[0].trim()) panel.appendChild(el('p', 'b-texto sus-texto', partes[0].trim()));
+    var tabla = el('div', 'sus-tabla');
+    tabla.appendChild(fotoSuelta('sus-foto', b.foto, base));
+    var piezas = ['salmon', 'maki', 'palta', 'sesamo', 'atun', 'hot'];
+    var quedan = piezas.length;
+    var pie = el('div', 'sus-pie');
+    var cuantas = el('p', 'sus-cuantas');
+    cuantas.setAttribute('role', 'status');
+    function contar() { cuantas.textContent = quedan === piezas.length ? 'Tocá los sushis para comerlos' : quedan === 1 ? 'Queda uno' : 'Quedan ' + quedan; }
+    contar();
+    piezas.forEach(function (nombre, i) {
+      var t = el('button', 'sus-pieza');
+      t.type = 'button';
+      t.style.setProperty('--n', i);
+      t.setAttribute('aria-label', 'Comer el sushi ' + (i + 1));
+      t.appendChild(icono('i-sushi-' + nombre));
+      var nam = el('span', 'sus-nam', 'ñam');
+      nam.setAttribute('aria-hidden', 'true');
+      t.appendChild(nam);
+      t.addEventListener('click', function () {
+        if (t.disabled) return;
+        t.disabled = true;
+        t.classList.add('sus-pieza--comida');
+        quedan--;
+        if (quedan) { contar(); sonido.tecla(); return; }
+        panel.classList.add('b-sushi--listo');
+        cuantas.textContent = '';
+        sonido.reabrir();
+      });
+      tabla.appendChild(t);
+    });
+    panel.appendChild(tabla);
+    pie.appendChild(cuantas);
+    if (partes[1]) {
+      var cartel = el('p', 'sus-cartel');
+      ['izq', 'der'].forEach(function (lado, k) {
+        if (k) cartel.appendChild(el('strong', null, partes[1] + (partes[2] || '').trim()));
+        var farol = el('i', 'sus-farol sus-farol--' + lado);
+        farol.setAttribute('aria-hidden', 'true');
+        cartel.appendChild(farol);
+      });
+      pie.appendChild(cartel);
+    }
+    panel.appendChild(pie);
+    return panel;
+  }
+
+  // Pila "calculadora": la foto sale en la pantalla y se cambia con las
+  // teclas de su número, o con el igual (la siguiente).
+  function calculadora(fotos, base) {
+    var calcu = el('div', 'b-calcu');
+    var pantalla = el('div', 'cal-pantalla');
+    var linea = el('p', 'cal-linea');
+    linea.appendChild(el('span', null, 'Tocá las teclas'));
+    var cuenta = el('b');
+    linea.appendChild(cuenta);
+    pantalla.appendChild(linea);
+    var visor = el('div', 'cal-visor');
+    var figuras = fotos.map(function (f) {
+      var fig = fotoSuelta('cal-foto', f.archivo, base);
+      fig.querySelector('img').alt = f.pie || '';
+      visor.appendChild(fig);
+      return fig;
+    });
+    pantalla.appendChild(visor);
+    calcu.appendChild(pantalla);
+    var adorno = el('div', 'cal-chicas');
+    adorno.setAttribute('aria-hidden', 'true');
+    ['sen', 'cos', 'tan', 'log', 'x²', '√'].forEach(function (t) { adorno.appendChild(el('span', null, t)); });
+    calcu.appendChild(adorno);
+    var teclas = el('div', 'cal-teclas');
+    var numeros = [];
+    var actual = 0;
+    function mostrar(k) {
+      actual = k;
+      figuras.forEach(function (fig, i) {
+        fig.classList.toggle('cal-foto--ve', i === k);
+        fig.setAttribute('aria-hidden', String(i !== k));
+        numeros[i].setAttribute('aria-pressed', String(i === k));
+      });
+      cuenta.textContent = (k + 1) + ' / ' + fotos.length;
+    }
+    fotos.forEach(function (f, i) {
+      var t = el('button', 'cal-tecla', String(i + 1));
+      t.type = 'button';
+      t.setAttribute('aria-label', 'Ver la foto ' + (i + 1));
+      t.addEventListener('click', function () { sonido.tecla(); mostrar(i); });
+      numeros.push(t);
+      teclas.appendChild(t);
+    });
+    var igual = el('button', 'cal-tecla cal-tecla--igual', '=');
+    igual.type = 'button';
+    igual.setAttribute('aria-label', 'Ver la foto siguiente');
+    igual.addEventListener('click', function () { sonido.tecla(); mostrar((actual + 1) % fotos.length); });
+    teclas.appendChild(igual);
+    calcu.appendChild(teclas);
+    mostrar(0);
+    return calcu;
+  }
+
+  // Texto apunte: hoja cuadriculada de cuaderno. Lo marcado con *...* se
+  // resalta con fibrón y lo marcado con ~...~ cae como un sello.
+  function textoApunte(texto) {
+    var hoja = el('div', 'b-apunte');
+    var p = el('p', 'apu-texto');
+    String(texto).split(/(\*[^*\n]+\*|~[^~\n]+~)/).forEach(function (parte) {
+      if (!parte) return;
+      var marca = parte.length > 2 && parte.charAt(0) === parte.charAt(parte.length - 1) ? parte.charAt(0) : '';
+      if (marca === '*') p.appendChild(el('mark', 'apu-fibron', parte.slice(1, -1)));
+      else if (marca === '~') hoja.dataset.sello = parte.slice(1, -1);
+      else p.appendChild(document.createTextNode(parte));
+    });
+    hoja.appendChild(p);
+    if (hoja.dataset.sello) hoja.appendChild(el('p', 'apu-sello', hoja.dataset.sello));
+    alVer(hoja, 0.6, function () { hoja.classList.add('b-apunte--ve'); });
+    return hoja;
+  }
+
+  // Pila "hilo": el hilo rojo del destino. Las fotos van una abajo de la otra,
+  // cosidas, y el hilo se dibuja de una a la siguiente a medida que se baja.
+  // El último tramo termina en el centro, donde arranca el bloque que sigue.
+  function hiloRojo(fotos, base) {
+    var caja = el('div', 'b-hilo');
+    function tramo(desde, hasta) {
+      var svg = svgEl('svg', { viewBox: '0 0 300 74', 'class': 'hil-tramo', 'aria-hidden': 'true' });
+      var m = (desde + hasta) / 2;
+      var s = hasta >= desde ? 1 : -1;
+      // Baja, hace un rulo en el medio y llega derecho.
+      var d = 'M' + desde + ' 0C' + desde + ' 44 ' + (m + 34 * s) + ' 66 ' + (m + 36 * s) + ' 38C' + (m + 37 * s) + ' 16 ' + (m - 8 * s) + ' 16 ' + (m - 4 * s) + ' 40C' + (m - 1 * s) + ' 58 ' + hasta + ' 50 ' + hasta + ' 74';
+      svg.appendChild(svgEl('path', { d: d, pathLength: 1 }));
+      caja.appendChild(svg);
+      alVer(svg, 0.5, function () { svg.classList.add('hil-tramo--ve'); });
+    }
+    tramo(150, 117);
+    fotos.forEach(function (f, i) {
+      var lado = i % 2 ? 'der' : 'izq';
+      var fig = fotoSuelta('hil-foto hil-foto--' + lado, f.archivo, base);
+      fig.querySelector('img').alt = f.pie || '';
+      if (f.pie) fig.appendChild(el('figcaption', null, f.pie));
+      fig.appendChild(icono('i-corazon-lleno', 'hil-nudo'));
+      caja.appendChild(fig);
+      alVer(fig, 0.25, function () { fig.classList.add('hil-foto--ve'); });
+      tramo(i % 2 ? 183 : 117, i === fotos.length - 1 ? 150 : i % 2 ? 117 : 183);
+    });
+    return caja;
+  }
+
+  // Texto amor: las palabras llegan de a una (cada vez que una se repite, sale
+  // más grande) y lo marcado con ~...~ va adentro de un corazón que se llena
+  // hasta arriba y estalla en corazoncitos. Arranca cuando se ve; tocar el
+  // corazón lo hace estallar de nuevo.
+  function textoAmor(texto) {
+    var panel = el('div', 'b-amor');
+    var fondo = el('span', 'amor-fondo');
+    fondo.setAttribute('aria-hidden', 'true');
+    corazonesQueSuben(fondo, 9);
+    panel.appendChild(fondo);
+    var partes = String(texto).split(/~([^~\n]+)~/);
+    var veces = {};
+    var orden = 0;
+    function renglon(t) {
+      if (!t || !t.trim()) return;
+      var p = el('p', 'b-texto amor-texto');
+      t.trim().split(/\s+/).forEach(function (palabra, i) {
+        if (i) p.appendChild(document.createTextNode(' '));
+        var clave = palabra.toLowerCase().replace(/[.,;:!?¡¿]/g, '');
+        // Las cortas (de, un, y) no cuentan como repetidas.
+        veces[clave] = clave.length > 3 ? (veces[clave] || 0) + 1 : 1;
+        var s = el('span', 'amor-palabra', palabra);
+        s.style.setProperty('--n', orden++);
+        s.style.setProperty('--vez', Math.min(veces[clave], 4) - 1);
+        p.appendChild(s);
+      });
+      panel.appendChild(p);
+    }
+    renglon(partes[0]);
+    if (partes[1]) {
+      var corazon = el('button', 'amor-corazon');
+      corazon.type = 'button';
+      corazon.style.setProperty('--n', orden);
+      orden += 8;
+      corazon.appendChild(corazonQueSeLlena());
+      corazon.appendChild(el('span', 'amor-adentro', partes[1]));
+      for (var i = 0; i < 16; i++) {
+        var c = icono('i-corazon-lleno', 'amor-estalla');
+        var angulo = (i / 16) * Math.PI * 2;
+        var lejos = 105 + (i * 37) % 60;
+        c.style.setProperty('--dx', (Math.cos(angulo) * lejos).toFixed(0) + 'px');
+        c.style.setProperty('--dy', (Math.sin(angulo) * lejos).toFixed(0) + 'px');
+        c.style.setProperty('--tam', (12 + (i * 5) % 13) + 'px');
+        corazon.appendChild(c);
+      }
+      corazon.addEventListener('click', function () {
+        if (reducirMovimiento) return;
+        corazon.classList.remove('amor-corazon--otra');
+        void corazon.offsetWidth;
+        corazon.classList.add('amor-corazon--otra');
+      });
+      panel.appendChild(corazon);
+      renglon(partes.slice(2).join(' '));
+    }
+    alVer(panel, 0.4, function () { panel.classList.add('b-amor--vive'); });
+    return panel;
+  }
+  function corazonQueSeLlena() {
+    var FORMA = 'M50 90C50 90 8 63 8 35C8 20 19 11 31 11C40 11 47 16 50 24C53 16 60 11 69 11C81 11 92 20 92 35C92 63 50 90 50 90Z';
+    var svg = svgEl('svg', { viewBox: '0 0 100 100', 'class': 'amor-vaso', 'aria-hidden': 'true' });
+    var recorte = svgEl('clipPath', { id: 'amor-recorte' });
+    recorte.appendChild(svgEl('path', { d: FORMA }));
+    svg.appendChild(recorte);
+    svg.appendChild(svgEl('path', { d: FORMA, fill: 'rgba(255, 205, 220, 0.12)' }));
+    var adentro = svgEl('g', { 'clip-path': 'url(#amor-recorte)' });
+    var nivel = svgEl('g', { 'class': 'amor-nivel' });
+    // Dos olas del ancho de dos corazones: se corren un período y repiten.
+    nivel.appendChild(svgEl('path', { 'class': 'amor-ola amor-ola--atras', d: 'M-100 9Q-87.5 3-75 9T-50 9T-25 9T0 9T25 9T50 9T75 9T100 9T125 9V120H-100Z', fill: '#ff8fb0' }));
+    nivel.appendChild(svgEl('path', { 'class': 'amor-ola', d: 'M-100 11Q-87.5 17-75 11T-50 11T-25 11T0 11T25 11T50 11T75 11T100 11T125 11V120H-100Z', fill: 'url(#g-amor-lleno)' }));
+    adentro.appendChild(nivel);
+    svg.appendChild(adentro);
+    svg.appendChild(svgEl('path', { d: FORMA, fill: 'none', stroke: '#ffd9e3', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+    svg.appendChild(svgEl('path', { d: 'M17 36C17 26 23 20 31 19.5', fill: 'none', stroke: '#fff', 'stroke-opacity': 0.7, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+    return svg;
+  }
+
   function bloque(b, base) {
+    if (b.tipo === 'texto' && b.estilo === 'amor') return textoAmor(b.texto);
+    if (b.tipo === 'texto' && b.estilo === 'sushi') return textoSushi(b, base);
+    if (b.tipo === 'texto' && b.estilo === 'apunte') return textoApunte(b.texto);
+    if (b.tipo === 'pila' && b.marco === 'calculadora') return calculadora(b.fotos, base);
+    if (b.tipo === 'pila' && b.marco === 'hilo') return hiloRojo(b.fotos, base);
     if (b.tipo === 'texto' && b.estilo === 'taller') return textoTaller(b, base);
     if (b.tipo === 'texto' && b.estilo === 'lujan') return textoLujan(b, base);
     if (b.tipo === 'formacion') return formacion(b);
@@ -1533,6 +1787,7 @@
     cerForma.setAttribute('href', '#' + dibujoDe(tema));
     if (tema === 'mundial') { decorarEstadio(enCeremonia); return null; }
     if (tema === 'lujan') { decorarLujan(enCeremonia); return null; }
+    if (tema === 'amor') { corazonesQueSuben(cerTema, 18); return null; }
     if (tema !== 'deltarune') return null;
     cerTema.appendChild(el('span', 'cer-cuadricula'));
     // El emblema va arriba de todo, en la columna de la escena (así nunca
@@ -1632,6 +1887,7 @@
     var deltarune = c.tema === 'deltarune';
     var mundial = c.tema === 'mundial';
     var lujan = c.tema === 'lujan';
+    var amor = c.tema === 'amor';
     if (mundial) cortarMusica(500);
     // La canción se va de a poco debajo de las campanas.
     if (lujan) cortarMusica(2200);
@@ -1646,7 +1902,7 @@
       if (deltarune) { pixeles(cx, cy, 56); return; }
       if (mundial) { confeti(cx, cy); return; }
       if (lujan) bandada(cx, cy);
-      estallido(cx, cy, final ? 96 : 70, final, { capa: cerEfectos, alcance: Math.max(innerWidth, innerHeight) * 0.42, cosmico: true });
+      estallido(cx, cy, final || amor ? 96 : 70, final || amor, { capa: cerEfectos, alcance: Math.max(innerWidth, innerHeight) * 0.42, cosmico: true });
       fugaces(cx, cy, final ? 18 : 12);
     }, 480);
     var espera = new Promise(function (ok) { setTimeout(ok, deltarune ? 1900 : mundial ? 1300 : lujan ? 1600 : 900); });

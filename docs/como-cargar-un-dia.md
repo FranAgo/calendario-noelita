@@ -105,6 +105,22 @@ solas al llegar. Una pila con `"marco": "lujan"` lleva marcos de vitral. Un text
 `"estilo": "taller"` muestra un auto roto al costado de la ruta, a él arreglándolo
 y a ella mirando preocupada; acepta `"foto"` (sale cuadrada).
 
+Un día con `"tema": "amor"` sale en una noche rosada: la estrella es un corazón que
+late, en la ceremonia suben corazones y la carta es rosada. No lleva canción. Sus
+piezas (sirven también sin el tema):
+- Texto `"estilo": "sushi"` con `"foto"` (obligatoria, sale en 4:3): la foto arranca
+  tapada por seis piezas que se comen al tocarlas; al terminar aparece como cartel
+  lo que va entre `*...*`.
+- Pila `"marco": "calculadora"`: la foto sale en la pantalla (4:3) y se cambia con las
+  teclas de su número o con el igual.
+- Texto `"estilo": "apunte"`: hoja cuadriculada; `*...*` se resalta con fibrón y
+  `~...~` cae como un sello.
+- Pila `"marco": "hilo"`: fotos cosidas una abajo de la otra, unidas por un hilo rojo
+  que se dibuja al bajar. El hilo termina en el bloque que sigue.
+- Texto `"estilo": "amor"`: las palabras llegan de a una (las repetidas, cada vez más
+  grandes) y lo que va entre `~...~` (una palabra corta) aparece adentro de un
+  corazón que se llena y estalla.
+
 Una pila puede llevar `"sonido": "paso.mp3"`: un audio del día que suena cada vez
 que se pasa de foto (solo en esa pila; reemplaza el sonidito de 8 bits del marco
 deltarune). Recortarle el silencio del principio, o se siente tarde.

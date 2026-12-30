@@ -17,15 +17,15 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune', 'mundial', 'lujan', 'taller'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune', 'mundial', 'lujan', 'taller', 'amor', 'sushi', 'apunte'];
 // Estilos de texto que aceptan una foto adentro del recuadro.
-const ESTILOS_CON_FOTO = ['lofi', 'deltarune', 'lujan', 'taller'];
+const ESTILOS_CON_FOTO = ['lofi', 'deltarune', 'lujan', 'taller', 'sushi'];
 const MARCOS_DE_VIDEO = ['polaroid', 'telon', 'tabla'];
-const MARCOS_DE_PILA = ['patrio', 'deltarune', 'mundial', 'lujan'];
+const MARCOS_DE_PILA = ['patrio', 'deltarune', 'mundial', 'lujan', 'calculadora', 'hilo'];
 // Tema de todo el día: cambia la estrella del cielo, la ceremonia y la carta.
 // Va al índice publicado (que la página lee antes de abrir), así que solo se
 // aceptan valores de esta lista: la página los usa como nombre de clase.
-const TEMAS = ['deltarune', 'mundial', 'lujan'];
+const TEMAS = ['deltarune', 'mundial', 'lujan', 'amor'];
 // Temas con canción en la ceremonia. El nombre es fijo porque tiene que
 // arrancar en el mismo toque: si la página esperara a leer el nombre en
 // dia.json, el celu ya no la dejaría sonar.
@@ -109,6 +109,8 @@ function validarDia(n, archivos) {
       // Solo http(s): un "javascript:" en un enlace correría código en la página.
       if (typeof b.url !== 'string' || !/^https?:\/\//i.test(b.url)) errores.push(`${q}: "url" tiene que empezar con https://`);
     }
+    // Las piezas de sushi tapan una foto: sin foto no hay nada que descubrir.
+    if (b.estilo === 'sushi' && b.foto === undefined) errores.push(`${q}: el estilo sushi necesita "foto"`);
     // Marco del video (polaroid si no se dice nada) o de la pila (patrio).
     const marcoOk = (b.tipo === 'video' && MARCOS_DE_VIDEO.includes(b.marco)) || (b.tipo === 'pila' && MARCOS_DE_PILA.includes(b.marco));
     if (b.marco !== undefined && !marcoOk) {

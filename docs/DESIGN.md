@@ -122,3 +122,22 @@ La basílica de noche, activado con `"tema": "lujan"`.
 - Piezas: texto `lujan` (manto, con portal que se abre si lleva foto o la Virgen si
   no), pila `lujan` (vitral con rosetón detrás) y texto `taller` (escena del auto).
 - Dibujos propios en `sitio/index.html`.
+
+## Tema de un día: amor (día 9)
+
+Noche rosada, activado con `"tema": "amor"`. Franco pidió que nada fuera reciclado de
+otros días y que la frase final fuera lo que más destaca.
+
+- Colores: rosa `#ff9dbb`, frutilla `#ee3f6f`, bordó `#a90f3d`, hilo `#cf1f45`, título
+  `#97183c`, noche `#7a2148` a `#12061a`, papel `#fdf1ef` a `#f8dfe0`.
+- La estrella es un corazón con un destello adentro: late, nunca gira. En la
+  ceremonia suben corazones por detrás del título y del botón.
+- Sushi: panel petróleo con olas japonesas (seigaiha), tabla de pizarra con borde de
+  madera y seis piezas dibujadas; al final, cartel rojo entre dos faroles.
+- Calculadora: cuerpo claro, pantalla verde de LCD con la foto, tecla elegida en
+  frutilla y el igual en azul. Teclas de 48 px de alto.
+- Apunte: hoja cuadriculada con margen rojo, letra Caveat, fibrón amarillo y sello.
+- Hilo rojo: fotos con costura punteada, alternadas a izquierda y derecha, y un hilo
+  con un rulo entre una y otra que se dibuja al bajar.
+- Frase final: corazón que se llena con dos olas en 2,3 s, la palabra adentro en
+  Parisienne y un estallido de corazoncitos. Tocarlo lo repite.

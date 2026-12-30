@@ -207,3 +207,27 @@
   `overflow: hidden`. Medir `scrollWidth` contra `clientWidth` de `.carta-cuerpo`.
 - **Por qué:** el rosetón del día 8 daba 440 px en 360 (2026-12-30).
 - **Dónde está bien:** `.luj-roseton` en `sitio/estilos.css`.
+
+## Lo que entra de costado ensancha la carta aunque no se vea
+
+- **Qué cuidar:** un elemento con `opacity: 0` corrido con `translateX` hacia la
+  derecha igual suma al ancho y la carta se desplaza de costado hasta que
+  aparece. Que entre desde abajo (`translateY`). Medir `scrollWidth` contra
+  `clientWidth` recién abierta la carta, antes de bajar: después ya no se nota.
+- **Por qué:** las fotos del hilo del día 9 daban 368 px en 345 (2026-12-30).
+- **Dónde está bien:** `.hil-foto` en `sitio/estilos.css`.
+
+## Una grilla con alto fijo y dibujos adentro: filas `minmax(0, 1fr)`
+
+- **Qué cuidar:** con `1fr` solo, el alto del SVG estira la primera fila y la
+  segunda queda cortada por el `overflow: hidden`.
+- **Por qué:** las piezas de sushi del día 9 (2026-12-30).
+- **Dónde está bien:** `.sus-tabla` en `sitio/estilos.css`.
+
+## Mostrarle un día a Franco cuando está en el celu
+
+- **Qué cuidar:** desde el celu no llega a `localhost`. Mandarle un HTML único: el
+  CSS y los scripts adentro, `fetch` reemplazado por los JSON del día y las fotos
+  como `data:` (achicadas a 1000 px). Guardarlo en `contenido/vistas/`, que no se
+  sube, y probarlo abierto como `file://`.
+- **Por qué:** así revisó la estrella 9 (2026-12-30).

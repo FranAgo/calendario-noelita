@@ -306,6 +306,26 @@ test('lo lujan vale como estilo de texto y marco de pila, y "taller" como estilo
   assert.strictEqual(con({ tipo: 'texto', estilo: 'taller', texto: 'hola', foto: 'no-esta.jpg' }).length, 1);
 });
 
+test('el tema amor vale sin canción, y sus piezas (amor, sushi, apunte, calculadora, hilo) solo donde van', () => {
+  const con = (bloque, dia = {}) => validarDia(9, new Map([
+    ['dia.json', Buffer.from(JSON.stringify({ titulo: 'X', bloques: [bloque], ...dia }))],
+    ['a.jpg', Buffer.from('x')], ['b.jpg', Buffer.from('x')]
+  ]));
+  const fotos = [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }];
+  const texto = { tipo: 'texto', estilo: 'amor', texto: 'hola' };
+  assert.deepStrictEqual(con(texto, { tema: 'amor' }), []);
+  assert.strictEqual(con(texto, { tema: 'amor', cancion: 'Una canción' }).length, 1);
+  assert.strictEqual(con({ ...texto, foto: 'a.jpg' }).length, 1);
+  assert.strictEqual(con({ tipo: 'cupon', estilo: 'amor', texto: 'hola' }).length, 1);
+  assert.deepStrictEqual(con({ tipo: 'texto', estilo: 'apunte', texto: 'hola' }), []);
+  assert.deepStrictEqual(con({ tipo: 'texto', estilo: 'sushi', texto: 'hola', foto: 'a.jpg' }), []);
+  assert.strictEqual(con({ tipo: 'texto', estilo: 'sushi', texto: 'hola' }).length, 1);
+  for (const marco of ['calculadora', 'hilo']) {
+    assert.deepStrictEqual(con({ tipo: 'pila', marco, fotos }), []);
+    assert.strictEqual(con({ tipo: 'texto', estilo: marco, texto: 'hola' }).length, 1);
+  }
+});
+
 test('el contenido de ejemplo del repo es válido', () => {
   for (let n = 1; n <= 30; n++) {
     const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));

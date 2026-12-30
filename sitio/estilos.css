@@ -3082,6 +3082,332 @@ body {
 }
 .b-pila-envoltura--lujan .b-pila-foto img { border-radius: 1px; box-shadow: 0 0 0 2px #15131f, 0 0 0 3.5px var(--luj-claro); }
 
+/* ---------- Tema de un día: amor ----------
+   Noche rosada: la estrella es un corazón que late (nunca gira), en la
+   ceremonia suben corazones y la carta va en papel rosado. */
+.estrella--amor.estrella--disponible .estrella-forma { filter: drop-shadow(0 0 6px rgba(255, 120, 160, 0.95)); }
+.estrella--amor .estrella-forma { animation: latir-estrella 2.4s ease-in-out infinite; }
+.estrella--amor.estrella--abierta:hover .estrella-forma { transform: scale(1.2); }
+.estrella--amor .estrella-halo { background: radial-gradient(circle, rgba(255, 150, 180, 0.55), rgba(238, 63, 111, 0.2) 48%, transparent 70%); }
+.estrella--amor.estrella--hoy::before, .estrella--amor.estrella--hoy::after { border-color: rgba(255, 157, 187, 0.8); }
+
+.ceremonia--amor::backdrop { background: radial-gradient(ellipse at 50% 46%, #7a2148, #3d1030 45%, #12061a 84%); backdrop-filter: none; }
+.ceremonia--amor .cer-nebulosa { display: none; }
+.ceremonia--amor .cer-forma { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); filter: drop-shadow(0 0 16px rgba(255, 110, 155, 0.85)); animation: b-latido 1.8s ease-in-out infinite; }
+.ceremonia--amor .cer-halo { background: radial-gradient(circle, rgba(255, 205, 220, 0.6), rgba(255, 110, 155, 0.24) 42%, transparent 70%); }
+.ceremonia--amor .cer-rayos { background: repeating-conic-gradient(rgba(255, 190, 210, 0.24) 0deg 1.6deg, transparent 1.6deg 12deg); }
+.ceremonia--amor .cer-orbita i { background: #ffd9e3; box-shadow: 0 0 8px 2px rgba(255, 130, 165, 0.9); }
+.ceremonia--amor .cer-abrir { border-color: #ff9dbb; background: linear-gradient(180deg, #d93a68, #a3183f); color: #fff3f0; box-shadow: 0 0 22px rgba(255, 90, 140, 0.45); }
+.ceremonia--amor .cer-abrir:hover { background: linear-gradient(180deg, #e44d79, #b52049); }
+.ceremonia--amor .cer-abrir::after { border-color: #ff9dbb; }
+.ceremonia--amor.ceremonia--abre .cer-estrella { animation-name: luj-carga; }
+.ceremonia--amor .cer-luz { background: radial-gradient(circle, #fff 0%, #ffeef2 24%, rgba(255, 157, 187, 0.75) 44%, rgba(238, 63, 111, 0.3) 62%, transparent 72%); }
+.ceremonia--amor .cer-onda { border-color: #ff9dbb; box-shadow: 0 0 18px rgba(255, 90, 140, 0.8); }
+.ceremonia--amor .cer-tema { overflow: hidden; }
+/* Los corazones pasan por detrás del título, la estrella y el botón. */
+.ceremonia--amor .cer-escena { position: relative; z-index: 1; }
+
+/* Corazones que suben: la caja ocupa el alto entero y se corre en % de sí
+   misma, así alcanza con animar transform y opacity. */
+.amor-sube {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: var(--tam);
+  height: 100%;
+  margin-left: calc(var(--tam) / -2);
+  color: #ff8fb0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: amor-subir var(--dur) var(--demora) linear infinite;
+}
+@keyframes amor-subir {
+  0% { transform: translate(0, 55%); opacity: 0; }
+  15% { opacity: 0.75; }
+  50% { transform: translate(9px, 0); }
+  80% { opacity: 0.6; }
+  100% { transform: translate(-5px, -55%); opacity: 0; }
+}
+.amor-fondo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+.dia--amor .carta {
+  border-color: #e58aa4;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #fffafa 0%, rgba(255, 250, 250, 0) 70%),
+    linear-gradient(180deg, #fdf1ef, #f8dfe0);
+  box-shadow: 0 0 0 5px rgba(255, 157, 187, 0.12), 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 70px rgba(255, 120, 160, 0.3);
+}
+.dia--amor .carta-titulo { color: #97183c; }
+
+/* Sushi: foto tapada por seis piezas sobre una tabla de pizarra. */
+.b-sushi {
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 22px 16px 18px;
+  border-radius: 16px;
+  /* Olas japonesas (seigaiha): círculos concéntricos en dos filas corridas. */
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 7px, rgba(160, 214, 214, 0.13) 7px 8px, transparent 8px 12px, rgba(160, 214, 214, 0.13) 12px 13px, transparent 13px 17px, rgba(160, 214, 214, 0.13) 17px 18px, transparent 18px) 0 0 / 36px 18px,
+    linear-gradient(170deg, #17444c, #0c2830);
+  box-shadow: inset 0 0 0 1px rgba(160, 214, 214, 0.3), 0 8px 22px rgba(12, 40, 48, 0.3);
+}
+.sus-texto { margin: 0 6px 16px; color: #f7f1e4; text-align: center; text-wrap: balance; }
+.sus-tabla {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0): sin eso, el alto del dibujo estira la fila y corta la de abajo. */
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 0 0 5px #6d4426, 0 0 0 6px #8a5a35, 0 10px 20px 4px rgba(0, 0, 0, 0.35);
+}
+.sus-foto { position: absolute; inset: 0; margin: 0; }
+.sus-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sus-pieza {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* 1px de más para que no se vea la foto entre pieza y pieza. */
+  box-shadow: 0 0 0 1px #2b2f33;
+  background: linear-gradient(145deg, #33383d, #24282c);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 400ms 160ms ease, opacity 420ms 180ms ease;
+}
+.sus-pieza svg { position: absolute; inset: 5%; width: 90%; height: 90%; animation: sus-tienta 4.8s calc(var(--n) * 0.8s + 1.5s) ease-in-out infinite; }
+@keyframes sus-tienta { 0%, 14%, 100% { transform: none; } 4% { transform: rotate(-7deg) scale(1.05); } 9% { transform: rotate(7deg) scale(1.05); } }
+.sus-pieza:focus-visible { outline: 3px solid #ffd77a; outline-offset: -5px; z-index: 1; }
+.sus-pieza--comida { opacity: 0; pointer-events: none; }
+.sus-pieza--comida svg { animation: sus-comer 420ms ease-in both; }
+@keyframes sus-comer { 30% { transform: scale(1.22); } to { transform: translateY(-16px) scale(0) rotate(40deg); } }
+.sus-nam { position: absolute; color: #ffe3a0; font: 600 1.9rem/1 "Caveat", var(--serif); opacity: 0; pointer-events: none; }
+.sus-pieza--comida .sus-nam { animation: sus-nam 600ms ease-out both; }
+@keyframes sus-nam { 0% { opacity: 0; transform: scale(0.5); } 35% { opacity: 1; transform: scale(1.1) rotate(-6deg); } 100% { opacity: 0; transform: translateY(-20px) rotate(-6deg); } }
+.sus-pie { display: grid; min-height: 74px; margin-top: 14px; place-items: center; }
+.sus-pie > * { grid-area: 1 / 1; margin: 0; }
+.sus-cuantas { color: #bfe0de; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; }
+.sus-cartel { display: flex; align-items: center; justify-content: center; gap: 12px; visibility: hidden; }
+.sus-cartel strong {
+  padding: 11px 16px 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #d5303f, #a81a2b);
+  box-shadow: inset 0 0 0 2px rgba(255, 238, 214, 0.75), 0 6px 14px rgba(0, 0, 0, 0.35);
+  color: #fff6e6;
+  font: 700 1.32rem/1.1 var(--serif);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.b-sushi--listo .sus-cartel { visibility: visible; animation: amor-palabra 620ms 380ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+/* Farol de papel: cuerpo con costillas, tapas negras y luz que respira. */
+.sus-farol {
+  position: relative;
+  flex: none;
+  width: 27px;
+  height: 36px;
+  border-radius: 46%;
+  background: repeating-linear-gradient(180deg, rgba(120, 20, 10, 0.28) 0 1px, transparent 1px 6px), radial-gradient(ellipse at 50% 55%, #ffe9a8, #ff9a4a 55%, #d5402c);
+  box-shadow: 0 0 16px rgba(255, 170, 80, 0.6);
+  transform-origin: 50% -8px;
+  animation: sus-hamaca 3.4s ease-in-out infinite alternate;
+}
+.sus-farol--der { animation-delay: -1.7s; }
+.sus-farol::before, .sus-farol::after { content: ""; position: absolute; left: 7px; width: 13px; height: 4px; border-radius: 1px; background: #1c1a1c; }
+.sus-farol::before { top: -2px; }
+.sus-farol::after { bottom: -2px; }
+@keyframes sus-hamaca { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+/* Calculadora científica: la foto va en la pantalla. */
+.b-calcu {
+  flex-shrink: 0;
+  align-self: center;
+  width: min(100%, 400px);
+  padding: 16px 16px 20px;
+  border-radius: 20px 20px 30px 30px;
+  background: linear-gradient(165deg, #ffffff, #e6e7ea 60%, #cfd1d7);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 -5px 0 #b9bcc4, 0 12px 26px rgba(60, 30, 50, 0.28);
+}
+.cal-pantalla { padding: 8px 10px 10px; border-radius: 9px; background: #a9b89a; box-shadow: 0 0 0 7px #2c2f36, inset 0 3px 8px rgba(30, 40, 20, 0.45); margin: 7px; }
+.cal-linea { display: flex; justify-content: space-between; margin: 0 2px 6px; color: #1f2a18; font: 700 0.86rem/1.2 ui-monospace, Consolas, monospace; }
+.cal-visor { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: #8fa07f; }
+.cal-foto { position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.06); transition: opacity 320ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cal-foto--ve { opacity: 1; transform: none; }
+.cal-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.cal-chicas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 18px 7px 12px; }
+.cal-chicas span { padding: 4px 0; border-radius: 5px; background: #3b3f48; color: #e9eaee; font: 600 0.68rem/1.3 var(--sans); text-align: center; box-shadow: 0 2px 0 #1f2228; }
+.cal-teclas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 7px; }
+.cal-tecla {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #5a5f6b, #434751);
+  box-shadow: 0 4px 0 #272a31;
+  color: #fff;
+  font: 700 1.35rem/1 var(--sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.cal-tecla:active { transform: translateY(3px); box-shadow: 0 1px 0 #272a31; }
+.cal-tecla[aria-pressed="true"] { background: linear-gradient(180deg, #e0527c, #b72a55); box-shadow: 0 4px 0 #7d1437; }
+.cal-tecla--igual { background: linear-gradient(180deg, #4d86d8, #2f63b4); box-shadow: 0 4px 0 #1c3f78; }
+.cal-tecla:focus-visible { outline: 3px solid #97183c; outline-offset: 3px; }
+
+/* Hoja de apuntes: cuadriculada, con espiral, fibrón y sello. */
+.b-apunte {
+  position: relative;
+  flex-shrink: 0;
+  padding: 44px 20px 24px 46px;
+  border-radius: 4px 4px 10px 10px;
+  background:
+    radial-gradient(circle at 50% 16px, #f3d3d6 0 5px, rgba(80, 60, 80, 0.25) 5px 6px, transparent 6px) 0 0 / 24px 100% repeat-x,
+    linear-gradient(90deg, transparent 33px, rgba(214, 60, 90, 0.55) 33px 34.5px, transparent 34.5px),
+    linear-gradient(rgba(90, 140, 205, 0.22) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(90, 140, 205, 0.22) 1px, transparent 1px) 0 0 / 16px 16px,
+    #fffefa;
+  box-shadow: 0 8px 20px rgba(110, 50, 70, 0.22);
+  rotate: -0.8deg;
+}
+.apu-texto { margin: 0; color: #1d3a80; font: 600 1.62rem/1.22 "Caveat", var(--serif); overflow-wrap: anywhere; }
+.apu-fibron {
+  color: inherit;
+  background: linear-gradient(100deg, rgba(255, 226, 60, 0.85), rgba(255, 238, 120, 0.85)) 0 60% / 0 72% no-repeat;
+  border-radius: 3px;
+}
+.b-apunte--ve .apu-fibron { background-size: 100% 72%; transition: background-size 900ms 500ms ease-out; }
+.apu-sello {
+  width: fit-content;
+  max-width: 230px;
+  margin: 18px 4px 2px auto;
+  padding: 9px 14px;
+  border: 3px double #b3203f;
+  border-radius: 6px;
+  color: #b3203f;
+  font: 800 0.86rem/1.35 var(--sans);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  transform: rotate(-5deg);
+}
+.b-apunte:not(.b-apunte--ve) .apu-sello { opacity: 0; }
+.b-apunte--ve .apu-sello { animation: apu-sellar 420ms 1500ms cubic-bezier(0.5, 0, 0.6, 1) both; }
+@keyframes apu-sellar { 0% { opacity: 0; transform: rotate(-14deg) scale(2.4); } 70% { opacity: 1; transform: rotate(-5deg) scale(0.94); } 100% { opacity: 1; transform: rotate(-5deg); } }
+
+/* El hilo rojo: fotos cosidas, una abajo de la otra, unidas por el hilo. */
+.b-hilo { flex-shrink: 0; display: flex; flex-direction: column; margin: -18px 0; }
+.hil-tramo { display: block; width: 100%; height: auto; margin: -1px 0; overflow: visible; }
+.hil-tramo path { fill: none; stroke: #cf1f45; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1.02; stroke-dashoffset: 1.02; }
+.hil-tramo--ve path { stroke-dashoffset: 0; transition: stroke-dashoffset 1100ms ease-in-out; }
+.hil-foto {
+  position: relative;
+  width: 78%;
+  margin: 0;
+  padding: 15px;
+  border-radius: 12px;
+  background: #fff8f6;
+  box-shadow: 0 8px 20px rgba(130, 25, 60, 0.22);
+  opacity: 0;
+  /* Entra desde abajo: de costado ensancharía la carta antes de verse. */
+  transform: translateY(34px) rotate(-5deg);
+}
+/* La costura: puntadas rojas entre el borde y la foto. */
+.hil-foto::before { content: ""; position: absolute; inset: 6px; border: 2px dashed #cf1f45; border-radius: 8px; opacity: 0.75; }
+.hil-foto--der { align-self: flex-end; transform: translateY(34px) rotate(5deg); }
+.hil-foto--ve { opacity: 1; transform: rotate(-1.4deg); transition: opacity 500ms ease, transform 800ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+.hil-foto--der.hil-foto--ve { transform: rotate(1.4deg); }
+.hil-foto img { position: relative; display: block; width: 100%; max-height: 62dvh; object-fit: cover; border-radius: 4px; }
+.hil-foto figcaption { margin-top: 8px; color: #97183c; font: italic 500 1.05rem var(--serif); text-align: center; }
+.hil-nudo { position: absolute; left: 50%; top: -9px; width: 22px; height: 22px; margin-left: -11px; color: #cf1f45; }
+
+/* Texto amor: base = estado final; la entrada corre con .b-amor--vive. */
+.b-amor {
+  --paso: 260ms;
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 20px 38px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 68%, #8f1f49, #5a1034 55%, #350a24);
+  box-shadow: inset 0 0 0 1px rgba(255, 205, 220, 0.55), 0 8px 22px rgba(110, 16, 51, 0.35);
+}
+.b-amor > .amor-fondo { z-index: -1; }
+.amor-texto { margin: 0; color: #fff3f0; font-size: 1.5rem; line-height: 1.3; text-align: center; text-wrap: balance; }
+.amor-palabra { display: inline-block; font-size: calc(1em + var(--vez) * 0.42em); }
+.b-amor:not(.b-amor--vive) .amor-palabra, .b-amor:not(.b-amor--vive) .amor-corazon { opacity: 0; }
+.b-amor--vive .amor-palabra { animation: amor-palabra 620ms calc(var(--n) * var(--paso)) cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes amor-palabra { from { opacity: 0; transform: translateY(14px) scale(0.5); } }
+
+.amor-corazon {
+  --llena: calc(var(--n) * var(--paso) + 300ms);
+  position: relative;
+  width: min(230px, 74%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.amor-corazon:focus-visible { outline: 2px solid #ffd9e3; outline-offset: 4px; border-radius: 16px; }
+.b-amor--vive .amor-corazon { animation: aparecer 600ms calc(var(--n) * var(--paso)) ease both; }
+.amor-vaso { display: block; width: 100%; height: 100%; overflow: visible; }
+.b-amor--vive .amor-vaso { animation: b-latido 1.8s calc(var(--llena) + 2300ms) ease-in-out infinite; }
+.b-amor--vive .amor-nivel { animation: amor-llenar 2300ms var(--llena) cubic-bezier(0.4, 0, 0.3, 1) both; }
+@keyframes amor-llenar { from { transform: translateY(90px); } }
+.amor-ola { animation: amor-ola 2.6s linear infinite; }
+.amor-ola--atras { animation-duration: 3.8s; animation-direction: reverse; }
+@keyframes amor-ola { from { transform: translateX(0); } to { transform: translateX(50px); } }
+.amor-adentro {
+  position: absolute;
+  inset: 0 0 12%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 400 3.4rem/1 var(--script);
+  text-shadow: 0 2px 10px rgba(90, 5, 35, 0.65);
+  pointer-events: none;
+}
+.b-amor--vive .amor-adentro { animation: amor-palabra 800ms calc(var(--llena) + 1700ms) cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.amor-estalla {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--tam);
+  height: var(--tam);
+  margin: calc(var(--tam) / -2);
+  color: #ff9dbb;
+  opacity: 0;
+  pointer-events: none;
+}
+.amor-estalla:nth-of-type(3n) { color: #ffe3ea; }
+.b-amor--vive .amor-estalla { animation: amor-estalla 1500ms calc(var(--llena) + 2250ms) cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+.b-amor--vive .amor-corazon--otra .amor-estalla { animation: amor-estalla-otra 1300ms cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+@keyframes amor-estalla {
+  0% { opacity: 0; transform: scale(0.3); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); }
+}
+/* Copia con otro nombre: al tocar, el navegador la arranca de cero. */
+@keyframes amor-estalla-otra {
+  0% { opacity: 0; transform: scale(0.3); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); }
+}
+
 /* Rendimiento: con una carta o la ceremonia abierta, la página de atrás no
    se ve, así que sus animaciones se pausan (app.js pone .con-dialogo). */
 .con-dialogo .pagina *, .con-dialogo .pagina *::before, .con-dialogo .pagina *::after {
