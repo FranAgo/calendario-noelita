@@ -26,6 +26,6 @@ global y secuencial.
 
 ## Sesión 2026-12-08
 
-- **BL-011 — Contenido de los días 7 y 8.** Ya pasaron (hoy es 8/12) y no tienen contenido: sus estrellas dicen "se está encendiendo". Estado: Propuesto. (2026-12-30: el día 7 está armado y cifrado, falta el OK para subirlo; siguen sin contenido los días 8 a 30. 2026-12-30, más tarde: el día 7 está publicado y el 8, armado; faltan 9 a 30.)
+- **BL-011 — Contenido de los días 7 y 8.** Ya pasaron (hoy es 8/12) y no tienen contenido: sus estrellas dicen "se está encendiendo". Estado: Propuesto. (2026-12-30: el día 7 está armado y cifrado, falta el OK para subirlo; siguen sin contenido los días 8 a 30. 2026-12-30, más tarde: el día 7 está publicado y el 8 también; faltan 9 a 30.)
 - **BL-012 — Ubicar las otras tres fotos del día 6.** Franco mandó 3 fotos más (mate gigante y caballo blanco) y dijo que después dice cómo van. Están achicadas y sin metadatos en `contenido/pendientes-dia-06/` (fuera del repo). La pila ya tiene `"marco": "deltarune"` probado. Estado: Formalizado (2026-12-08: van en una pila deltarune con el sonido de Franco y su texto en letra normal).
 - **BL-013 — Probar la canción del día 7 en un iPhone real.** Que arranque al tocar la estrella y que se corte al abrir (el iPhone no deja bajar el volumen desde la página, así que se espera un corte seco). Estado: Propuesto (2026-12-30).
