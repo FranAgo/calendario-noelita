@@ -94,6 +94,17 @@ figurita). El bloque `formacion` para a los que estaban en una cancha:
 `{ "tipo": "formacion", "titulo": "…", "capitan": "Ana", "lineas": [["Ana", "Beto"], ["Caro"]], "texto": "Opcional" }`
 (hasta 5 filas de 5 nombres, de hasta 14 letras).
 
+Un día con `"tema": "lujan"` sale con la basílica de noche: estrella con una
+cruz, ceremonia con la basílica iluminada, velas, palomas y campanas, y carta
+azul y dorada. Necesita su canción en `ceremonia.mp3` y acepta `"cancion"`, igual
+que el mundial (el tablero no).
+
+Un texto con `"estilo": "lujan"` sale sobre el manto azul de la Virgen. Con
+`"foto"` (mejor vertical, 3:4) lleva abajo un portal gótico cuyas puertas se abren
+solas al llegar. Una pila con `"marco": "lujan"` lleva marcos de vitral. Un texto con
+`"estilo": "taller"` muestra un auto roto al costado de la ruta, a él arreglándolo
+y a ella mirando preocupada; acepta `"foto"` (sale cuadrada).
+
 Una pila puede llevar `"sonido": "paso.mp3"`: un audio del día que suena cada vez
 que se pasa de foto (solo en esa pila; reemplaza el sonidito de 8 bits del marco
 deltarune). Recortarle el silencio del principio, o se siente tarde.
@@ -105,6 +116,14 @@ Se pueden mezclar fotos horizontales y verticales: cada una queda centrada en la
 pila con su propio tamaño.
 
 Los bloques se muestran en el orden en que están. Hay ejemplos en `ejemplo/`.
+
+## Cargar un día desde una máquina sin la clave
+
+En la nube no están `contenido/` ni `.clave`. Se arma `contenido/dia-NN/` ahí y se
+cierra con `node scripts/sellar.js NN`, que usa la clave pública de
+`cifrado/clave-publica.txt` (la muestra el paso "Clave pública" de la Action). Lo
+sellado lo abren solo la Action y la PC de Franco. Después hay que copiar la carpeta
+del día a `contenido/` en la PC, que es la copia en claro.
 
 ## Cuidados
 

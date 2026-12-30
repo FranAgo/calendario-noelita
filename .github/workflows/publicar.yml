@@ -35,6 +35,12 @@ jobs:
         run: node scripts/construir.js --origen cifrado
         env:
           CALENDARIO_CLAVE: ${{ secrets.CALENDARIO_CLAVE }}
+      # Para cerrar días desde una máquina sin la clave (scripts/sellar.js).
+      # Es pública: cierra, no abre.
+      - name: Clave pública
+        run: node scripts/clave-publica.js
+        env:
+          CALENDARIO_CLAVE: ${{ secrets.CALENDARIO_CLAVE }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

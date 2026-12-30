@@ -109,3 +109,16 @@ Noche de estadio, activado con `"tema": "mundial"`.
 - Al abrir: la canción baja en medio segundo, destello celeste y confeti celeste, blanco y dorado en un lienzo que pasa a la carta y sigue cayendo por delante.
 - Carta: papel de siempre, título azul, fecha en cinta celeste y blanca, sello con la pelota.
 - Recuadro de texto: camiseta (bastones, cuello, tres estrellas, el 10 tenue). Pila: figuritas con número y banda celeste y blanca con "ARG". Formación: cancha con un círculo a bastones por persona; la capitana lleva un aro dorado.
+
+## Tema de un día: lujan (día 8)
+
+La basílica de noche, activado con `"tema": "lujan"`.
+
+- Colores: manto `#1c4c9a` y hondo `#0e2350`, oro `#e8b33a`, claro `#ffe08a`; los
+  vitrales suman rojo, verde, violeta y naranja. Títulos en Cinzel 700.
+- La cruz de la estrella nunca gira ni se inclina: solo late.
+- Ceremonia: la basílica ocupa el 61% de abajo (hasta 640 px) y la estrella queda
+  entre las torres. Al abrir, campanas graves y una bandada de palomas.
+- Piezas: texto `lujan` (manto, con portal que se abre si lleva foto o la Virgen si
+  no), pila `lujan` (vitral con rosetón detrás) y texto `taller` (escena del auto).
+- Dibujos propios en `sitio/index.html`.

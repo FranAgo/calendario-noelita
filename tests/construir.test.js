@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { construir } = require('../scripts/construir');
-const { cifrar, descifrar, empaquetar, desempaquetar } = require('../scripts/lib/cifrado');
+const { cifrar, descifrar, empaquetar, desempaquetar, clavePublica, sellar } = require('../scripts/lib/cifrado');
 const { validarDia } = require('../scripts/lib/contenido');
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -248,6 +248,62 @@ test('lo mundial vale como estilo de texto y marco de pila, y la formación pide
   for (const malo of [undefined, [], [[]], ['Ana'], [['']], [['Un nombre larguísimo']]]) {
     assert.ok(con(Object.assign({}, equipo, { capitan: undefined, lineas: malo })).some(e => e.includes('"lineas"')), JSON.stringify(malo));
   }
+});
+
+test('un día sellado con la clave pública abre solo con la clave, y solo como ese día', () => {
+  const clave = crypto.randomBytes(32);
+  const paquete = empaquetar(new Map([['dia.json', Buffer.from('{"titulo":"X"}')]]));
+  const publica = clavePublica(clave);
+  const sellado = sellar(paquete, publica, 8);
+  assert.ok(descifrar(sellado, clave, 8).equals(paquete));
+  assert.throws(() => descifrar(sellado, clave, 9));
+  assert.throws(() => descifrar(sellado, crypto.randomBytes(32), 8));
+  const tocado = Buffer.from(sellado);
+  tocado[tocado.length - 1] ^= 1;
+  assert.throws(() => descifrar(tocado, clave, 8));
+  // La clave pública se muestra en el registro de la Action, que es público:
+  // no puede ser la clave ni abrir nada.
+  assert.ok(!Buffer.from(publica, 'base64').includes(clave));
+  assert.throws(() => descifrar(sellado, Buffer.from(publica, 'base64').subarray(-32), 8));
+  assert.throws(() => sellar(paquete, 'cualquier cosa', 8));
+});
+
+test('un día sellado se publica junto a los cifrados con la clave, y no antes de su fecha', () => {
+  const clave = crypto.randomBytes(32);
+  const dir = proyectoDePrueba([7, 8], { cifrado: true, clave });
+  const dia = { titulo: 'SELLADO-DIA-8', bloques: [{ tipo: 'texto', texto: 'texto' }] };
+  fs.writeFileSync(path.join(dir, 'cifrado', 'dia-08.bin'),
+    sellar(empaquetar(new Map([['dia.json', Buffer.from(JSON.stringify(dia))]])), clavePublica(clave), 8));
+  const salida = path.join(dir, '_site');
+  assert.deepStrictEqual(construir({ raiz: dir, origen: 'cifrado', fecha: '2026-12-08', salida, clave }).publicados, [7, 8]);
+  assert.ok(todoElTexto(salida).includes('SELLADO-DIA-8'));
+  assert.deepStrictEqual(construir({ raiz: dir, origen: 'cifrado', fecha: '2026-12-07', salida, clave }).publicados, [7]);
+  assert.ok(!todoElTexto(salida).includes('SELLADO-DIA-8'));
+});
+
+test('el tema lujan necesita su música, puede llevar el nombre de la canción y no el tablero', () => {
+  const archivos = (dia, musica = true) => {
+    const m = new Map([['dia.json', Buffer.from(JSON.stringify({ titulo: 'X', tema: 'lujan', bloques: [{ tipo: 'texto', texto: 'hola' }], ...dia }))]]);
+    if (musica) m.set('ceremonia.mp3', Buffer.from('x'));
+    return m;
+  };
+  assert.deepStrictEqual(validarDia(8, archivos({ cancion: 'Una canción' })), []);
+  assert.strictEqual(validarDia(8, archivos({}, false)).length, 1);
+  assert.strictEqual(validarDia(8, archivos({ tablero: ['frase'] })).length, 1);
+});
+
+test('lo lujan vale como estilo de texto y marco de pila, y "taller" como estilo; los dos aceptan foto', () => {
+  const con = bloque => validarDia(8, new Map([
+    ['dia.json', Buffer.from(JSON.stringify({ titulo: 'X', bloques: [bloque] }))],
+    ['a.jpg', Buffer.from('x')], ['b.jpg', Buffer.from('x')]
+  ]));
+  assert.deepStrictEqual(con({ tipo: 'texto', estilo: 'lujan', texto: 'hola' }), []);
+  assert.deepStrictEqual(con({ tipo: 'texto', estilo: 'lujan', texto: 'hola', foto: 'a.jpg' }), []);
+  assert.deepStrictEqual(con({ tipo: 'texto', estilo: 'taller', texto: 'hola', foto: 'a.jpg' }), []);
+  assert.deepStrictEqual(con({ tipo: 'pila', marco: 'lujan', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] }), []);
+  assert.strictEqual(con({ tipo: 'pila', marco: 'taller', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] }).length, 1);
+  assert.strictEqual(con({ tipo: 'cupon', estilo: 'taller', texto: 'hola' }).length, 1);
+  assert.strictEqual(con({ tipo: 'texto', estilo: 'taller', texto: 'hola', foto: 'no-esta.jpg' }).length, 1);
 });
 
 test('el contenido de ejemplo del repo es válido', () => {

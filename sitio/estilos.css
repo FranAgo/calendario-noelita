@@ -2837,6 +2837,251 @@ body {
 .form-jugador--capitan i { outline: 2px solid var(--mun-sol); outline-offset: 1px; }
 .form-texto { margin: 12px 0 0; font: italic 500 1.12rem/1.35 var(--serif); }
 
+/* ---------- Tema lujan (día 8) ----------
+   La basílica de noche, iluminada: azul del manto de la Virgen, dorado y
+   colores de vitral. La estrella es una aureola con la cruz. */
+:root {
+  --luj-manto: #1c4c9a;
+  --luj-hondo: #0e2350;
+  --luj-oro: #e8b33a;
+  --luj-claro: #ffe08a;
+  --luj-letra: "Cinzel", var(--serif);
+}
+.estrella--lujan.estrella--disponible .estrella-forma { filter: drop-shadow(0 0 6px rgba(255, 224, 138, 0.95)); }
+/* La cruz no gira ni se inclina: solo late. */
+.estrella--lujan .estrella-forma { animation: latir-estrella 3s ease-in-out infinite; }
+.estrella--lujan .estrella-halo { background: radial-gradient(circle, rgba(255, 224, 138, 0.5), rgba(90, 150, 235, 0.2) 48%, transparent 70%); }
+.estrella--lujan.estrella--hoy::before, .estrella--lujan.estrella--hoy::after { border-color: rgba(255, 224, 138, 0.8); }
+
+.ceremonia--lujan::backdrop { background: radial-gradient(ellipse at 50% 45%, #24407c, #10224f 42%, #060b1e 82%); backdrop-filter: none; }
+.ceremonia--lujan .cer-nebulosa { display: none; }
+.ceremonia--lujan .cer-escena { gap: 22px; }
+.ceremonia--lujan .cer-ranura { flex: none; width: 138px; height: 138px; }
+.ceremonia--lujan .cer-forma { inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 14px rgba(255, 224, 138, 0.9)); }
+.ceremonia--lujan .cer-halo { background: radial-gradient(circle, rgba(255, 240, 200, 0.6), rgba(255, 224, 138, 0.22) 42%, transparent 70%); }
+.ceremonia--lujan .cer-rayos { inset: -150px; background: repeating-conic-gradient(rgba(255, 232, 170, 0.3) 0deg 3deg, transparent 3deg 15deg); }
+.ceremonia--lujan .cer-orbita i { background: var(--luj-claro); box-shadow: 0 0 8px 2px rgba(255, 224, 138, 0.9); }
+.ceremonia--lujan .cer-numero { font: 700 clamp(1.7rem, 8.4vw, 2.4rem)/1 var(--luj-letra); letter-spacing: 0.04em; }
+.ceremonia--lujan .cer-abrir {
+  border: 2px solid var(--luj-claro);
+  background: linear-gradient(180deg, #2a62bd, var(--luj-manto));
+  color: #fff6d8;
+  font: 700 1.25rem/1 var(--luj-letra);
+  letter-spacing: 0.08em;
+}
+.ceremonia--lujan .cer-abrir:hover { background: linear-gradient(180deg, #3672d2, #2259b0); }
+.ceremonia--lujan .mun-sonando { border-color: rgba(255, 224, 138, 0.45); background: rgba(9, 18, 44, 0.88); color: var(--luj-claro); }
+.ceremonia--abre .mun-sonando { animation: aclarar 250ms ease both; pointer-events: none; }
+.ceremonia--lujan.ceremonia--abre .cer-estrella { animation-name: luj-carga; }
+@keyframes luj-carga { 0% { transform: none; } 55% { transform: scale(1.35); } 100% { transform: scale(0.12); } }
+.ceremonia--lujan .cer-luz { background: radial-gradient(circle, #fff 0%, #fff6dc 24%, rgba(255, 224, 138, 0.75) 44%, rgba(90, 150, 235, 0.3) 62%, transparent 72%); }
+.ceremonia--lujan .cer-onda--2 { border-color: rgba(150, 195, 255, 0.9); box-shadow: 0 0 18px rgba(90, 150, 235, 0.8); }
+
+/* La basílica ocupa el alto de abajo y la estrella queda entre las torres. */
+.luj-basilica {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100vw, 33.3dvh, 349px);
+  height: min(61dvh, 640px);
+  transform: translateX(-50%);
+  animation: luj-asoma 1200ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes luj-asoma { from { opacity: 0; transform: translate(-50%, 60px); } }
+.luj-resplandor {
+  position: absolute;
+  left: 50%;
+  bottom: -20dvh;
+  width: 90dvh;
+  height: 90dvh;
+  margin-left: -45dvh;
+  background: radial-gradient(circle, rgba(255, 196, 110, 0.42), rgba(255, 196, 110, 0.12) 45%, transparent 68%);
+  animation: respirar 4s ease-in-out infinite;
+}
+.luj-velas { position: absolute; left: 0; right: 0; bottom: 6px; height: 40px; }
+.luj-velas i {
+  position: absolute;
+  width: 5px;
+  height: 9px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 70%, #fffbe0, #ffc648 60%, #f08a24);
+  box-shadow: 0 0 9px 3px rgba(255, 180, 70, 0.55);
+  transform-origin: 50% 100%;
+  animation: luj-vela var(--dur) var(--demora) ease-in-out infinite;
+}
+@keyframes luj-vela { 0%, 100% { transform: scale(1); opacity: 0.95; } 40% { transform: scale(0.85, 1.2) skewX(4deg); opacity: 0.75; } 70% { transform: scale(1.05, 0.88) skewX(-4deg); } }
+.luj-paloma {
+  position: absolute;
+  left: -50px;
+  top: calc(9dvh + var(--n) * 7dvh);
+  width: calc(38px - var(--n) * 7px);
+  opacity: 0.9;
+  will-change: transform;
+  animation: luj-cruza calc(13s + var(--n) * 4s) calc(var(--n) * -5.5s) linear infinite;
+}
+.luj-paloma svg, .luj-vuela svg { display: block; width: 100%; height: auto; aspect-ratio: 60 / 44; animation: luj-aletea 420ms ease-in-out infinite alternate; }
+@keyframes luj-cruza { to { transform: translate(calc(100vw + 100px), -8dvh); } }
+@keyframes luj-aletea { from { transform: scaleY(1.08); } to { transform: scaleY(0.62); } }
+.luj-vuela {
+  position: absolute;
+  width: 46px;
+  margin: -17px 0 0 -23px;
+  opacity: 0;
+  animation: luj-vuela var(--dur) var(--demora) cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes luj-vuela {
+  0% { opacity: 0; transform: scale(calc(var(--lado) * 0.3), 0.3); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--lado), 1); }
+}
+@media (max-height: 700px) {
+  .ceremonia--lujan .cer-escena { gap: 14px; padding: 14px 24px; }
+  .ceremonia--lujan .cer-ranura { width: 112px; height: 112px; }
+}
+@media (max-height: 540px) {
+  .ceremonia--lujan .cer-ranura { width: 92px; height: 92px; }
+  .ceremonia--lujan .cer-escena { gap: 8px; }
+  .ceremonia--lujan .cer-titulo { gap: 5px; }
+}
+
+.dia--lujan .carta-titulo { color: var(--luj-manto); font: 700 clamp(1.35rem, 6vw, 1.8rem)/1.2 var(--luj-letra); }
+.dia--lujan .carta { border-color: var(--luj-oro); }
+.dia--lujan .sello { background: radial-gradient(circle at 35% 30%, #3f7fdc, #143a7a 75%); box-shadow: 0 4px 12px rgba(14, 35, 80, 0.5), inset 0 0 0 3px rgba(255, 224, 138, 0.55); color: #fff6d8; }
+.dia--lujan .b-pila-ayuda { color: #2b5796; }
+
+/* Texto "taller": el auto roto al costado de la ruta. */
+.b-taller {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 10px 10px 18px;
+  border: 1px solid #4a5a78;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2b3a56, #1b2438);
+}
+/* Escena de 320 x 190: todo va en % del ancho para que escale junto. */
+.tal-escena {
+  position: relative;
+  aspect-ratio: 320 / 190;
+  overflow: hidden;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 60% 30% at 20% 76%, #4c7a5a 98%, transparent),
+    radial-gradient(ellipse 70% 36% at 78% 78%, #3f6b50 98%, transparent),
+    linear-gradient(180deg, #7fa6cf 0%, #c4d2dc 48%, #f0d3a8 76%);
+}
+.tal-escena > span { position: absolute; display: block; }
+.tal-escena span > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tal-ruta { left: 0; right: 0; bottom: 0; height: 25%; border-top: 3px solid #e9e4d4; background: repeating-linear-gradient(90deg, #f3d77a 0 26px, transparent 26px 52px) 0 78% / 100% 3px no-repeat, #4a4f5c; }
+.tal-cartel { right: 5%; top: 9%; width: 21%; aspect-ratio: 74 / 66; }
+.tal-auto { left: 36%; bottom: 8%; width: 62%; aspect-ratio: 210 / 116; }
+.tal-baliza { left: 2%; bottom: 4%; width: 9%; aspect-ratio: 30 / 28; }
+.tal-ella { left: 3%; bottom: 10%; width: 22.5%; aspect-ratio: 70 / 136; transform-origin: 50% 100%; animation: tal-preocupa 3.6s ease-in-out infinite; }
+@keyframes tal-preocupa { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(3deg); } 75% { transform: rotate(1deg); } }
+.tal-gota {
+  position: absolute;
+  left: 74%;
+  top: 11%;
+  width: 7%;
+  aspect-ratio: 5 / 8;
+  border-radius: 60% 60% 50% 50% / 80% 80% 40% 40%;
+  background: #8fd0ff;
+  animation: tal-gota 2.4s ease-in infinite;
+}
+@keyframes tal-gota { 0%, 20% { opacity: 0; transform: none; } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(260%); } }
+.tal-el { left: 21%; bottom: 7%; width: 25%; aspect-ratio: 80 / 136; transform-origin: 45% 100%; animation: tal-trabaja 1.1s ease-in-out infinite; }
+@keyframes tal-trabaja { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(7deg); } }
+.tal-escena .tal-brazo { position: absolute; left: 50%; top: 40%; width: 75%; height: auto; aspect-ratio: 60 / 40; transform-origin: 13% 22%; animation: tal-ajusta 1.1s ease-in-out infinite; }
+@keyframes tal-ajusta { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-12deg); } }
+.tal-humo {
+  left: calc(46% + var(--n) * 2%);
+  top: 44%;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(235, 238, 244, 0.85);
+  opacity: 0;
+  animation: tal-humo 3.2s calc(var(--n) * 0.8s) ease-out infinite;
+}
+@keyframes tal-humo { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(60%, -300%) scale(2.6); } }
+.tal-chispa { left: 49%; top: 56%; width: 1.6%; aspect-ratio: 1; border-radius: 50%; background: #ffd45c; opacity: 0; animation: tal-chispa 1.1s calc(0.5s + var(--n) * 60ms) ease-out infinite; }
+@keyframes tal-chispa { 0% { opacity: 1; transform: none; } 40%, 100% { opacity: 0; transform: translate(calc((var(--n) - 1) * 420%), -420%); } }
+.tal-guino { left: 37.6%; bottom: 23.5%; width: 6%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffd06a, rgba(255, 150, 40, 0.7) 40%, transparent 70%); animation: tal-guino 1s steps(1) infinite; }
+@keyframes tal-guino { 0% { opacity: 1; } 50% { opacity: 0; } }
+.tal-foto { position: relative; width: 78%; margin: 16px auto 4px; padding: 8px 8px 10px; background: #fff; border-radius: 3px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4); transform: rotate(-1.6deg); }
+.tal-foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.tal-foto::before { content: ""; position: absolute; left: 50%; top: -11px; width: 84px; height: 22px; margin-left: -42px; background: repeating-linear-gradient(135deg, #f4c531 0 9px, #23262f 9px 18px); transform: rotate(-2deg); }
+.tal-texto { margin: 14px 8px 0; color: #eef2f8; text-align: center; }
+
+/* Texto "lujan": el manto azul. Con foto, un portal que se abre. */
+.b-lujan {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 24px 18px;
+  border: 2px solid var(--luj-oro);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 12% 9%, var(--luj-claro) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 88% 14%, var(--luj-claro) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 7% 52%, var(--luj-claro) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 94% 60%, var(--luj-claro) 0 1.1px, transparent 1.9px),
+    radial-gradient(circle at 16% 93%, var(--luj-claro) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 80% 95%, var(--luj-claro) 0 1.2px, transparent 2px),
+    linear-gradient(180deg, #235bb0, var(--luj-hondo));
+  box-shadow: inset 0 0 0 4px var(--luj-hondo), inset 0 0 0 5px rgba(255, 224, 138, 0.5);
+}
+.luj-virgen { display: block; width: 104px; height: 114px; margin: 0 auto 12px; filter: drop-shadow(0 0 12px rgba(255, 224, 138, 0.55)); }
+.b-lujan .luj-texto { color: #fdf7e6; text-align: center; }
+.b-lujan .b-brillo { background-image: linear-gradient(100deg, #ffd977 0%, #ffd977 35%, #fff 50%, #ffd977 65%, #ffd977 100%); filter: drop-shadow(0 0 6px rgba(255, 217, 119, 0.5)); }
+.b-lujan .b-corazon { background-image: linear-gradient(100deg, #ff9dbb, #ffe3ea 45%, #fff 55%, #ff9dbb); filter: drop-shadow(0 0 7px rgba(255, 120, 160, 0.7)); }
+.luj-portal {
+  width: min(100%, 300px);
+  margin: 18px auto 0;
+  padding: 11px 11px 0;
+  background: linear-gradient(180deg, #f3cf7d, #b98845);
+  clip-path: polygon(0.0% 100.0%, 0.0% 40.0%, 0.6% 34.0%, 2.4% 28.1%, 5.4% 22.5%, 9.4% 17.3%, 14.5% 12.6%, 20.4% 8.5%, 27.1% 5.1%, 34.3% 2.6%, 42.0% 0.8%, 50.0% 0.0%, 58.0% 0.8%, 65.7% 2.6%, 72.9% 5.1%, 79.6% 8.5%, 85.5% 12.6%, 90.6% 17.3%, 94.6% 22.5%, 97.6% 28.1%, 99.4% 34.0%, 100.0% 40.0%, 100.0% 100.0%);
+}
+.luj-hueco { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #fff3cf; clip-path: polygon(0.0% 100.0%, 0.0% 40.0%, 0.6% 34.0%, 2.4% 28.1%, 5.4% 22.5%, 9.4% 17.3%, 14.5% 12.6%, 20.4% 8.5%, 27.1% 5.1%, 34.3% 2.6%, 42.0% 0.8%, 50.0% 0.0%, 58.0% 0.8%, 65.7% 2.6%, 72.9% 5.1%, 79.6% 8.5%, 85.5% 12.6%, 90.6% 17.3%, 94.6% 22.5%, 97.6% 28.1%, 99.4% 34.0%, 100.0% 40.0%, 100.0% 100.0%); perspective: 700px; }
+.luj-foto { margin: 0; height: 100%; }
+.luj-foto img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 2600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.luj-hoja {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    linear-gradient(#2a1a10, #2a1a10) 0 34% / 74% 7px no-repeat,
+    linear-gradient(#2a1a10, #2a1a10) 0 76% / 74% 7px no-repeat,
+    repeating-linear-gradient(90deg, #7a4a26 0 21px, #5d361a 21px 23px);
+  box-shadow: inset 0 0 26px rgba(20, 8, 0, 0.6);
+  transition: transform 1900ms cubic-bezier(0.6, 0, 0.2, 1), opacity 500ms 1400ms ease;
+}
+.luj-hoja::after { content: ""; position: absolute; top: 57%; right: 9px; width: 17px; height: 17px; border: 4px solid var(--luj-oro); border-radius: 50%; }
+.luj-hoja--izq { left: 0; transform-origin: 0 50%; }
+.luj-hoja--der { right: 0; transform-origin: 100% 50%; background-position: 100% 34%, 100% 76%, 0 0; }
+.luj-hoja--der::after { right: auto; left: 9px; }
+.luj-portal--abierto .luj-hoja { opacity: 0; }
+.luj-portal--abierto .luj-hoja--izq { transform: rotateY(-102deg); }
+.luj-portal--abierto .luj-hoja--der { transform: rotateY(102deg); }
+.luj-portal--abierto .luj-foto img { transform: none; }
+
+/* Pila "lujan": marcos de vitral con el rosetón girando detrás. */
+.b-pila-envoltura--lujan { position: relative; isolation: isolate; padding: 14px 0 4px; }
+.luj-roseton { position: absolute; left: 0; right: 0; top: calc(50% - 14px); z-index: -1; aspect-ratio: 1; overflow: hidden; border-radius: 50%; opacity: 0.5; translate: 0 -50%; }
+.luj-roseton svg { display: block; width: 100%; height: 100%; animation: girar 90s linear infinite; }
+.b-pila-envoltura--lujan .b-pila { width: 78%; }
+.b-pila-envoltura--lujan .b-pila-foto {
+  padding: 13px;
+  border: 2px solid var(--luj-oro);
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 20px, #15131f 20px 22px),
+    repeating-linear-gradient(45deg, #2f6fd0 0 22px, #c23b4e 22px 44px, #e8b33a 44px 66px, #2e9c86 66px 88px, #7a4fc0 88px 110px);
+}
+.b-pila-envoltura--lujan .b-pila-foto img { border-radius: 1px; box-shadow: 0 0 0 2px #15131f, 0 0 0 3.5px var(--luj-claro); }
+
 /* Rendimiento: con una carta o la ceremonia abierta, la página de atrás no
    se ve, así que sus animaciones se pausan (app.js pone .con-dialogo). */
 .con-dialogo .pagina *, .con-dialogo .pagina *::before, .con-dialogo .pagina *::after {

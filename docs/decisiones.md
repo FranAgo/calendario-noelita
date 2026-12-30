@@ -90,3 +90,12 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Decisión: nombre fijo, `ceremonia.mp3`, exigido por el validador en el tema mundial. Las frases, el nombre de la canción y los nombres de la familia van en `dia.json`.
 - Motivo: la canción arranca siempre en el toque, y nada personal queda en claro en el repo antes de publicarse.
 - Reabrir si: otro tema quiere su propia canción (el mecanismo sirve igual) o más de una.
+
+## DEC-011 — Un día se puede cerrar sin la clave, con una clave pública
+- Fecha: 2026-12-30
+- Estado: Propuesta (falta el OK de Franco para publicarla)
+- Contexto: Franco estaba fuera de su casa y quería cargar días desde una sesión en la nube. La clave está solo en su PC y como secreto de la Action, y el repo es público.
+- Opciones consideradas: esperar a la PC; cargar la clave en el entorno de la nube (queda en texto plano fuera de la PC); hacer que la Action muestre una clave pública derivada de la clave, con la que se cierra pero no se abre.
+- Decisión: clave pública (X25519 derivada con HKDF, AES-256-GCM por día). Formato `CAL2`, que convive con `CAL1`: lo ya cifrado no cambia.
+- Motivo: la clave no sale de donde está, y no hace falta volver a cifrar nada. Quien puede escribir en el repo podría cerrar un día falso, pero también podría cambiar la página: no abre un riesgo nuevo.
+- Reabrir si: se cambia la clave (hay que actualizar `cifrado/clave-publica.txt`).

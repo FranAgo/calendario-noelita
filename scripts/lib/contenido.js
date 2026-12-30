@@ -17,18 +17,19 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune', 'mundial'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune', 'mundial', 'lujan', 'taller'];
 // Estilos de texto que aceptan una foto adentro del recuadro.
-const ESTILOS_CON_FOTO = ['lofi', 'deltarune'];
+const ESTILOS_CON_FOTO = ['lofi', 'deltarune', 'lujan', 'taller'];
 const MARCOS_DE_VIDEO = ['polaroid', 'telon', 'tabla'];
-const MARCOS_DE_PILA = ['patrio', 'deltarune', 'mundial'];
+const MARCOS_DE_PILA = ['patrio', 'deltarune', 'mundial', 'lujan'];
 // Tema de todo el día: cambia la estrella del cielo, la ceremonia y la carta.
 // Va al índice publicado (que la página lee antes de abrir), así que solo se
 // aceptan valores de esta lista: la página los usa como nombre de clase.
-const TEMAS = ['deltarune', 'mundial'];
-// Canción de la ceremonia del tema mundial. El nombre es fijo porque tiene que
+const TEMAS = ['deltarune', 'mundial', 'lujan'];
+// Temas con canción en la ceremonia. El nombre es fijo porque tiene que
 // arrancar en el mismo toque: si la página esperara a leer el nombre en
 // dia.json, el celu ya no la dejaría sonar.
+const TEMAS_CON_MUSICA = ['mundial', 'lujan'];
 const MUSICA_DE_CEREMONIA = 'ceremonia.mp3';
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
@@ -71,13 +72,14 @@ function validarDia(n, archivos) {
     errores.push(`${donde}: "etiqueta" tiene que ser un texto corto (hasta 60 letras)`);
   }
   if (dia.tema !== undefined && !TEMAS.includes(dia.tema)) errores.push(`${donde}: "tema" vale: ${TEMAS.join(', ')}`);
-  if (dia.tema === 'mundial' && !archivos.has(MUSICA_DE_CEREMONIA)) {
-    errores.push(`${donde}: el tema mundial necesita la canción "${MUSICA_DE_CEREMONIA}"`);
+  const conMusica = TEMAS_CON_MUSICA.includes(dia.tema);
+  if (conMusica && !archivos.has(MUSICA_DE_CEREMONIA)) {
+    errores.push(`${donde}: el tema ${dia.tema} necesita la canción "${MUSICA_DE_CEREMONIA}"`);
   }
-  // Lo que se ve en la ceremonia del tema mundial: el nombre de la canción y
-  // las frases que pasan por el tablero.
-  if (dia.cancion !== undefined && !(dia.tema === 'mundial' && textoCorto(dia.cancion, 40))) {
-    errores.push(`${donde}: "cancion" solo va con "tema": mundial y es un texto corto (hasta 40 letras)`);
+  // Lo que se ve en la ceremonia: el nombre de la canción y, en el tema
+  // mundial, las frases que pasan por el tablero.
+  if (dia.cancion !== undefined && !(conMusica && textoCorto(dia.cancion, 40))) {
+    errores.push(`${donde}: "cancion" solo va con "tema": ${TEMAS_CON_MUSICA.join(' o ')} y es un texto corto (hasta 40 letras)`);
   }
   if (dia.tablero !== undefined && !(dia.tema === 'mundial' && listaDe(dia.tablero, 20, t => textoCorto(t, 60)))) {
     errores.push(`${donde}: "tablero" solo va con "tema": mundial y es una lista de 1 a 20 textos (hasta 60 letras)`);

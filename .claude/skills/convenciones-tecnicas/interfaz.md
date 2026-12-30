@@ -190,3 +190,20 @@
 - **Por qué:** el tablero y la formación del día 7 llevan nombres de la familia
   (2026-12-30).
 - **Dónde está bien:** `decorarEstadio` y `formacion` en `sitio/app.js`.
+
+## Una estrella con un símbolo derecho (cruz, letra) no puede girar
+
+- **Qué cuidar:** la estrella lista para abrir gira (`girar`), la abierta se
+  inclina (`centellear`) y la de la ceremonia rota al cargarse (`cer-carga`). Si el
+  tema dibuja algo que tiene un arriba, hay que cambiar las tres animaciones.
+- **Por qué:** la cruz del día 8 salía acostada en el cielo (2026-12-30).
+- **Dónde está bien:** `.estrella--lujan .estrella-forma` y `luj-carga` en
+  `sitio/estilos.css`.
+
+## Un dibujo que gira ensancha la carta
+
+- **Qué cuidar:** un `svg` cuadrado que gira ocupa hasta 1,41 veces su lado, y
+  la carta pasa a desplazarse de costado. Va adentro de un envoltorio con
+  `overflow: hidden`. Medir `scrollWidth` contra `clientWidth` de `.carta-cuerpo`.
+- **Por qué:** el rosetón del día 8 daba 440 px en 360 (2026-12-30).
+- **Dónde está bien:** `.luj-roseton` en `sitio/estilos.css`.

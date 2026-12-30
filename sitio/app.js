@@ -22,9 +22,13 @@
   // Tema de cada día publicado (viene en indice.json): cambia la estrella del
   // cielo, la ceremonia y la carta. Solo se usan los que la página conoce,
   // porque terminan en nombres de clase.
-  var TEMAS = ['deltarune', 'mundial'];
+  var TEMAS = ['deltarune', 'mundial', 'lujan'];
   // Dibujo de la estrella según el tema (en el cielo y en la ceremonia).
-  var ESTRELLA_DE_TEMA = { deltarune: 'i-guardado', mundial: 'i-estrella-arg' };
+  var ESTRELLA_DE_TEMA = { deltarune: 'i-guardado', mundial: 'i-estrella-arg', lujan: 'i-estrella-lujan' };
+  // Dibujo del sello de la carta según el tema.
+  var SELLO_DE_TEMA = { deltarune: 'i-alma', mundial: 'i-pelota', lujan: 'i-cruz' };
+  // Temas con canción en la ceremonia (dias/NN/ceremonia.mp3).
+  var TEMAS_CON_MUSICA = ['mundial', 'lujan'];
   function dibujoDe(tema) { return ESTRELLA_DE_TEMA[tema] || 'i-estrella'; }
   var temas = {};
   function temaConocido(t) { return TEMAS.indexOf(t) !== -1 ? t : null; }
@@ -462,7 +466,14 @@
   // Pila de fotos: polaroids apiladas y un poco torcidas. Al tocar, la de
   // arriba sale volando hacia un costado y vuelve abajo de todo.
   function pilaDeFotos(fotos, base, marco, sonidoPropio) {
-    var envoltura = el('div', 'b-pila-envoltura' + (marco === 'patrio' || marco === 'deltarune' || marco === 'mundial' ? ' b-pila-envoltura--' + marco : ''));
+    var envoltura = el('div', 'b-pila-envoltura' + (['patrio', 'deltarune', 'mundial', 'lujan'].indexOf(marco) !== -1 ? ' b-pila-envoltura--' + marco : ''));
+    // Luján: un rosetón de colores que gira despacio detrás de las fotos.
+    if (marco === 'lujan') {
+      var roseton = el('span', 'luj-roseton');
+      roseton.setAttribute('aria-hidden', 'true');
+      roseton.appendChild(icono('i-roseton'));
+      envoltura.appendChild(roseton);
+    }
     var pila = el('button', 'b-pila');
     pila.type = 'button';
     var total = fotos.length;
@@ -957,7 +968,78 @@
     return cancha;
   }
 
+  function fotoSuelta(clase, archivo, base) {
+    var fig = el('figure', clase);
+    var img = el('img');
+    img.src = base + encodeURIComponent(archivo);
+    img.alt = '';
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    fig.appendChild(img);
+    return fig;
+  }
+  // Texto taller: el auto roto a un costado de la ruta, él que lo arregla y
+  // ella que mira preocupada. Abajo, la foto (opcional) y el texto.
+  function textoTaller(b, base) {
+    var panel = el('div', 'b-taller');
+    var escena = el('div', 'tal-escena');
+    escena.setAttribute('aria-hidden', 'true');
+    function pieza(clase, id) {
+      var p = el('span', clase);
+      if (id) p.appendChild(icono(id));
+      escena.appendChild(p);
+      return p;
+    }
+    pieza('tal-ruta');
+    pieza('tal-cartel', 'i-cartel-ruta');
+    pieza('tal-baliza', 'i-baliza');
+    pieza('tal-auto', 'i-auto-roto');
+    pieza('tal-guino');
+    for (var i = 0; i < 4; i++) pieza('tal-humo').style.setProperty('--n', i);
+    pieza('tal-ella', 'i-taller-ella').appendChild(el('i', 'tal-gota'));
+    var mecanico = pieza('tal-el', 'i-taller-el');
+    mecanico.appendChild(icono('i-taller-brazo', 'tal-brazo'));
+    for (i = 0; i < 3; i++) pieza('tal-chispa').style.setProperty('--n', i);
+    panel.appendChild(escena);
+    if (b.foto) panel.appendChild(fotoSuelta('tal-foto', b.foto, base));
+    panel.appendChild(textoConBrillo('p', 'b-texto tal-texto', b.texto));
+    return panel;
+  }
+  // Texto lujan: el manto de la Virgen (azul, con estrellas y borde dorado).
+  // Con foto, abajo hay un portal gótico: las puertas se abren solas cuando
+  // se ve y aparece la foto. Sin foto, arriba va la Virgen.
+  function textoLujan(b, base) {
+    var panel = el('div', 'b-lujan');
+    if (!b.foto) panel.appendChild(icono('i-virgen', 'luj-virgen'));
+    panel.appendChild(textoConBrillo('p', 'b-texto luj-texto', b.texto));
+    if (!b.foto) return panel;
+    var portal = el('div', 'luj-portal');
+    var hueco = el('div', 'luj-hueco');
+    hueco.appendChild(fotoSuelta('luj-foto', b.foto, base));
+    ['izq', 'der'].forEach(function (lado) {
+      var hoja = el('span', 'luj-hoja luj-hoja--' + lado);
+      hoja.setAttribute('aria-hidden', 'true');
+      hueco.appendChild(hoja);
+    });
+    portal.appendChild(hueco);
+    panel.appendChild(portal);
+    function abrirPuertas() { portal.classList.add('luj-portal--abierto'); }
+    if ('IntersectionObserver' in window && !reducirMovimiento) {
+      var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (en) {
+          if (en.isIntersecting) { obs.disconnect(); setTimeout(abrirPuertas, 600); }
+        });
+      }, { threshold: 0.45 });
+      obs.observe(portal);
+    } else {
+      abrirPuertas();
+    }
+    return panel;
+  }
+
   function bloque(b, base) {
+    if (b.tipo === 'texto' && b.estilo === 'taller') return textoTaller(b, base);
+    if (b.tipo === 'texto' && b.estilo === 'lujan') return textoLujan(b, base);
     if (b.tipo === 'formacion') return formacion(b);
     if (b.tipo === 'texto' && b.estilo === 'mundial') return textoMundial(b.texto);
     if (b.tipo === 'video') return videoConMarco(b, base);
@@ -1024,7 +1106,7 @@
     dialogo.classList.toggle('dia--final', n === F.TOTAL);
     var tema = temaConocido(dia.tema);
     TEMAS.forEach(function (t) { dialogo.classList.toggle('dia--' + t, t === tema); });
-    document.getElementById('sello-icono').setAttribute('href', tema === 'deltarune' ? '#i-alma' : tema === 'mundial' ? '#i-pelota' : '#i-corazon');
+    document.getElementById('sello-icono').setAttribute('href', '#' + (SELLO_DE_TEMA[tema] || 'i-corazon'));
     // La carta sale desde la estrella que se tocó.
     carta.style.setProperty('--desde-x', (desde.x - innerWidth / 2).toFixed(0) + 'px');
     carta.style.setProperty('--desde-y', (desde.y - innerHeight / 2).toFixed(0) + 'px');
@@ -1173,6 +1255,17 @@
         campana(e + 0.15 + j * 0.09 + Math.random() * 0.05, PENTA[5 + Math.floor(Math.random() * 6)], 0.07 * (1 - j / 14), 1.4);
       }
     },
+    // Tema lujan: el campanario. Campanas graves a vuelo, en fa como la
+    // canción que se va apagando, y una lluvia de agudas arriba.
+    campanario: function () {
+      if (!prepararAudio()) return;
+      var t = audio.currentTime + 0.02;
+      colchon(t + 0.35, 87.31, 0.08, 4);
+      [174.61, 261.63, 220, 349.23, 261.63, 440, 349.23, 523.25].forEach(function (f, k) {
+        campana(t + 0.45 + k * 0.24, f, 0.15 - k * 0.008, 3.4);
+      });
+      for (var j = 0; j < 9; j++) campana(t + 0.6 + j * 0.13, [698.46, 880, 1046.5, 1396.91][j % 4], 0.05 * (1 - j / 12), 1.6);
+    },
     // Abrir una estrella que ya se abrió: una sola campanita.
     reabrir: function () {
       if (!prepararAudio()) return;
@@ -1197,7 +1290,7 @@
   var cerLinea = document.getElementById('ceremonia-linea');
   var enCeremonia = null; // { n, btn, pedido, abriendo, tema }
 
-  // ---------- Tema mundial: la canción, el estadio y el confeti ----------
+  // ---------- Canción de la ceremonia (temas mundial y lujan) ----------
 
   // La canción suena desde que se toca la estrella hasta "Abrir" (o hasta que
   // se vuelve al cielo). El play() va en el mismo toque: el celu no la deja
@@ -1242,6 +1335,76 @@
     if (document.visibilityState === 'visible') musica.play().catch(rotularMusica); else musica.pause();
   });
 
+  // "Sonando: ..." con su botón de silencio, al final de la escena. El nombre
+  // de la canción viene con el día.
+  function cartelSonando(c, escena) {
+    var sonando = el('div', 'mun-sonando mun-pieza');
+    var eq = el('span', 'mun-eq');
+    eq.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 4; i++) eq.appendChild(el('i'));
+    sonando.appendChild(eq);
+    var cancion = el('span', 'mun-cancion', 'Sonando');
+    sonando.appendChild(cancion);
+    var mudo = el('button', 'mun-mudo');
+    mudo.type = 'button';
+    mudo.appendChild(icono('i-sonido'));
+    mudo.addEventListener('click', function () {
+      if (!musica) return;
+      if (musica.paused) { musica.muted = false; musica.play().catch(rotularMusica); } else musica.muted = !musica.muted;
+    });
+    sonando.appendChild(mudo);
+    escena.appendChild(sonando);
+    rotularMusica();
+    c.pedido.then(function (dia) {
+      if (enCeremonia === c && dia.cancion) cancion.textContent = 'Sonando: ' + dia.cancion;
+    }).catch(function () { /* se avisa al tocar "Abrir" */ });
+  }
+
+  // ---------- Tema lujan: la basílica de noche ----------
+
+  // La basílica al fondo, con la estrella entre las dos torres; abajo, las
+  // velas de los peregrinos; arriba, palomas que cruzan.
+  function decorarLujan(c) {
+    var i, p;
+    cerTema.appendChild(el('span', 'luj-resplandor'));
+    for (i = 0; i < 3; i++) {
+      p = el('span', 'luj-paloma');
+      p.style.setProperty('--n', i);
+      p.appendChild(icono('i-paloma'));
+      cerTema.appendChild(p);
+    }
+    cerTema.appendChild(icono('i-basilica', 'luj-basilica'));
+    var velas = el('span', 'luj-velas');
+    for (i = 0; i < 26; i++) {
+      p = el('i');
+      p.style.left = ((i + 0.2 + Math.random() * 0.6) / 26 * 100).toFixed(1) + '%';
+      p.style.bottom = (Math.random() * 26).toFixed(0) + 'px';
+      p.style.setProperty('--dur', (0.9 + Math.random() * 1.1).toFixed(2) + 's');
+      p.style.setProperty('--demora', (-Math.random() * 2).toFixed(2) + 's');
+      velas.appendChild(p);
+    }
+    cerTema.appendChild(velas);
+    cartelSonando(c, dlgCer.querySelector('.cer-escena'));
+  }
+  // Al estallar, una bandada de palomas sale de la estrella hacia arriba.
+  function bandada(x, y) {
+    for (var i = 0; i < 11; i++) {
+      var p = el('span', 'luj-vuela');
+      var lado = i % 2 ? 1 : -1;
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.setProperty('--dx', (lado * (0.08 + Math.random() * 0.5) * innerWidth).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (-(0.35 + Math.random() * 0.45) * innerHeight).toFixed(0) + 'px');
+      p.style.setProperty('--lado', lado);
+      p.style.setProperty('--dur', (1300 + Math.random() * 700).toFixed(0) + 'ms');
+      p.style.setProperty('--demora', (i * 45) + 'ms');
+      p.appendChild(icono('i-paloma'));
+      cerEfectos.appendChild(p);
+    }
+  }
+
+  // ---------- Tema mundial: el estadio y el confeti ----------
+
   function decorarEstadio(c) {
     ['izq', 'der'].forEach(function (lado) { cerTema.appendChild(el('span', 'mun-reflector mun-reflector--' + lado)); });
     var i, p;
@@ -1281,29 +1444,12 @@
     var pasa = el('p', null, 'VAMOS ARGENTINA');
     tablero.appendChild(pasa);
     escena.appendChild(tablero);
-    var sonando = el('div', 'mun-sonando mun-pieza');
-    var eq = el('span', 'mun-eq');
-    eq.setAttribute('aria-hidden', 'true');
-    for (i = 0; i < 4; i++) eq.appendChild(el('i'));
-    sonando.appendChild(eq);
-    var cancion = el('span', 'mun-cancion', 'Sonando');
-    sonando.appendChild(cancion);
-    var mudo = el('button', 'mun-mudo');
-    mudo.type = 'button';
-    mudo.appendChild(icono('i-sonido'));
-    mudo.addEventListener('click', function () {
-      if (!musica) return;
-      if (musica.paused) { musica.muted = false; musica.play().catch(rotularMusica); } else musica.muted = !musica.muted;
-    });
-    sonando.appendChild(mudo);
-    escena.appendChild(sonando);
-    rotularMusica();
+    cartelSonando(c, escena);
 
-    // Las frases y el nombre de la canción vienen con el día (cifrado en el
-    // repo): acá no va ningún texto personal.
+    // Las frases vienen con el día (cifrado en el repo): acá no va ningún
+    // texto personal.
     c.pedido.then(function (dia) {
       if (enCeremonia !== c) return;
-      if (dia.cancion) cancion.textContent = 'Sonando: ' + dia.cancion;
       if (!Array.isArray(dia.tablero) || !dia.tablero.length) return;
       pasa.textContent = '';
       var letras = 0;
@@ -1386,6 +1532,7 @@
     cerLinea.hidden = tema !== 'deltarune';
     cerForma.setAttribute('href', '#' + dibujoDe(tema));
     if (tema === 'mundial') { decorarEstadio(enCeremonia); return null; }
+    if (tema === 'lujan') { decorarLujan(enCeremonia); return null; }
     if (tema !== 'deltarune') return null;
     cerTema.appendChild(el('span', 'cer-cuadricula'));
     // El emblema va arriba de todo, en la columna de la escena (así nunca
@@ -1434,7 +1581,7 @@
     dlgCer.className = 'ceremonia' + (n === F.TOTAL ? ' ceremonia--final' : '') + (tema ? ' ceremonia--' + tema : '');
     cerEfectos.textContent = '';
     btn.classList.add('estrella--elegida');
-    if (tema === 'deltarune') sonido.llamadaChip(); else if (tema === 'mundial') empezarMusica(n); else sonido.llamada();
+    if (tema === 'deltarune') sonido.llamadaChip(); else if (TEMAS_CON_MUSICA.indexOf(tema) !== -1) empezarMusica(n); else sonido.llamada();
     dlgCer.showModal();
     enCeremonia.maquina = decorarCeremonia(tema);
     // La estrella grande arranca donde estaba la chica y viaja al centro.
@@ -1484,9 +1631,12 @@
     dlgCer.classList.add('ceremonia--abre');
     var deltarune = c.tema === 'deltarune';
     var mundial = c.tema === 'mundial';
+    var lujan = c.tema === 'lujan';
     if (mundial) cortarMusica(500);
+    // La canción se va de a poco debajo de las campanas.
+    if (lujan) cortarMusica(2200);
     if (c.maquina) c.maquina.terminar();
-    if (deltarune) sonido.guardar(); else sonido.abrir();
+    if (deltarune) sonido.guardar(); else if (lujan) sonido.campanario(); else sonido.abrir();
     var final = c.n === F.TOTAL;
     // La estrella se carga (crece, gira y se comprime) y a los 480ms estalla.
     // En DELTARUNE titila como al guardar, estalla en píxeles y aparece el
@@ -1495,10 +1645,11 @@
       dlgCer.classList.add('ceremonia--estalla');
       if (deltarune) { pixeles(cx, cy, 56); return; }
       if (mundial) { confeti(cx, cy); return; }
+      if (lujan) bandada(cx, cy);
       estallido(cx, cy, final ? 96 : 70, final, { capa: cerEfectos, alcance: Math.max(innerWidth, innerHeight) * 0.42, cosmico: true });
       fugaces(cx, cy, final ? 18 : 12);
     }, 480);
-    var espera = new Promise(function (ok) { setTimeout(ok, deltarune ? 1900 : mundial ? 1300 : 900); });
+    var espera = new Promise(function (ok) { setTimeout(ok, deltarune ? 1900 : mundial ? 1300 : lujan ? 1600 : 900); });
     Promise.all([c.pedido, espera]).then(function (res) {
       recienAbierta = c.n;
       marcarAbierta(c.n);
