@@ -99,3 +99,13 @@ Homenaje al juego con dibujos propios (no son sprites del juego), activado con `
 - Recuadro de texto: pantalla (la foto) con corona y copa de líquido verde que brinda; barra del equipo (espada rosada de hoja ancha con empuñadura bordó, hacha gris de cabeza en abanico con filo curvo turquesa, anteojos redondos verdes de Ralsei) con vida que se llena; caja de diálogo con borde doble y adornos en las esquinas. Tocar la caja completa el texto.
 - Pila: ciudad cibernética de noche con ventanas que titilan y una línea turquesa; fotos con marco negro; al pasar, la de arriba sale a la izquierda a saltos con un destello blanco y suena el sonido que eligió Franco (`"sonido"` de la pila del día 6).
 - Un texto sin estilo dentro de la carta DELTARUNE va en la letra normal de la carta (Cormorant), en blanco.
+
+## Tema de un día: mundial (día 7)
+
+Noche de estadio, activado con `"tema": "mundial"`.
+- Colores: celeste `#74acdf`, celeste claro `#a9d1f2`, blanco, azul `#1f3f73` (textos y borde de la camiseta), sol `#f6b40e`, noche `#143057` a `#040815`. Letra: Bebas Neue en el botón, el tablero, las figuritas y la formación; "Estrella N" y el texto siguen en Cormorant.
+- Estrella del cielo: cinco puntas con la bandera, borde dorado y el sol de mayo; halo y ondas celestes. Mismos tamaños que las demás (34 px, 40 px la de hoy); Franco pidió que no fuera más grande.
+- Ceremonia: dos reflectores que barren, tribuna con flashes, banderas (se ocultan por debajo de 700 px de alto), papelitos y una pelota que orbita la estrella. Arriba, tres estrellas doradas y una cuarta punteada que se llena con la bandera al abrir. Abajo, el tablero de luces con las frases del día y "Sonando: …" con botón de silencio.
+- Al abrir: la canción baja en medio segundo, destello celeste y confeti celeste, blanco y dorado en un lienzo que pasa a la carta y sigue cayendo por delante.
+- Carta: papel de siempre, título azul, fecha en cinta celeste y blanca, sello con la pelota.
+- Recuadro de texto: camiseta (bastones, cuello, tres estrellas, el 10 tenue). Pila: figuritas con número y banda celeste y blanca con "ARG". Formación: cancha con un círculo a bastones por persona; la capitana lleva un aro dorado.

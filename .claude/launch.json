@@ -4,8 +4,24 @@
     {
       "name": "calendario",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/servir.js"],
+      "runtimeArgs": [
+        "scripts/servir.js"
+      ],
       "port": 8190
+    },
+    {
+      "name": "mockups",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8191",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "contenido"
+      ],
+      "port": 8191
     }
   ]
 }

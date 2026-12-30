@@ -172,3 +172,21 @@
   iba a 120; el cielo y las estrellas, a 61-67. Después: 101-116.
 - **Dónde está bien:** `.estrella--bloqueada .estrella-forma` en
   `sitio/estilos.css` y `pintar` en `cielo()` de `sitio/app.js`.
+
+## Un audio que suena al tocar: el `play()` va en el mismo toque
+
+- **Qué cuidar:** el celu (sobre todo el iPhone) bloquea un `play()` que se
+  llama después de una descarga (`fetch(...).then(...)`). El archivo tiene que
+  tener una dirección conocida antes del toque. Además, en el iPhone el
+  volumen no se puede bajar desde la página: siempre terminar con `pause()`. Si
+  el audio es largo, pausarlo cuando la página queda oculta.
+- **Por qué:** se diseñó así la canción del día 7 (2026-12-30, DEC-009).
+- **Dónde está bien:** `empezarMusica` y `cortarMusica` en `sitio/app.js`.
+
+## Textos personales: en `dia.json`, nunca en `app.js` ni en los tests
+
+- **Qué cuidar:** el repo es público. Nombres, frases y fechas de Franco y Noe
+  van en el contenido cifrado; el código y los tests usan ejemplos inventados.
+- **Por qué:** el tablero y la formación del día 7 llevan nombres de la familia
+  (2026-12-30).
+- **Dónde está bien:** `decorarEstadio` y `formacion` en `sitio/app.js`.

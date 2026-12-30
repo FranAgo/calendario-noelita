@@ -81,6 +81,19 @@ bip. La palabra DELTARUNE sale con letra de logo. Una pila con
 `"marco": "deltarune"` lleva detrás una ciudad cibernética de noche y pasa de foto
 a saltos, con un destello.
 
+Un día con `"tema": "mundial"` sale como una noche de estadio: estrella con la
+bandera, ceremonia con canción y tablero, y confeti celeste y blanco al abrir.
+Necesita la canción en un archivo que se llame `ceremonia.mp3` (a 128 kbps, sin
+metadatos): suena en loop desde que toca la estrella hasta "Abrir". Junto al
+título pueden ir `"cancion": "Nombre"` (hasta 40 letras) y `"tablero": ["…", "…"]`
+(1 a 20 frases de hasta 60 letras; lo que va entre `*...*` sale en celeste).
+
+Un texto con `"estilo": "mundial"` sale en una camiseta. Una pila con
+`"marco": "mundial"` muestra las fotos como figuritas (el `pie` es el nombre de la
+figurita). El bloque `formacion` para a los que estaban en una cancha:
+`{ "tipo": "formacion", "titulo": "…", "capitan": "Ana", "lineas": [["Ana", "Beto"], ["Caro"]], "texto": "Opcional" }`
+(hasta 5 filas de 5 nombres, de hasta 14 letras).
+
 Una pila puede llevar `"sonido": "paso.mp3"`: un audio del día que suena cada vez
 que se pasa de foto (solo en esa pila; reemplaza el sonidito de 8 bits del marco
 deltarune). Recortarle el silencio del principio, o se siente tarde.

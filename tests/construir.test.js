@@ -220,6 +220,36 @@ test('una pila puede llevar un sonido propio al pasar de foto, que tiene que ser
   assert.ok(errores[2].startsWith('dia-01 bloque 4:') && errores[2].includes('"sonido" solo va en una pila'));
 });
 
+test('el tema mundial necesita su canción, y el tablero y el nombre de la canción van solo con él', () => {
+  const con = (extra, archivos = ['ceremonia.mp3']) => validarDia(1, new Map([
+    ['dia.json', Buffer.from(JSON.stringify(Object.assign({ titulo: 'x', bloques: [{ tipo: 'texto', texto: 'x' }] }, extra)))],
+    ...archivos.map(a => [a, Buffer.from('x')])
+  ]));
+  assert.deepStrictEqual(con({ tema: 'mundial', cancion: 'Una canción', tablero: ['ARG *3* - 1'] }), []);
+  assert.ok(con({ tema: 'mundial' }, []).some(e => e.includes('ceremonia.mp3')));
+  assert.ok(con({ cancion: 'Una canción' }).some(e => e.includes('"cancion"')));
+  assert.ok(con({ tablero: ['x'] }).some(e => e.includes('"tablero"')));
+  for (const malo of [[], 'x', [''], [5], Array(21).fill('x'), ['x'.repeat(61)]]) {
+    assert.ok(con({ tema: 'mundial', tablero: malo }).some(e => e.includes('"tablero"')), JSON.stringify(malo));
+  }
+});
+
+test('lo mundial vale como estilo de texto y marco de pila, y la formación pide nombres y un capitán de la lista', () => {
+  const f = Buffer.from('x');
+  const con = (...bloques) => validarDia(1, new Map([['dia.json', Buffer.from(JSON.stringify({ titulo: 'x', bloques }))], ['a.jpg', f], ['b.jpg', f]]));
+  const equipo = { tipo: 'formacion', titulo: 'La hinchada', capitan: 'Ana', lineas: [['Ana', 'Beto'], ['Caro']], texto: 'Todos' };
+  assert.deepStrictEqual(con(
+    { tipo: 'texto', estilo: 'mundial', texto: 'x' },
+    { tipo: 'pila', marco: 'mundial', fotos: [{ archivo: 'a.jpg' }, { archivo: 'b.jpg' }] },
+    equipo
+  ), []);
+  assert.ok(con(Object.assign({}, equipo, { titulo: undefined })).some(e => e.includes('"titulo"')));
+  assert.ok(con(Object.assign({}, equipo, { capitan: 'Zoe' })).some(e => e.includes('"capitan"')));
+  for (const malo of [undefined, [], [[]], ['Ana'], [['']], [['Un nombre larguísimo']]]) {
+    assert.ok(con(Object.assign({}, equipo, { capitan: undefined, lineas: malo })).some(e => e.includes('"lineas"')), JSON.stringify(malo));
+  }
+});
+
 test('el contenido de ejemplo del repo es válido', () => {
   for (let n = 1; n <= 30; n++) {
     const dir = path.join(RAIZ, 'ejemplo', 'dia-' + String(n).padStart(2, '0'));
