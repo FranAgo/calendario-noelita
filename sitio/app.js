@@ -22,7 +22,10 @@
   // Tema de cada día publicado (viene en indice.json): cambia la estrella del
   // cielo, la ceremonia y la carta. Solo se usan los que la página conoce,
   // porque terminan en nombres de clase.
-  var TEMAS = ['deltarune'];
+  var TEMAS = ['deltarune', 'mundial'];
+  // Dibujo de la estrella según el tema (en el cielo y en la ceremonia).
+  var ESTRELLA_DE_TEMA = { deltarune: 'i-guardado', mundial: 'i-estrella-arg' };
+  function dibujoDe(tema) { return ESTRELLA_DE_TEMA[tema] || 'i-estrella'; }
   var temas = {};
   function temaConocido(t) { return TEMAS.indexOf(t) !== -1 ? t : null; }
   function temaDe(n) { return temaConocido(temas[n]); }
@@ -266,7 +269,7 @@
     btn.style.setProperty('--desfase', ((n * 0.37) % 3).toFixed(2) + 's');
 
     btn.appendChild(el('span', 'estrella-halo'));
-    var forma = icono(tema === 'deltarune' ? 'i-guardado' : 'i-estrella', 'estrella-forma');
+    var forma = icono(dibujoDe(tema), 'estrella-forma');
     if (tema === 'deltarune') {
       // Punto de guardado: dos cuadros (estrella y destello en X) que se alternan.
       var cuadroB = document.createElementNS(NS, 'use');
@@ -459,7 +462,7 @@
   // Pila de fotos: polaroids apiladas y un poco torcidas. Al tocar, la de
   // arriba sale volando hacia un costado y vuelve abajo de todo.
   function pilaDeFotos(fotos, base, marco, sonidoPropio) {
-    var envoltura = el('div', 'b-pila-envoltura' + (marco === 'patrio' || marco === 'deltarune' ? ' b-pila-envoltura--' + marco : ''));
+    var envoltura = el('div', 'b-pila-envoltura' + (marco === 'patrio' || marco === 'deltarune' || marco === 'mundial' ? ' b-pila-envoltura--' + marco : ''));
     var pila = el('button', 'b-pila');
     pila.type = 'button';
     var total = fotos.length;
@@ -481,6 +484,12 @@
       img.loading = 'lazy';
       fig.appendChild(img);
       if (f.pie) fig.appendChild(el('figcaption', null, f.pie));
+      if (marco === 'mundial') {
+        // Figurita del álbum: su número en la esquina.
+        var numero = el('span', 'mun-numero', String(k + 1));
+        numero.setAttribute('aria-hidden', 'true');
+        fig.appendChild(numero);
+      }
       fig.dataset.lugar = k;
       fig.style.zIndex = total - k;
       pila.appendChild(fig);
@@ -492,7 +501,7 @@
     ayuda.appendChild(ayudaTexto);
     function rotular() {
       pila.setAttribute('aria-label', 'Foto ' + (actual + 1) + ' de ' + total + '. Tocá para ver la siguiente');
-      ayudaTexto.textContent = 'Tocá para ver la siguiente · ' + (actual + 1) + ' / ' + total;
+      ayudaTexto.textContent = 'Tocá para ver la siguiente' + (marco === 'mundial' ? ' figurita' : '') + ' · ' + (actual + 1) + ' / ' + total;
     }
     function reacomodar() {
       figuras.forEach(function (fig) {
@@ -910,7 +919,47 @@
     return panel;
   }
 
+  // Tres estrellas de campeón en fila (la camiseta y la ceremonia del tema mundial).
+  function estrellasDeCampeon(clase) {
+    var fila = el('span', clase);
+    fila.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 3; i++) fila.appendChild(icono('i-campeon'));
+    return fila;
+  }
+  // Texto mundial: una camiseta (bastones, cuello, las tres estrellas y el 10).
+  function textoMundial(texto) {
+    var panel = el('div', 'b-mundial');
+    var cuello = el('span', 'mun-cuello');
+    cuello.setAttribute('aria-hidden', 'true');
+    panel.appendChild(cuello);
+    panel.appendChild(estrellasDeCampeon('mun-escudo'));
+    var dorsal = el('span', 'mun-dorsal', '10');
+    dorsal.setAttribute('aria-hidden', 'true');
+    panel.appendChild(dorsal);
+    panel.appendChild(textoConBrillo('p', 'b-texto mun-texto', texto));
+    return panel;
+  }
+  // Formación: los que estaban, parados en una cancha con su camiseta.
+  function formacion(b) {
+    var cancha = el('div', 'b-formacion');
+    cancha.appendChild(el('h3', 'form-titulo', b.titulo));
+    (b.lineas || []).forEach(function (nombres) {
+      var linea = el('div', 'form-linea');
+      nombres.forEach(function (nombre) {
+        var j = el('span', 'form-jugador' + (nombre === b.capitan ? ' form-jugador--capitan' : ''));
+        j.appendChild(el('i'));
+        j.appendChild(el('span', null, nombre));
+        linea.appendChild(j);
+      });
+      cancha.appendChild(linea);
+    });
+    if (b.texto) cancha.appendChild(textoConBrillo('p', 'form-texto', b.texto));
+    return cancha;
+  }
+
   function bloque(b, base) {
+    if (b.tipo === 'formacion') return formacion(b);
+    if (b.tipo === 'texto' && b.estilo === 'mundial') return textoMundial(b.texto);
     if (b.tipo === 'video') return videoConMarco(b, base);
     if (b.tipo === 'texto' && b.estilo === 'deltarune') return textoDeltarune(b, base);
     if (b.tipo === 'texto' && b.estilo === 'vikingo') return textoVikingo(b.texto);
@@ -975,7 +1024,7 @@
     dialogo.classList.toggle('dia--final', n === F.TOTAL);
     var tema = temaConocido(dia.tema);
     TEMAS.forEach(function (t) { dialogo.classList.toggle('dia--' + t, t === tema); });
-    document.getElementById('sello-icono').setAttribute('href', tema === 'deltarune' ? '#i-alma' : '#i-corazon');
+    document.getElementById('sello-icono').setAttribute('href', tema === 'deltarune' ? '#i-alma' : tema === 'mundial' ? '#i-pelota' : '#i-corazon');
     // La carta sale desde la estrella que se tocó.
     carta.style.setProperty('--desde-x', (desde.x - innerWidth / 2).toFixed(0) + 'px');
     carta.style.setProperty('--desde-y', (desde.y - innerHeight / 2).toFixed(0) + 'px');
@@ -1148,6 +1197,183 @@
   var cerLinea = document.getElementById('ceremonia-linea');
   var enCeremonia = null; // { n, btn, pedido, abriendo, tema }
 
+  // ---------- Tema mundial: la canción, el estadio y el confeti ----------
+
+  // La canción suena desde que se toca la estrella hasta "Abrir" (o hasta que
+  // se vuelve al cielo). El play() va en el mismo toque: el celu no la deja
+  // arrancar después de una descarga.
+  var musica = null;
+  function empezarMusica(n) {
+    cortarMusica(0);
+    var m = musica = new Audio('dias/' + String(n).padStart(2, '0') + '/ceremonia.mp3');
+    m.loop = true;
+    ['play', 'pause', 'volumechange'].forEach(function (e) { m.addEventListener(e, rotularMusica); });
+    m.play().catch(rotularMusica);
+  }
+  function rotularMusica() {
+    var boton = dlgCer.querySelector('.mun-mudo');
+    if (!boton || !musica) return;
+    var suena = !musica.paused && !musica.muted;
+    boton.parentNode.classList.toggle('mun-sonando--quieto', !suena);
+    boton.setAttribute('aria-label', suena ? 'Silenciar la canción' : 'Activar la canción');
+    boton.title = suena ? 'Silenciar' : 'Activar';
+    boton.querySelector('use').setAttribute('href', suena ? '#i-sonido' : '#i-mudo');
+  }
+  // Baja de a poco y se corta. En el iPhone el volumen no se puede cambiar
+  // desde la página: ahí suena igual hasta el corte.
+  function cortarMusica(ms) {
+    var m = musica;
+    if (!m) return;
+    musica = null;
+    var inicio = performance.now(), desde = m.volume;
+    var reloj = setInterval(function () {
+      var x = ms ? Math.min(1, (performance.now() - inicio) / ms) : 1;
+      m.volume = desde * (1 - x);
+      if (x < 1) return;
+      clearInterval(reloj);
+      m.pause();
+      m.removeAttribute('src');
+      m.load();
+    }, ms ? 40 : 0);
+  }
+  // Si bloquea el celu o cambia de pestaña, la canción espera.
+  document.addEventListener('visibilitychange', function () {
+    if (!musica) return;
+    if (document.visibilityState === 'visible') musica.play().catch(rotularMusica); else musica.pause();
+  });
+
+  function decorarEstadio(c) {
+    ['izq', 'der'].forEach(function (lado) { cerTema.appendChild(el('span', 'mun-reflector mun-reflector--' + lado)); });
+    var i, p;
+    for (i = 0; i < 22; i++) {
+      p = el('i', 'mun-papelito mun-papelito--' + (i % 4));
+      p.style.left = (Math.random() * 100).toFixed(1) + '%';
+      p.style.setProperty('--dur', (5 + Math.random() * 5).toFixed(1) + 's');
+      p.style.setProperty('--demora', (-Math.random() * 10).toFixed(1) + 's');
+      p.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
+      cerTema.appendChild(p);
+    }
+    var tribuna = el('span', 'mun-tribuna');
+    tribuna.appendChild(icono('i-tribuna'));
+    for (i = 0; i < 34; i++) {
+      p = el('i');
+      p.style.left = (Math.random() * 100).toFixed(1) + '%';
+      p.style.top = (30 + Math.random() * 66).toFixed(1) + '%';
+      p.style.setProperty('--dur', (1.6 + Math.random() * 3).toFixed(1) + 's');
+      p.style.setProperty('--demora', (-Math.random() * 4).toFixed(1) + 's');
+      tribuna.appendChild(p);
+    }
+    cerTema.appendChild(tribuna);
+    cerTema.appendChild(icono('i-bandera', 'mun-bandera mun-bandera--izq'));
+    cerTema.appendChild(icono('i-bandera', 'mun-bandera mun-bandera--der'));
+    dlgCer.querySelector('.cer-orbita').appendChild(icono('i-pelota', 'mun-pelota mun-pieza'));
+
+    // Las tres estrellas y la cuarta, que espera vacía hasta que se abre.
+    var escena = dlgCer.querySelector('.cer-escena');
+    var fila = estrellasDeCampeon('mun-estrellas mun-pieza');
+    var cuarta = el('span', 'mun-cuarta');
+    cuarta.appendChild(icono('i-campeon-vacia'));
+    cuarta.appendChild(icono('i-estrella-arg', 'mun-cuarta-llena'));
+    fila.appendChild(cuarta);
+    escena.insertBefore(fila, escena.firstChild);
+
+    var tablero = el('div', 'mun-tablero mun-pieza');
+    var pasa = el('p', null, 'VAMOS ARGENTINA');
+    tablero.appendChild(pasa);
+    escena.appendChild(tablero);
+    var sonando = el('div', 'mun-sonando mun-pieza');
+    var eq = el('span', 'mun-eq');
+    eq.setAttribute('aria-hidden', 'true');
+    for (i = 0; i < 4; i++) eq.appendChild(el('i'));
+    sonando.appendChild(eq);
+    var cancion = el('span', 'mun-cancion', 'Sonando');
+    sonando.appendChild(cancion);
+    var mudo = el('button', 'mun-mudo');
+    mudo.type = 'button';
+    mudo.appendChild(icono('i-sonido'));
+    mudo.addEventListener('click', function () {
+      if (!musica) return;
+      if (musica.paused) { musica.muted = false; musica.play().catch(rotularMusica); } else musica.muted = !musica.muted;
+    });
+    sonando.appendChild(mudo);
+    escena.appendChild(sonando);
+    rotularMusica();
+
+    // Las frases y el nombre de la canción vienen con el día (cifrado en el
+    // repo): acá no va ningún texto personal.
+    c.pedido.then(function (dia) {
+      if (enCeremonia !== c) return;
+      if (dia.cancion) cancion.textContent = 'Sonando: ' + dia.cancion;
+      if (!Array.isArray(dia.tablero) || !dia.tablero.length) return;
+      pasa.textContent = '';
+      var letras = 0;
+      dia.tablero.forEach(function (frase, k) {
+        if (k) pasa.appendChild(document.createTextNode('  ·  '));
+        pasa.appendChild(textoConBrillo('span', null, frase));
+        letras += frase.length + 5;
+      });
+      pasa.style.setProperty('--dur', Math.max(12, letras * 0.17).toFixed(0) + 's');
+    }).catch(function () { /* se avisa al tocar "Abrir" */ });
+  }
+
+  // Confeti celeste, blanco y dorado en un solo lienzo. Arranca en la
+  // ceremonia y pasa a la carta (pasarConfeti) para seguir cayendo por delante.
+  var lienzoConfeti = null;
+  function confeti(x, y) {
+    if (reducirMovimiento) return;
+    var lienzo = lienzoConfeti = el('canvas', 'confeti');
+    lienzo.setAttribute('aria-hidden', 'true');
+    var ctx = lienzo.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ancho = innerWidth, alto = innerHeight;
+    lienzo.width = ancho * dpr;
+    lienzo.height = alto * dpr;
+    var fuerza = Math.max(1, Math.sqrt(Math.max(ancho, alto) / 760));
+    var COLORES = ['#74acdf', '#ffffff', '#a9d1f2', '#74acdf', '#ffffff', '#f6b40e'];
+    var piezas = [];
+    for (var i = 0; i < 240; i++) {
+      var ang = Math.random() * Math.PI * 2, vel = (3 + Math.random() * 12) * fuerza;
+      piezas.push({
+        x: x, y: y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 6 * fuerza,
+        w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+        rot: Math.random() * 6, vr: Math.random() * 0.3 - 0.15, osc: Math.random() * 6, color: COLORES[i % COLORES.length]
+      });
+    }
+    cerEfectos.appendChild(lienzo);
+    var antes = 0;
+    function cuadro(t) {
+      if (lienzoConfeti !== lienzo) return;
+      // Mismo ritmo en pantallas de 60 y de 120 cuadros por segundo.
+      var paso = antes ? Math.min(3, (t - antes) / 16.7) : 1;
+      antes = t;
+      var roce = Math.pow(0.985, paso);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, ancho, alto);
+      piezas = piezas.filter(function (p) { return p.y < alto + 30; });
+      piezas.forEach(function (p) {
+        p.vx *= roce;
+        p.vy = Math.min(p.vy * roce + 0.16 * paso, 4.5);
+        p.osc += 0.12 * paso;
+        p.rot += p.vr * paso;
+        p.x += (p.vx + Math.sin(p.osc) * 0.8) * paso;
+        p.y += p.vy * paso;
+        var c = Math.cos(p.rot), s = Math.sin(p.rot), giro = Math.cos(p.osc);
+        ctx.setTransform(dpr * c, dpr * s, -dpr * s * giro, dpr * c * giro, dpr * p.x, dpr * p.y);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        // El blanco lleva borde celeste para verse sobre el papel de la carta.
+        if (p.color === '#ffffff') { ctx.strokeStyle = 'rgba(116,172,223,0.6)'; ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      });
+      if (piezas.length) requestAnimationFrame(cuadro); else sacarConfeti();
+    }
+    requestAnimationFrame(cuadro);
+  }
+  function pasarConfeti() { if (lienzoConfeti) dialogo.appendChild(lienzoConfeti); }
+  function sacarConfeti() {
+    if (lienzoConfeti) lienzoConfeti.remove();
+    lienzoConfeti = null;
+  }
+
   // Decorado de la ceremonia según el tema del día. DELTARUNE: el mundo
   // oscuro (cuadrícula que se desplaza y emblema alado detrás de la estrella),
   // la estrella como punto de guardado y una línea que se escribe sola.
@@ -1156,8 +1382,10 @@
     cerLinea.textContent = '';
     var emblemaViejo = dlgCer.querySelector('.cer-escena > .cer-emblema');
     if (emblemaViejo) emblemaViejo.remove();
+    dlgCer.querySelectorAll('.mun-pieza').forEach(function (p) { p.remove(); });
     cerLinea.hidden = tema !== 'deltarune';
-    cerForma.setAttribute('href', tema === 'deltarune' ? '#i-guardado' : '#i-estrella');
+    cerForma.setAttribute('href', '#' + dibujoDe(tema));
+    if (tema === 'mundial') { decorarEstadio(enCeremonia); return null; }
     if (tema !== 'deltarune') return null;
     cerTema.appendChild(el('span', 'cer-cuadricula'));
     // El emblema va arriba de todo, en la columna de la escena (así nunca
@@ -1206,7 +1434,7 @@
     dlgCer.className = 'ceremonia' + (n === F.TOTAL ? ' ceremonia--final' : '') + (tema ? ' ceremonia--' + tema : '');
     cerEfectos.textContent = '';
     btn.classList.add('estrella--elegida');
-    if (tema === 'deltarune') sonido.llamadaChip(); else sonido.llamada();
+    if (tema === 'deltarune') sonido.llamadaChip(); else if (tema === 'mundial') empezarMusica(n); else sonido.llamada();
     dlgCer.showModal();
     enCeremonia.maquina = decorarCeremonia(tema);
     // La estrella grande arranca donde estaba la chica y viaja al centro.
@@ -1255,6 +1483,8 @@
     dlgCer.style.setProperty('--cy', cy.toFixed(0) + 'px');
     dlgCer.classList.add('ceremonia--abre');
     var deltarune = c.tema === 'deltarune';
+    var mundial = c.tema === 'mundial';
+    if (mundial) cortarMusica(500);
     if (c.maquina) c.maquina.terminar();
     if (deltarune) sonido.guardar(); else sonido.abrir();
     var final = c.n === F.TOTAL;
@@ -1264,14 +1494,16 @@
     setTimeout(function () {
       dlgCer.classList.add('ceremonia--estalla');
       if (deltarune) { pixeles(cx, cy, 56); return; }
+      if (mundial) { confeti(cx, cy); return; }
       estallido(cx, cy, final ? 96 : 70, final, { capa: cerEfectos, alcance: Math.max(innerWidth, innerHeight) * 0.42, cosmico: true });
       fugaces(cx, cy, final ? 18 : 12);
     }, 480);
-    var espera = new Promise(function (ok) { setTimeout(ok, deltarune ? 1900 : 900); });
+    var espera = new Promise(function (ok) { setTimeout(ok, deltarune ? 1900 : mundial ? 1300 : 900); });
     Promise.all([c.pedido, espera]).then(function (res) {
       recienAbierta = c.n;
       marcarAbierta(c.n);
       mostrarDia(c.n, res[0], { x: cx, y: cy });
+      pasarConfeti();
       // La ceremonia se apaga detrás de la carta, cuando ya pasó el destello.
       setTimeout(terminarCeremonia, 1100);
     }).catch(function () {
@@ -1282,6 +1514,7 @@
 
   function terminarCeremonia() {
     if (!dlgCer.open || dlgCer.classList.contains('ceremonia--sale')) return;
+    cortarMusica(300);
     dlgCer.classList.add('ceremonia--sale');
     setTimeout(function () { dlgCer.close(); }, 400);
   }
@@ -1357,6 +1590,7 @@
   dialogo.addEventListener('cancel', function (e) { e.preventDefault(); cerrarCarta(); });
   dialogo.addEventListener('close', function () {
     cuerpo.querySelectorAll('audio, video').forEach(function (m) { m.pause(); });
+    sacarConfeti();
     var n = recienAbierta;
     dibujar();
     if (n === F.TOTAL && !reducirMovimiento) {

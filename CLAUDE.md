@@ -1,9 +1,9 @@
 # Reglas de trabajo — Calendario de Adviento
 
 Metodología heredada de InSIS (`C:\0002-SIS-WEBS\0001-sis-web`), adaptada a
-este proyecto el 2026-11-30 y achicada el 2026-12-30 (DEC-009). Lo propio de InSIS (Firebase, staging/producción
-de InSIS, `public/sis/index.html`, permisos `perm()`/`tienePermiso()`) no se
-trajo. Las reglas concretas de este proyecto están en "El proyecto", al final.
+este proyecto el 2026-11-30 y achicada el 2026-12-30 (DEC-010). Lo
+propio de InSIS (Firebase, staging/producción de InSIS, `public/sis/index.html`,
+permisos `perm()`/`tienePermiso()`) no se trajo. Las reglas concretas de este proyecto están en "El proyecto", al final.
 
 ## Sincronización
 

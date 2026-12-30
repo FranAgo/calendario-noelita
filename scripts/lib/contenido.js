@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { descifrar, desempaquetar } = require('./cifrado');
 
-const TIPOS = ['texto', 'foto', 'pila', 'dibujo', 'cupon', 'enlace', 'audio', 'video'];
+const TIPOS = ['texto', 'foto', 'pila', 'dibujo', 'cupon', 'enlace', 'audio', 'video', 'formacion'];
 const EXTENSIONES = {
   foto: ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'],
   // Dibujo: una ilustración suelta, sin marco de foto. Se muestra con <img>,
@@ -17,15 +17,19 @@ const EXTENSIONES = {
   video: ['.mp4', '.webm', '.mov']
 };
 // Estilos especiales de un bloque de texto (fondo y letras temáticos).
-const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune'];
+const ESTILOS_DE_TEXTO = ['navidad', 'misterio', 'velas', 'vikingo', 'lofi', 'patrio', 'deltarune', 'mundial'];
 // Estilos de texto que aceptan una foto adentro del recuadro.
 const ESTILOS_CON_FOTO = ['lofi', 'deltarune'];
 const MARCOS_DE_VIDEO = ['polaroid', 'telon', 'tabla'];
-const MARCOS_DE_PILA = ['patrio', 'deltarune'];
+const MARCOS_DE_PILA = ['patrio', 'deltarune', 'mundial'];
 // Tema de todo el día: cambia la estrella del cielo, la ceremonia y la carta.
 // Va al índice publicado (que la página lee antes de abrir), así que solo se
 // aceptan valores de esta lista: la página los usa como nombre de clase.
-const TEMAS = ['deltarune'];
+const TEMAS = ['deltarune', 'mundial'];
+// Canción de la ceremonia del tema mundial. El nombre es fijo porque tiene que
+// arrancar en el mismo toque: si la página esperara a leer el nombre en
+// dia.json, el celu ya no la dejaría sonar.
+const MUSICA_DE_CEREMONIA = 'ceremonia.mp3';
 const NOMBRE_VALIDO =/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
 function carpetaDeDia(n) { return 'dia-' + String(n).padStart(2, '0'); }
@@ -47,6 +51,9 @@ function leerDiaCifrado(base, n, clave) {
   return desempaquetar(descifrar(fs.readFileSync(ruta), clave, n));
 }
 
+function textoCorto(t, max) { return typeof t === 'string' && t.trim() !== '' && t.length <= max; }
+function listaDe(l, max, ok) { return Array.isArray(l) && l.length >= 1 && l.length <= max && l.every(ok); }
+
 // Devuelve la lista de errores del día (vacía si está bien).
 function validarDia(n, archivos) {
   const errores = [];
@@ -64,6 +71,17 @@ function validarDia(n, archivos) {
     errores.push(`${donde}: "etiqueta" tiene que ser un texto corto (hasta 60 letras)`);
   }
   if (dia.tema !== undefined && !TEMAS.includes(dia.tema)) errores.push(`${donde}: "tema" vale: ${TEMAS.join(', ')}`);
+  if (dia.tema === 'mundial' && !archivos.has(MUSICA_DE_CEREMONIA)) {
+    errores.push(`${donde}: el tema mundial necesita la canción "${MUSICA_DE_CEREMONIA}"`);
+  }
+  // Lo que se ve en la ceremonia del tema mundial: el nombre de la canción y
+  // las frases que pasan por el tablero.
+  if (dia.cancion !== undefined && !(dia.tema === 'mundial' && textoCorto(dia.cancion, 40))) {
+    errores.push(`${donde}: "cancion" solo va con "tema": mundial y es un texto corto (hasta 40 letras)`);
+  }
+  if (dia.tablero !== undefined && !(dia.tema === 'mundial' && listaDe(dia.tablero, 20, t => textoCorto(t, 60)))) {
+    errores.push(`${donde}: "tablero" solo va con "tema": mundial y es una lista de 1 a 20 textos (hasta 60 letras)`);
+  }
   if (!Array.isArray(dia.bloques) || dia.bloques.length === 0) {
     errores.push(`${donde}: "bloques" tiene que ser una lista con al menos un bloque`);
     return errores;
@@ -114,6 +132,16 @@ function validarDia(n, archivos) {
         if (!EXTENSIONES.foto.includes(ext)) errores.push(`${qf}: "${f.archivo}" no es una foto (vale: ${EXTENSIONES.foto.join(' ')})`);
         if (f.pie !== undefined && typeof f.pie !== 'string') errores.push(`${qf}: "pie" tiene que ser texto`);
       });
+    }
+    // Formación: los nombres de los que estaban, parados en una cancha.
+    if (b.tipo === 'formacion') {
+      if (!textoCorto(b.titulo, 40)) errores.push(`${q}: falta "titulo" (hasta 40 letras)`);
+      const lineasOk = listaDe(b.lineas, 5, l => listaDe(l, 5, t => textoCorto(t, 14)));
+      if (!lineasOk) errores.push(`${q}: "lineas" es una lista de 1 a 5 filas, cada una con 1 a 5 nombres (hasta 14 letras)`);
+      if (b.capitan !== undefined && !(lineasOk && b.lineas.some(l => l.includes(b.capitan)))) {
+        errores.push(`${q}: "capitan" tiene que ser uno de los nombres de "lineas"`);
+      }
+      if (b.texto !== undefined && typeof b.texto !== 'string') errores.push(`${q}: "texto" tiene que ser texto`);
     }
     if (EXTENSIONES[b.tipo]) {
       if (typeof b.archivo !== 'string') { errores.push(`${q}: falta "archivo"`); return; }

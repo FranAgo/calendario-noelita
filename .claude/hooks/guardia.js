@@ -1,5 +1,5 @@
 'use strict';
-// Hook PreToolUse de Claude Code (ver .claude/settings.json y DEC-009).
+// Hook PreToolUse de Claude Code (ver .claude/settings.json y DEC-010).
 //  - Bloquea subir contenido/, .clave o .env: el repo es público.
 //  - Pide confirmación antes de publicar: push a main o lanzar la Action.
 // Solo cubre comandos que corre Claude, no los que se escriben en una terminal.

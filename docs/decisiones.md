@@ -82,7 +82,16 @@ reemplaza y la vieja pasa a `Reemplazada por DEC-XXX`.
 - Motivo: la estrella y la ceremonia se pueden tematizar antes de abrir, sin descargas de más. Lo que se publica es solo el nombre del tema de un día que ya se publicó, así que no adelanta nada. La lista cerrada evita que un valor raro termine en un nombre de clase.
 - Reabrir si: un tema necesita más datos antes de abrir que un nombre (por ejemplo, colores propios por día).
 
-## DEC-009 — Ingenieros según el tema y controles automáticos para lo crítico
+## DEC-009 — La canción de la ceremonia va con nombre fijo y los textos, en el día
+- Fecha: 2026-12-30
+- Estado: Aceptada
+- Contexto: en el día 7 una canción suena desde que se toca la estrella hasta "Abrir", y un tablero muestra frases y nombres propios. El celu solo deja arrancar un audio en el mismo toque, y el repo es público.
+- Opciones consideradas: leer el nombre del mp3 de `dia.json` (llega después del toque y el celu puede bloquearlo); publicarlo en `indice.json`; usar un nombre fijo. Para las frases: escribirlas en `app.js` o en `dia.json`.
+- Decisión: nombre fijo, `ceremonia.mp3`, exigido por el validador en el tema mundial. Las frases, el nombre de la canción y los nombres de la familia van en `dia.json`.
+- Motivo: la canción arranca siempre en el toque, y nada personal queda en claro en el repo antes de publicarse.
+- Reabrir si: otro tema quiere su propia canción (el mecanismo sirve igual) o más de una.
+
+## DEC-010 — Ingenieros según el tema y controles automáticos para lo crítico
 - Fecha: 2026-12-30
 - Estado: Aceptada
 - Contexto: Franco preguntó si los ingenieros y las skills se cumplen o están de decoración. En los registros hay rastro de las pruebas, las decisiones y el backlog, pero ningún aporte de los 7 ingenieros, que `CLAUDE.md` pedía invocar en cada cambio de fondo. Y nada obligaba a cumplir ninguna regla.
